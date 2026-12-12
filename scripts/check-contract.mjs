@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { checkCapabilities } from './generate-capabilities.mjs';
 import { validateCatalog } from '../src/sample-catalog.mjs';
 import { isPdfCatalog, validatePdfCatalog } from '../src/pdf-catalog.mjs';
+import { isResaveCatalog, validateResaveCatalog } from '../src/resave-catalog.mjs';
 import { buildCapabilities, REQUEST_BINDINGS } from '../src/sample-capabilities.mjs';
 import { SAMPLE_SCHEMA } from '../src/sample-schema.mjs';
 import { checkPublicDefinitions } from '../src/capability-documentation.mjs';
@@ -25,7 +26,7 @@ export async function checkContract() {
   const covered = new Set();
   for (const file of (await fs.readdir(path.join(root,'examples/agent'))).filter(name=>name.endsWith('.json'))) {
     const example=JSON.parse(await fs.readFile(path.join(root,'examples/agent',file),'utf8'));
-    const result=isPdfCatalog(example)?validatePdfCatalog(example):validateCatalog(example);
+    const result=isPdfCatalog(example)?validatePdfCatalog(example):isResaveCatalog(example)?validateResaveCatalog(example):validateCatalog(example);
     for (const id of result.capabilities) covered.add(id);
   }
   for (const capability of buildCapabilities().capabilities) if (capability.requestSupported && !covered.has(capability.id)) throw new Error(`Missing canonical example for ${capability.id}`);

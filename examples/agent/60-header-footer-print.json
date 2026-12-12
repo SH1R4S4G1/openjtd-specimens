@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "id": "header-footer-print",
+  "samples": [
+    {
+      "id": "header-right-not-printed",
+      "title": "右のヘッダー「別紙２」を付けずに保存",
+      "purpose": "字の入った欄を印刷しないときの記録と印刷を確かめる",
+      "feature": "header-layout",
+      "expected": [
+        {
+          "property": "header.top.right.text",
+          "value": "別紙２"
+        }
+      ],
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 100,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "第一段落の本文\n第二段落の本文\n第三段落の本文",
+        "headerFooter": {
+          "position": "header",
+          "right": "別紙２",
+          "print": false
+        }
+      }
+    },
+    {
+      "id": "header-right-printed",
+      "title": "右のヘッダー「別紙２」（付ける）",
+      "purpose": "上の例の print を指定しないもの（比べる組）",
+      "feature": "header-layout",
+      "expected": [
+        {
+          "property": "header.top.right.text",
+          "value": "別紙２"
+        }
+      ],
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 100,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "第一段落の本文\n第二段落の本文\n第三段落の本文",
+        "headerFooter": {
+          "position": "header",
+          "right": "別紙２"
+        }
+      }
+    },
+    {
+      "id": "footer-center-printed",
+      "title": "中央のフッター「中央脚部」（付ける）",
+      "purpose": "中央のフッター（比べる組）",
+      "feature": "header-layout",
+      "expected": [
+        {
+          "property": "footer.bottom.center.text",
+          "value": "中央脚部"
+        }
+      ],
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 100,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "第一段落の本文\n第二段落の本文\n第三段落の本文",
+        "headerFooter": {
+          "position": "footer",
+          "center": "中央脚部"
+        }
+      }
+    },
+    {
+      "id": "footer-center-not-printed",
+      "title": "中央のフッター「中央脚部」を付けずに保存",
+      "purpose": "中央のフッターの print: false",
+      "feature": "header-layout",
+      "expected": [
+        {
+          "property": "footer.bottom.center.text",
+          "value": "中央脚部"
+        }
+      ],
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 100,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "第一段落の本文\n第二段落の本文\n第三段落の本文",
+        "headerFooter": {
+          "position": "footer",
+          "center": "中央脚部",
+          "print": false
+        }
+      }
+    }
+  ]
+}

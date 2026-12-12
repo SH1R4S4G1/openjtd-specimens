@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "id": "table-across-pages",
+  "samples": [
+    {
+      "id": "table-split-row-3",
+      "title": "ページの下にかかる 3 行の高さの行",
+      "purpose": "空の行 37 行で表を押し下げ、3 行の高さの行がページの下で分かれるのを、表の行とセルのページ・行で読む（CR-029）",
+      "feature": "keisen-table",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "table.rows",
+          "value": 3
+        }
+      ],
+      "document": {
+        "kind": "keisen-table",
+        "lineType": 1,
+        "color": "R0G0B0",
+        "allowPageBreak": true,
+        "rows": 3,
+        "columns": 2,
+        "rowHeights": [
+          2,
+          3,
+          2
+        ],
+        "cells": [
+          {
+            "row": 2,
+            "column": 1,
+            "text": "甲"
+          }
+        ],
+        "blankLinesBefore": 37
+      }
+    },
+    {
+      "id": "first-line-2of3-between",
+      "title": "表の行の 1 行目が改行幅 2/3、残りは 2/3 行と 1 行の間",
+      "purpose": "表の上の線の行（40 行目）に改行幅 2/3、その前の段落の下に 1.5mm の段落間（残り 4.42mm）。行が 1 ページ目に残るか（縮めた枠で判断するか）を読む",
+      "feature": "keisen-table",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "table.rows",
+          "value": 2
+        }
+      ],
+      "document": {
+        "kind": "keisen-table",
+        "lineType": 1,
+        "color": "R0G0B0",
+        "allowPageBreak": true,
+        "rows": 2,
+        "columns": 2,
+        "leadingParagraphs": [
+          {
+            "text": "",
+            "spacing": {
+              "unit": "mm",
+              "after": 1.5
+            }
+          }
+        ],
+        "blankLinesBefore": 37,
+        "lineSpacing": [
+          {
+            "line": 40,
+            "type": "2/3"
+          }
+        ]
+      }
+    },
+    {
+      "id": "table-end-at-40",
+      "title": "表の下の線が 1 ページ目の最後の行",
+      "purpose": "表の下の線を 40 行目に置き、表の直後の行が 2 ページ目へ出る形（最後のページが白紙）を作る",
+      "feature": "keisen-table",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "table.rows",
+          "value": 1
+        }
+      ],
+      "document": {
+        "kind": "keisen-table",
+        "lineType": 1,
+        "color": "R0G0B0",
+        "allowPageBreak": true,
+        "rows": 1,
+        "columns": 2,
+        "blankLinesBefore": 36
+      }
+    }
+  ]
+}

@@ -21,7 +21,9 @@ function readback(layout, overrides = {}) {
 
 test('header layout validation requires slots, short strings and two pages for even pages', () => {
   assert.deepEqual(validateHeaderLayout({ position: 1, odd: { right: '右', left: '左' } }, text), { position: 1, odd: { left: '左', right: '右' } });
-  assert.throws(() => validateHeaderLayout({ position: 3, odd: { left: '左' } }, text), /position/);
+  // CR-042 (0.51.0): 3 and 4 are the left and right margins; 5 and up are not positions of this trial.
+  assert.deepEqual(validateHeaderLayout({ position: 3, odd: { left: '左' } }, text), { position: 3, odd: { left: '左' } });
+  assert.throws(() => validateHeaderLayout({ position: 5, odd: { left: '左' } }, text), /position/);
   assert.throws(() => validateHeaderLayout({ position: 1, odd: {} }, text), /left\/center\/right/);
   assert.throws(() => validateHeaderLayout({ position: 1, odd: { left: '左 側' } }, text), /left\/center\/right/);
   assert.throws(() => validateHeaderLayout({ position: 1, odd: { left: '左' }, even: { right: '右' } }, '一\n二\n三'), /exactly 2 paragraphs/);

@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "id": "vertical-paragraphs",
+  "samples": [
+    {
+      "id": "vertical-formats",
+      "title": "縦書きの段落の書式",
+      "purpose": "縦書きの 2 段落目を中央揃え（縦書きでは上下の中央）、3 段落目に字下げ 2 字と改行幅 1/2 を付ける",
+      "feature": "paragraph-attribute",
+      "expected": [
+        {
+          "property": "writingMode",
+          "value": "vertical"
+        }
+      ],
+      "layoutReadback": "lines",
+      "document": {
+        "kind": "paragraphs",
+        "writingMode": "vertical",
+        "text": "甲の段落の本文です。縦書きの段落の書式を確かめる長めの文です。\n乙の段落です\n丙の段落の本文です。字下げと改行幅を付けて、行が折り返すように長くした文です。",
+        "style": {
+          "layoutPriority": "counts",
+          "chars": 20,
+          "lines": 40,
+          "marginTop": 30,
+          "marginBottom": 30,
+          "marginLeft": 30,
+          "marginRight": 30
+        },
+        "paragraphFormats": [
+          {
+            "paragraph": 1,
+            "alignment": "center"
+          },
+          {
+            "paragraph": 2,
+            "indent": {
+              "unit": "columns",
+              "start": 2
+            },
+            "lineSpacing": {
+              "type": "1/2"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "vertical-columns",
+      "title": "縦書きの 2 段組",
+      "purpose": "縦書きの本文（約 1000 字）を 2 段組にし、1 段目の 40 行を埋めた本文が 2 段目へ流れるかを読む",
+      "feature": "document-columns-body",
+      "expected": [
+        {
+          "property": "writingMode",
+          "value": "vertical"
+        }
+      ],
+      "layoutReadback": "lines",
+      "document": {
+        "kind": "paragraphs",
+        "writingMode": "vertical",
+        "text": "第一段落の本文です。縦書きの段組で、本文が一段目の終わりから二段目へ流れるかを確かめるための長い文章です。縦書きの段組で、本文が一段目の終わりから二段目へ流れるかを確かめるための長い文章です。縦書きの段組で、本文が一段目の終わりから二段目へ流れるかを確かめるための長い文章です。縦書きの段組で、本文が一段目の終わりから二段目へ流れるかを確かめるための長い文章です。縦書きの段組で、本文が一段目の終わりから二段目へ流れるかを確かめるための長い文章です。縦書きの段組で、本文が一段目の終わりから二段目へ流れるかを確かめるための長い文章です。\n第二段落の本文です。縦書きの段組で、本文が一段目の終わりから二段目へ流れるかを確かめるための長い文章です。縦書きの段組で、本文が一段目の終わりから二段目へ流れるかを確かめるための長い文章です。縦書きの段組で、本文が一段目の終わりから二段目へ流れるかを確かめるための長い文章です。縦書きの段組で、本文が一段目の終わりから二段目へ流れるかを確かめるための長い文章です。縦書きの段組で、本文が一段目の終わりから二段目へ流れるかを確かめるための長い文章です。縦書きの段組で、本文が一段目の終わりから二段目へ流れるかを確かめるための長い文章です。\n第三段落の本文です。縦書きの段組で、本文が一段目の終わりから二段目へ流れるかを確かめるための長い文章です。縦書きの段組で、本文が一段目の終わりから二段目へ流れるかを確かめるための長い文章です。縦書きの段組で、本文が一段目の終わりから二段目へ流れるかを確かめるための長い文章です。縦書きの段組で、本文が一段目の終わりから二段目へ流れるかを確かめるための長い文章です。縦書きの段組で、本文が一段目の終わりから二段目へ流れるかを確かめるための長い文章です。縦書きの段組で、本文が一段目の終わりから二段目へ流れるかを確かめるための長い文章です。\n第四段落の本文です。縦書きの段組で、本文が一段目の終わりから二段目へ流れるかを確かめるための長い文章です。縦書きの段組で、本文が一段目の終わりから二段目へ流れるかを確かめるための長い文章です。縦書きの段組で、本文が一段目の終わりから二段目へ流れるかを確かめるための長い文章です。縦書きの段組で、本文が一段目の終わりから二段目へ流れるかを確かめるための長い文章です。縦書きの段組で、本文が一段目の終わりから二段目へ流れるかを確かめるための長い文章です。縦書きの段組で、本文が一段目の終わりから二段目へ流れるかを確かめるための長い文章です。",
+        "columns": 2
+      }
+    },
+    {
+      "id": "vertical-frame-fixed",
+      "title": "縦書きの文書の固定の枠と縦書きの枠",
+      "purpose": "縦書きの文書に、横書きの固定の枠と、右上に揃えた縦書きの枠を置く",
+      "feature": "layout-frame",
+      "expected": [
+        {
+          "property": "writingMode",
+          "value": "vertical"
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "writingMode": "vertical",
+        "text": "甲の段落の本文です\n乙の段落の本文です\n丙の段落の本文です",
+        "frames": [
+          {
+            "name": "frame-a",
+            "left": 60,
+            "top": 60,
+            "width": 40,
+            "height": 30,
+            "text": "枠"
+          },
+          {
+            "name": "frame-v",
+            "left": 120,
+            "top": 150,
+            "width": 30,
+            "height": 40,
+            "text": "縦の枠",
+            "writingMode": "vertical",
+            "placement": {
+              "anchor": "fixed",
+              "horizontal": {
+                "align": "right",
+                "distanceMm": 10
+              },
+              "vertical": {
+                "align": "top",
+                "distanceMm": 20
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "vertical-frame-anchored",
+      "title": "縦書きの文書の行と文字に付く枠",
+      "purpose": "縦書きの 2 段落目の行に付く枠（行の頭から 5mm）と、1 段落目の 4 字目に付く枠を置く",
+      "feature": "layout-frame",
+      "expected": [
+        {
+          "property": "writingMode",
+          "value": "vertical"
+        }
+      ],
+      "layoutReadback": "lines",
+      "document": {
+        "kind": "paragraphs",
+        "writingMode": "vertical",
+        "text": "甲の段落の本文です\n乙の段落の本文です\n丙の段落の本文です",
+        "frames": [
+          {
+            "name": "frame-line",
+            "width": 20,
+            "height": 15,
+            "text": "行",
+            "placement": {
+              "anchor": "line",
+              "paragraph": 1,
+              "horizontal": {
+                "align": "left",
+                "distanceMm": 5
+              }
+            }
+          },
+          {
+            "name": "frame-char",
+            "width": 20,
+            "height": 15,
+            "text": "字",
+            "placement": {
+              "anchor": "character",
+              "paragraph": 0,
+              "offset": 3,
+              "basePosition": "middle"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "id": "reference-exports",
+  "samples": [
+    {
+      "id": "deco-shape",
+      "title": "deco-shape",
+      "purpose": "枠飾りの種類 1・4・13・20 の枠を、一太郎の Word・OpenDocument の書き出しとページ画像で返す",
+      "feature": "layout-frame",
+      "expected": [
+        {
+          "property": "frames[0].decoration.background.color",
+          "value": "R255G255B0"
+        }
+      ],
+      "references": ["word", "odt", "page-images"],
+      "document": {
+        "kind": "paragraphs",
+        "text": "甲いうえおかきくけこさしすせそたちつてと\n乙いうえおかきくけこさしすせそたちつてと\n丙いうえおかきくけこさしすせそたちつてと\n丁いうえおかきくけこさしすせそたちつてと",
+        "frames": [
+          {
+            "name": "frame-a",
+            "left": 60,
+            "top": 50,
+            "width": 40,
+            "height": 25,
+            "text": "タブの枠",
+            "decoration": {
+              "shape": 1,
+              "background": {
+                "color": "R255G255B0"
+              }
+            }
+          }
+        ]
+      },
+      "variants": {
+        "idPattern": "deco-shape-{shape}",
+        "axes": [
+          {
+            "name": "shape",
+            "path": "document.frames[0].decoration.shape",
+            "values": [1, 4, 13, 20]
+          }
+        ]
+      }
+    },
+    {
+      "id": "text-every-format",
+      "title": "text-every-format",
+      "purpose": "枠のない本文を、テキスト（5 つの文字コード）・RTF・HTML と旧版の一太郎形式（Ver.4〜7）で返す",
+      "feature": "plain-text",
+      "expected": [
+        {
+          "property": "text",
+          "value": "参考出力の本文です。\n二段落目 ABC 123。"
+        }
+      ],
+      "references": ["text-utf8", "text-sjis", "text-jis", "text-euc", "text-unicode", "rtf", "html", "jtd-ver7", "jtd-ver6", "jtd-ver5", "jtd-ver4"],
+      "document": {
+        "kind": "text",
+        "text": "参考出力の本文です。\n二段落目 ABC 123。"
+      }
+    },
+    {
+      "id": "page-images-200-jpeg",
+      "title": "page-images-200-jpeg",
+      "purpose": "ページ画像を用紙の 200%（192 dpi）の JPEG で返す",
+      "feature": "plain-text",
+      "expected": [
+        {
+          "property": "text",
+          "value": "ページ画像の大きさを確かめる本文です。"
+        }
+      ],
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 200,
+          "format": "jpeg"
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "ページ画像の大きさを確かめる本文です。"
+      }
+    }
+  ]
+}

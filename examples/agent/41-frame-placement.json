@@ -1,0 +1,284 @@
+{
+  "schemaVersion": 1,
+  "id": "frame-placement",
+  "samples": [
+    {
+      "id": "frame-wrap-left",
+      "title": "frame-wrap-left",
+      "purpose": "固定の枠の文字よけを左側にする（余白 0 mm）",
+      "feature": "layout-frame",
+      "expected": [
+        {
+          "property": "frames",
+          "value": "[{\"name\":\"frame-a\",\"left\":60,\"top\":50,\"width\":30,\"height\":25,\"text\":\"枠\",\"wrap\":{\"mode\":\"left\",\"gapMm\":0}}]"
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "甲いうえおかきくけこさしすせそたちつてと\n乙いうえおかきくけこさしすせそたちつてと\n丙いうえおかきくけこさしすせそたちつてと\n丁いうえおかきくけこさしすせそたちつてと\n戊いうえおかきくけこさしすせそたちつてと\n己いうえおかきくけこさしすせそたちつてと\n庚いうえおかきくけこさしすせそたちつてと\n辛いうえおかきくけこさしすせそたちつてと",
+        "frames": [
+          {
+            "name": "frame-a",
+            "left": 60,
+            "top": 50,
+            "width": 30,
+            "height": 25,
+            "text": "枠",
+            "wrap": {
+              "mode": "left",
+              "gapMm": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "frame-wrap-none",
+      "title": "frame-wrap-none",
+      "purpose": "固定の枠の文字よけを「配置しない」にする",
+      "feature": "layout-frame",
+      "expected": [
+        {
+          "property": "frames",
+          "value": "[{\"name\":\"frame-a\",\"left\":60,\"top\":50,\"width\":30,\"height\":25,\"text\":\"枠\",\"wrap\":{\"mode\":\"none\"}}]"
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "甲いうえおかきくけこさしすせそたちつてと\n乙いうえおかきくけこさしすせそたちつてと\n丙いうえおかきくけこさしすせそたちつてと\n丁いうえおかきくけこさしすせそたちつてと\n戊いうえおかきくけこさしすせそたちつてと\n己いうえおかきくけこさしすせそたちつてと\n庚いうえおかきくけこさしすせそたちつてと\n辛いうえおかきくけこさしすせそたちつてと",
+        "frames": [
+          {
+            "name": "frame-a",
+            "left": 60,
+            "top": 50,
+            "width": 30,
+            "height": 25,
+            "text": "枠",
+            "wrap": {
+              "mode": "none"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "frame-aligned",
+      "title": "frame-aligned",
+      "purpose": "固定の枠を本文の右下（余白基準で右 0 mm・下 10 mm）に揃える",
+      "feature": "layout-frame",
+      "expected": [
+        {
+          "property": "frames",
+          "value": "[{\"name\":\"frame-a\",\"left\":60,\"top\":50,\"width\":30,\"height\":25,\"text\":\"枠\",\"placement\":{\"anchor\":\"fixed\",\"horizontal\":{\"align\":\"right\",\"distanceMm\":0},\"vertical\":{\"align\":\"bottom\",\"distanceMm\":10},\"fromMargin\":true}}]"
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "甲いうえおかきくけこさしすせそたちつてと\n乙いうえおかきくけこさしすせそたちつてと\n丙いうえおかきくけこさしすせそたちつてと\n丁いうえおかきくけこさしすせそたちつてと\n戊いうえおかきくけこさしすせそたちつてと\n己いうえおかきくけこさしすせそたちつてと\n庚いうえおかきくけこさしすせそたちつてと\n辛いうえおかきくけこさしすせそたちつてと",
+        "frames": [
+          {
+            "name": "frame-a",
+            "left": 60,
+            "top": 50,
+            "width": 30,
+            "height": 25,
+            "text": "枠",
+            "placement": {
+              "anchor": "fixed",
+              "horizontal": {
+                "align": "right",
+                "distanceMm": 0
+              },
+              "vertical": {
+                "align": "bottom",
+                "distanceMm": 10
+              },
+              "fromMargin": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "frame-line",
+      "title": "frame-line",
+      "purpose": "4段落目の行に付く枠（本文の左端から 7.5 mm）",
+      "feature": "layout-frame",
+      "expected": [
+        {
+          "property": "frames",
+          "value": "[{\"name\":\"frame-line\",\"width\":30,\"height\":20,\"text\":\"行の枠\",\"placement\":{\"anchor\":\"line\",\"paragraph\":3,\"horizontal\":{\"align\":\"left\",\"distanceMm\":7.5}}}]"
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "甲いうえおかきくけこさしすせそたちつてと\n乙いうえおかきくけこさしすせそたちつてと\n丙いうえおかきくけこさしすせそたちつてと\n丁いうえおかきくけこさしすせそたちつてと\n戊いうえおかきくけこさしすせそたちつてと\n己いうえおかきくけこさしすせそたちつてと\n庚いうえおかきくけこさしすせそたちつてと\n辛いうえおかきくけこさしすせそたちつてと",
+        "frames": [
+          {
+            "name": "frame-line",
+            "width": 30,
+            "height": 20,
+            "text": "行の枠",
+            "placement": {
+              "anchor": "line",
+              "paragraph": 3,
+              "horizontal": {
+                "align": "left",
+                "distanceMm": 7.5
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "frame-character",
+      "title": "frame-character",
+      "purpose": "3段落目の6字目に付く枠（ベース位置は中）",
+      "feature": "layout-frame",
+      "expected": [
+        {
+          "property": "frames",
+          "value": "[{\"name\":\"frame-char\",\"width\":20,\"height\":15,\"text\":\"字\",\"placement\":{\"anchor\":\"character\",\"paragraph\":2,\"offset\":5,\"basePosition\":\"middle\"}}]"
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "甲いうえおかきくけこさしすせそたちつてと\n乙いうえおかきくけこさしすせそたちつてと\n丙いうえおかきくけこさしすせそたちつてと\n丁いうえおかきくけこさしすせそたちつてと\n戊いうえおかきくけこさしすせそたちつてと\n己いうえおかきくけこさしすせそたちつてと\n庚いうえおかきくけこさしすせそたちつてと\n辛いうえおかきくけこさしすせそたちつてと",
+        "frames": [
+          {
+            "name": "frame-char",
+            "width": 20,
+            "height": 15,
+            "text": "字",
+            "placement": {
+              "anchor": "character",
+              "paragraph": 2,
+              "offset": 5,
+              "basePosition": "middle"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "frame-decorated",
+      "title": "frame-decorated",
+      "purpose": "枠飾り（上下の線・点線・赤、角丸 3 mm、影、背景の黄）",
+      "feature": "layout-frame",
+      "expected": [
+        {
+          "property": "frames",
+          "value": "[{\"name\":\"frame-a\",\"left\":60,\"top\":50,\"width\":30,\"height\":25,\"text\":\"枠\",\"decoration\":{\"line\":{\"sides\":[\"top\",\"bottom\"],\"type\":\"dotted\",\"widthMm\":0.5,\"color\":\"R255G0B0\"},\"corner\":{\"style\":\"round\",\"corners\":[\"topLeft\",\"topRight\",\"bottomLeft\",\"bottomRight\"],\"radiusMm\":3},\"shadow\":{\"color\":\"R128G128B128\",\"offsetYMm\":1,\"offsetXMm\":1},\"background\":{\"color\":\"R255G255B0\"}}}]"
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "甲いうえおかきくけこさしすせそたちつてと\n乙いうえおかきくけこさしすせそたちつてと\n丙いうえおかきくけこさしすせそたちつてと\n丁いうえおかきくけこさしすせそたちつてと\n戊いうえおかきくけこさしすせそたちつてと\n己いうえおかきくけこさしすせそたちつてと\n庚いうえおかきくけこさしすせそたちつてと\n辛いうえおかきくけこさしすせそたちつてと",
+        "frames": [
+          {
+            "name": "frame-a",
+            "left": 60,
+            "top": 50,
+            "width": 30,
+            "height": 25,
+            "text": "枠",
+            "decoration": {
+              "line": {
+                "sides": [
+                  "top",
+                  "bottom"
+                ],
+                "type": "dotted",
+                "widthMm": 0.5,
+                "color": "R255G0B0"
+              },
+              "corner": {
+                "style": "round",
+                "corners": [
+                  "topLeft",
+                  "topRight",
+                  "bottomLeft",
+                  "bottomRight"
+                ],
+                "radiusMm": 3
+              },
+              "shadow": {
+                "color": "R128G128B128",
+                "offsetYMm": 1,
+                "offsetXMm": 1
+              },
+              "background": {
+                "color": "R255G255B0"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "frame-behind-text",
+      "title": "frame-behind-text",
+      "purpose": "文字の背面に置き、文字を重ねる（前背面は記録だけ）",
+      "feature": "layout-frame",
+      "expected": [
+        {
+          "property": "frames",
+          "value": "[{\"name\":\"frame-a\",\"left\":60,\"top\":50,\"width\":30,\"height\":25,\"text\":\"枠\",\"wrap\":{\"mode\":\"overlap\"},\"layer\":\"behind-text\"}]"
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "甲いうえおかきくけこさしすせそたちつてと\n乙いうえおかきくけこさしすせそたちつてと\n丙いうえおかきくけこさしすせそたちつてと\n丁いうえおかきくけこさしすせそたちつてと\n戊いうえおかきくけこさしすせそたちつてと\n己いうえおかきくけこさしすせそたちつてと\n庚いうえおかきくけこさしすせそたちつてと\n辛いうえおかきくけこさしすせそたちつてと",
+        "frames": [
+          {
+            "name": "frame-a",
+            "left": 60,
+            "top": 50,
+            "width": 30,
+            "height": 25,
+            "text": "枠",
+            "wrap": {
+              "mode": "overlap"
+            },
+            "layer": "behind-text"
+          }
+        ]
+      }
+    },
+    {
+      "id": "frames-overlap",
+      "title": "frames-overlap",
+      "purpose": "重なった 2 つの枠",
+      "feature": "layout-frame",
+      "expected": [
+        {
+          "property": "frames",
+          "value": "[{\"name\":\"frame-a\",\"left\":60,\"top\":50,\"width\":30,\"height\":25,\"text\":\"枠\"},{\"name\":\"frame-b\",\"left\":75,\"top\":60,\"width\":30,\"height\":25,\"text\":\"枠二\"}]"
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "甲いうえおかきくけこさしすせそたちつてと\n乙いうえおかきくけこさしすせそたちつてと\n丙いうえおかきくけこさしすせそたちつてと\n丁いうえおかきくけこさしすせそたちつてと\n戊いうえおかきくけこさしすせそたちつてと\n己いうえおかきくけこさしすせそたちつてと\n庚いうえおかきくけこさしすせそたちつてと\n辛いうえおかきくけこさしすせそたちつてと",
+        "frames": [
+          {
+            "name": "frame-a",
+            "left": 60,
+            "top": 50,
+            "width": 30,
+            "height": 25,
+            "text": "枠"
+          },
+          {
+            "name": "frame-b",
+            "left": 75,
+            "top": 60,
+            "width": 30,
+            "height": 25,
+            "text": "枠二"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,347 @@
+{
+  "schemaVersion": 1,
+  "id": "keisen-cursor-position",
+  "samples": [
+    {
+      "id": "cr047-half",
+      "title": "cr047-half",
+      "purpose": "罫線表 1×2（列の幅 半角 40・20、leftOffset 0）。カーソル位置は今と同じ（対照）",
+      "feature": "keisen-table",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "table.rows",
+          "value": 1
+        },
+        {
+          "property": "table.columns",
+          "value": 2
+        }
+      ],
+      "document": {
+        "kind": "keisen-table",
+        "rows": 1,
+        "columns": 2,
+        "lineType": 1,
+        "color": "R0G0B0",
+        "columnWidths": [
+          40,
+          20
+        ],
+        "leftOffset": 0,
+        "leadingParagraphs": [
+          {
+            "text": "表の前の行です。"
+          }
+        ],
+        "cells": [
+          {
+            "row": 1,
+            "column": 1,
+            "text": "項目の名前"
+          },
+          {
+            "row": 1,
+            "column": 2,
+            "text": "中身の文"
+          }
+        ],
+        "trailingParagraphs": [
+          {
+            "text": "表の後の行です。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cr047-full",
+      "title": "cr047-full",
+      "purpose": "cr047-half と同じ表を、カーソル位置「全角」で引く",
+      "feature": "keisen-table",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "table.rows",
+          "value": 1
+        },
+        {
+          "property": "table.columns",
+          "value": 2
+        }
+      ],
+      "document": {
+        "kind": "keisen-table",
+        "cursorColumn": "full-width",
+        "rows": 1,
+        "columns": 2,
+        "lineType": 1,
+        "color": "R0G0B0",
+        "columnWidths": [
+          40,
+          20
+        ],
+        "leftOffset": 0,
+        "leadingParagraphs": [
+          {
+            "text": "表の前の行です。"
+          }
+        ],
+        "cells": [
+          {
+            "row": 1,
+            "column": 1,
+            "text": "項目の名前"
+          },
+          {
+            "row": 1,
+            "column": 2,
+            "text": "中身の文"
+          }
+        ],
+        "trailingParagraphs": [
+          {
+            "text": "表の後の行です。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cr047-rows",
+      "title": "cr047-rows",
+      "purpose": "cr047-half と同じ表を、カーソル位置「行間」で引く",
+      "feature": "keisen-table",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "table.rows",
+          "value": 1
+        },
+        {
+          "property": "table.columns",
+          "value": 2
+        }
+      ],
+      "document": {
+        "kind": "keisen-table",
+        "cursorRow": "between-lines",
+        "rows": 1,
+        "columns": 2,
+        "lineType": 1,
+        "color": "R0G0B0",
+        "columnWidths": [
+          40,
+          20
+        ],
+        "leftOffset": 0,
+        "leadingParagraphs": [
+          {
+            "text": "表の前の行です。"
+          }
+        ],
+        "cells": [
+          {
+            "row": 1,
+            "column": 1,
+            "text": "項目の名前"
+          },
+          {
+            "row": 1,
+            "column": 2,
+            "text": "中身の文"
+          }
+        ],
+        "trailingParagraphs": [
+          {
+            "text": "表の後の行です。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cr047-full-rows",
+      "title": "cr047-full-rows",
+      "purpose": "cr047-half と同じ表を、カーソル位置「全角」と「行間」で引く",
+      "feature": "keisen-table",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "table.rows",
+          "value": 1
+        },
+        {
+          "property": "table.columns",
+          "value": 2
+        }
+      ],
+      "document": {
+        "kind": "keisen-table",
+        "cursorColumn": "full-width",
+        "cursorRow": "between-lines",
+        "rows": 1,
+        "columns": 2,
+        "lineType": 1,
+        "color": "R0G0B0",
+        "columnWidths": [
+          40,
+          20
+        ],
+        "leftOffset": 0,
+        "leadingParagraphs": [
+          {
+            "text": "表の前の行です。"
+          }
+        ],
+        "cells": [
+          {
+            "row": 1,
+            "column": 1,
+            "text": "項目の名前"
+          },
+          {
+            "row": 1,
+            "column": 2,
+            "text": "中身の文"
+          }
+        ],
+        "trailingParagraphs": [
+          {
+            "text": "表の後の行です。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cr047-square-half",
+      "title": "cr047-square-half",
+      "purpose": "本文罫線の四角（行 2〜6、半角の桁 3〜21）。カーソル位置は今と同じ（対照）",
+      "feature": "body-keisen",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "rules[0].lineType",
+          "value": 1
+        }
+      ],
+      "document": {
+        "kind": "body-rules",
+        "rules": [
+          {
+            "from": {
+              "row": 2,
+              "column": 3
+            },
+            "to": {
+              "row": 2,
+              "column": 21
+            },
+            "lineType": 1,
+            "color": "R0G0B0"
+          },
+          {
+            "from": {
+              "row": 6,
+              "column": 3
+            },
+            "to": {
+              "row": 6,
+              "column": 21
+            },
+            "lineType": 1,
+            "color": "R0G0B0"
+          },
+          {
+            "from": {
+              "row": 2,
+              "column": 3
+            },
+            "to": {
+              "row": 6,
+              "column": 3
+            },
+            "lineType": 1,
+            "color": "R0G0B0"
+          },
+          {
+            "from": {
+              "row": 2,
+              "column": 21
+            },
+            "to": {
+              "row": 6,
+              "column": 21
+            },
+            "lineType": 1,
+            "color": "R0G0B0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cr047-square-full",
+      "title": "cr047-square-full",
+      "purpose": "cr047-square-half と同じ四角を、カーソル位置「全角」で引く",
+      "feature": "body-keisen",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "rules[0].lineType",
+          "value": 1
+        }
+      ],
+      "document": {
+        "kind": "body-rules",
+        "rules": [
+          {
+            "from": {
+              "row": 2,
+              "column": 3
+            },
+            "to": {
+              "row": 2,
+              "column": 21
+            },
+            "lineType": 1,
+            "color": "R0G0B0"
+          },
+          {
+            "from": {
+              "row": 6,
+              "column": 3
+            },
+            "to": {
+              "row": 6,
+              "column": 21
+            },
+            "lineType": 1,
+            "color": "R0G0B0"
+          },
+          {
+            "from": {
+              "row": 2,
+              "column": 3
+            },
+            "to": {
+              "row": 6,
+              "column": 3
+            },
+            "lineType": 1,
+            "color": "R0G0B0"
+          },
+          {
+            "from": {
+              "row": 2,
+              "column": 21
+            },
+            "to": {
+              "row": 6,
+              "column": 21
+            },
+            "lineType": 1,
+            "color": "R0G0B0"
+          }
+        ],
+        "cursorColumn": "full-width"
+      }
+    }
+  ]
+}

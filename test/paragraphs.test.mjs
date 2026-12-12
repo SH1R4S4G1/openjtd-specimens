@@ -103,3 +103,73 @@ test('CR-007: a paragraph rewrapped by later columns is unchanged; a changed att
   const attributes = verifyParagraphReadback({ ...meta, 'paragraph.reopened.2.field.0': '2' }, { text, targets, operations }).differences[0];
   assert.deepEqual([attributes.expected[0], attributes.actual[0]], [null, 2]);
 });
+
+test('CR-022: line spacing and base position validate, write their own slots and verify exactly (行合計 recorded, not asserted)',()=>{
+ const set=(attribute,fields)=>({target:'middle',attribute,mode:'set',...fields});
+ for(const op of [set('lineSpacing',{value:3}),set('lineSpacing',{value:100,amount:8,unit:1}),set('lineSpacing',{value:100,amount:150,unit:100}),set('lineSpacing',{value:100,amount:8,unit:1,basis:2}),set('basePosition',{value:3})])
+  assert.equal(validateParagraphOperations([op],targets).length,1,JSON.stringify(op));
+ for(const op of [set('lineSpacing',{value:8}),set('lineSpacing',{value:3,amount:2}),set('lineSpacing',{value:100,unit:1}),set('lineSpacing',{value:100,amount:101,unit:1}),set('lineSpacing',{value:100,amount:201,unit:100}),
+  set('lineSpacing',{value:100,amount:-1,unit:1}),set('lineSpacing',{value:100,amount:150,unit:100,basis:2}),set('lineSpacing',{value:100,amount:8,unit:1,basis:1}),set('basePosition',{value:0}),set('basePosition',{value:2,unit:1}),set('alignment',{value:2,amount:1})])
+  assert.throws(()=>validateParagraphOperations([op],targets),undefined,JSON.stringify(op));
+ const macro=operations=>paragraphMacro({text,targets,operations,q:JSON.stringify}).apply.filter(line=>/^(ParagraphAttribute|LineSpacing|CancelParagraphAttribute)\(/.test(line));
+ assert.deepEqual(macro([set('lineSpacing',{value:3})]),['ParagraphAttribute(,,,,,,,3)']);
+ assert.deepEqual(macro([set('lineSpacing',{value:100,amount:8.5,unit:1})]),['ParagraphAttribute(,,,,,,,100,8.5,1)']);
+ assert.deepEqual(macro([set('lineSpacing',{value:100,amount:8,unit:1,basis:2})]),['LineSpacing(8,8,2)']);
+ assert.deepEqual(macro([set('basePosition',{value:2})]),['ParagraphAttribute(,,,,,,,,,,,,,2)']);
+ assert.deepEqual(macro([set('lineSpacing',{value:7}),{target:'middle',attribute:'lineSpacing',mode:'clear'}]),['ParagraphAttribute(,,,,,,,7)','CancelParagraphAttribute(false,false,false,true,false,false,false,false,false,false,false,false,false)']);
+ // GetLineSpacing is read only when a line spacing operation is present, so earlier macros are unchanged.
+ assert.equal(paragraphMacro({text,targets,operations:[set('basePosition',{value:2})],q:JSON.stringify}).apply.some(line=>line.includes('GetLineSpacing')),false);
+ assert.ok(paragraphMacro({text,targets,operations:[set('lineSpacing',{value:3})],q:JSON.stringify}).apply.some(line=>line.includes('GetLineSpacing()')));
+ // Synthetic readback: slots 7..9 and 13 of paragraph 2, GetLineSpacing for every paragraph.
+ const readback=(operations,slots,pitch)=>{const meta={};for(const phase of ['initial','step-1','before-save','reopened'])for(let p=1;p<=3;p++){
+  const base=`paragraph.${phase}.${p}.`,line=text.split('\n')[p-1];
+  for(let k=0;k<PARAGRAPH_KEYS.length;k++)meta[base+'field.'+k]=phase!=='initial'&&p===2&&Object.hasOwn(slots,k)?String(slots[k]):'';
+  for(const [k,c] of [...line].entries()){meta[base+'char.'+k]=c;meta[base+'charType.'+k]='21';}
+  meta[base+'textCount']='1';meta[base+'text.1']=line;
+  if(operations.some(op=>op.attribute==='lineSpacing'))meta[base+'lineSpacingMm']=phase!=='initial'&&p===2?String(pitch):'5.92';
+ }return meta;};
+ const half=[set('lineSpacing',{value:3})];
+ assert.deepEqual(verifyParagraphReadback(readback(half,{7:3},2.96),{text,targets,operations:half}).differences,[]);
+ assert.ok(verifyParagraphReadback(readback(half,{7:3,8:0,9:1},2.96),{text,targets,operations:half}).differences.length,'a fixed type has no amount');
+ const free=[set('lineSpacing',{value:100,amount:8,unit:1})];
+ assert.equal(verifyParagraphReadback(readback(free,{7:100,8:8,9:1},8),{text,targets,operations:free}).proof.passed,true);
+ assert.equal(verifyParagraphReadback(readback(free,{7:100,8:8.5,9:1},8.5),{text,targets,operations:free}).proof.passed,false);
+ const changed=readback(free,{7:100,8:8,9:1},8);changed['paragraph.reopened.2.lineSpacingMm']='8.1';
+ assert.equal(verifyParagraphReadback(changed,{text,targets,operations:free}).proof.passed,false,'GetLineSpacing must survive reopen');
+ const total=[set('lineSpacing',{value:100,amount:8,unit:1,basis:2})];
+ const result=verifyParagraphReadback(readback(total,{7:100,8:4.3,9:1},4.3),{text,targets,operations:total});
+ assert.equal(result.proof.passed,true);assert.deepEqual(result.proof.checks[0].derived,{field:'改行幅',requestedTotalMm:8,storedPerLineMm:4.3});
+ assert.equal(result.proof.checks[0].strength,'exact-type-and-unit-derived-amount-recorded');
+ assert.equal(verifyParagraphReadback(readback(total,{7:100,8:4.3,9:100},4.3),{text,targets,operations:total}).proof.passed,false,'the unit is still asserted');
+ const base=[set('basePosition',{value:3})];
+ assert.equal(verifyParagraphReadback(readback(base,{13:3}),{text,targets,operations:base}).proof.passed,true);
+ assert.equal(verifyParagraphReadback(readback(base,{13:2}),{text,targets,operations:base}).proof.passed,false);
+});
+
+test('CR-033: the paragraph character size is set-only 3..72pt, writes slot 18 alone and verifies it exactly with the other slots unset',()=>{
+ const set=fields=>({target:'middle',attribute:'characterSize',mode:'set',...fields});
+ for(const op of [set({value:8}),set({value:3}),set({value:72}),set({value:10.5})])assert.equal(validateParagraphOperations([op],targets).length,1,JSON.stringify(op));
+ for(const op of [set({value:2.9}),set({value:72.1}),set({value:8.25}),set({value:8,unit:3}),{target:'middle',attribute:'characterSize',mode:'clear'}])assert.throws(()=>validateParagraphOperations([op],targets),undefined,JSON.stringify(op));
+ const macro=paragraphMacro({text,targets,operations:[set({value:8})],q:JSON.stringify}).apply.filter(line=>line.startsWith('ParagraphAttribute('));
+ assert.deepEqual(macro,['ParagraphAttribute(,,,,,,,,,,,,,,,,,,8)']);
+ // It combines with the other exact attributes in one trial (CR-022's line spacing, for instance).
+ assert.equal(validateParagraphOperations([set({value:8}),{target:'middle',attribute:'lineSpacing',mode:'set',value:3}],targets).length,2);
+ const readback=(slots,changed={})=>{const meta={};for(const phase of ['initial','step-1','before-save','reopened'])for(let p=1;p<=3;p++){
+  const base=`paragraph.${phase}.${p}.`,line=text.split('\n')[p-1];
+  for(let k=0;k<PARAGRAPH_KEYS.length;k++)meta[base+'field.'+k]=phase!=='initial'&&p===2&&Object.hasOwn(slots,k)?String(slots[k]):'';
+  for(const [k,c] of [...line].entries()){meta[base+'char.'+k]=c;meta[base+'charType.'+k]='21';}
+  meta[base+'textCount']='1';meta[base+'text.1']=line;
+ }Object.assign(meta,changed);return meta;};
+ const operations=[set({value:8})];
+ assert.deepEqual(verifyParagraphReadback(readback({18:8}),{text,targets,operations}).differences,[]);
+ assert.ok(verifyParagraphReadback(readback({18:14}),{text,targets,operations}).differences.some(d=>d.field==='paragraph.2.段落文字ｻｲｽﾞ'));
+ assert.ok(verifyParagraphReadback(readback({18:8},{'paragraph.reopened.2.field.18':''}),{text,targets,operations}).differences.some(d=>d.phase==='reopened'));
+});
+
+test('CR-030: tab kinds go to the 23rd argument, one per position; omitted, every tab stays left as before',()=>{
+ const tabs=fields=>({target:'middle',attribute:'tabs',mode:'set',value:[20,40],unit:1,...fields});
+ const macro=op=>paragraphMacro({text,targets,operations:[op],q:JSON.stringify}).apply.filter(line=>line.startsWith('ParagraphAttribute('));
+ assert.deepEqual(macro(tabs({})),['ParagraphAttribute(,,,,,,,,,,,,,,,,,,,{20,40},1,,{1,1})']);
+ assert.deepEqual(macro(tabs({kinds:[3,4]})),['ParagraphAttribute(,,,,,,,,,,,,,,,,,,,{20,40},1,,{3,4})']);
+ for(const op of [tabs({kinds:[3]}),tabs({kinds:[5,1]}),tabs({kinds:[0,1]}),{target:'middle',attribute:'alignment',mode:'set',value:1,kinds:[1]}])assert.throws(()=>validateParagraphOperations([op],targets),undefined,JSON.stringify(op));
+});

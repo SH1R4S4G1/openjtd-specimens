@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 1,
+  "id": "trailing-blank-lines",
+  "samples": [
+    {
+      "id": "table-end-at-40-after-1",
+      "title": "表の下の線が 40 行目で、後ろに空の段落が 1 つ",
+      "purpose": "表の後ろの空の段落の数で、白紙のページが印刷に出るかと、一太郎が数えたページ数を見る",
+      "feature": "keisen-table",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "table.rows",
+          "value": 1
+        }
+      ],
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 50,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "keisen-table",
+        "lineType": 1,
+        "color": "R0G0B0",
+        "allowPageBreak": true,
+        "rows": 1,
+        "columns": 2,
+        "blankLinesBefore": 36,
+        "blankLinesAfter": 1
+      }
+    },
+    {
+      "id": "table-end-at-40-after-2",
+      "title": "表の下の線が 40 行目で、後ろに空の段落が 2 つ",
+      "purpose": "表の後ろの空の段落の数で、白紙のページが印刷に出るかと、一太郎が数えたページ数を見る",
+      "feature": "keisen-table",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "table.rows",
+          "value": 1
+        }
+      ],
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 50,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "keisen-table",
+        "lineType": 1,
+        "color": "R0G0B0",
+        "allowPageBreak": true,
+        "rows": 1,
+        "columns": 2,
+        "blankLinesBefore": 36,
+        "blankLinesAfter": 2
+      }
+    },
+    {
+      "id": "table-end-at-40-after-4",
+      "title": "表の下の線が 40 行目で、後ろに空の段落が 4 つ",
+      "purpose": "表の後ろの空の段落の数で、白紙のページが印刷に出るかと、一太郎が数えたページ数を見る",
+      "feature": "keisen-table",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "table.rows",
+          "value": 1
+        }
+      ],
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 50,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "keisen-table",
+        "lineType": 1,
+        "color": "R0G0B0",
+        "allowPageBreak": true,
+        "rows": 1,
+        "columns": 2,
+        "blankLinesBefore": 36,
+        "blankLinesAfter": 4
+      }
+    },
+    {
+      "id": "table-end-at-39-after-1",
+      "title": "表の下の線が 39 行目で、後ろに空の段落が 1 つ",
+      "purpose": "表の後ろの空の段落の数で、白紙のページが印刷に出るかと、一太郎が数えたページ数を見る",
+      "feature": "keisen-table",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "table.rows",
+          "value": 1
+        }
+      ],
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 50,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "keisen-table",
+        "lineType": 1,
+        "color": "R0G0B0",
+        "allowPageBreak": true,
+        "rows": 1,
+        "columns": 2,
+        "blankLinesBefore": 35,
+        "blankLinesAfter": 1
+      }
+    },
+    {
+      "id": "table-end-at-39-after-2",
+      "title": "表の下の線が 39 行目で、後ろに空の段落が 2 つ",
+      "purpose": "表の後ろの空の段落の数で、白紙のページが印刷に出るかと、一太郎が数えたページ数を見る",
+      "feature": "keisen-table",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "table.rows",
+          "value": 1
+        }
+      ],
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 50,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "keisen-table",
+        "lineType": 1,
+        "color": "R0G0B0",
+        "allowPageBreak": true,
+        "rows": 1,
+        "columns": 2,
+        "blankLinesBefore": 35,
+        "blankLinesAfter": 2
+      }
+    },
+    {
+      "id": "text-40-lines-after-1",
+      "title": "本文 40 段落の後ろに空の段落が 1 つ",
+      "purpose": "表のない本文で、1 ページ目の最後の行の後ろの空の段落が、白紙のページとして印刷に出るかを確かめる",
+      "feature": "plain-text",
+      "expected": [
+        {
+          "property": "text.paragraphs",
+          "value": 40
+        }
+      ],
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 50,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "1行目の本文です。\n2行目の本文です。\n3行目の本文です。\n4行目の本文です。\n5行目の本文です。\n6行目の本文です。\n7行目の本文です。\n8行目の本文です。\n9行目の本文です。\n10行目の本文です。\n11行目の本文です。\n12行目の本文です。\n13行目の本文です。\n14行目の本文です。\n15行目の本文です。\n16行目の本文です。\n17行目の本文です。\n18行目の本文です。\n19行目の本文です。\n20行目の本文です。\n21行目の本文です。\n22行目の本文です。\n23行目の本文です。\n24行目の本文です。\n25行目の本文です。\n26行目の本文です。\n27行目の本文です。\n28行目の本文です。\n29行目の本文です。\n30行目の本文です。\n31行目の本文です。\n32行目の本文です。\n33行目の本文です。\n34行目の本文です。\n35行目の本文です。\n36行目の本文です。\n37行目の本文です。\n38行目の本文です。\n39行目の本文です。\n40行目の本文です。",
+        "style": {
+          "layoutPriority": "counts",
+          "chars": 40,
+          "lines": 40,
+          "marginTop": 30,
+          "marginBottom": 30,
+          "marginLeft": 30,
+          "marginRight": 30
+        },
+        "trailingBlankLines": 1
+      }
+    },
+    {
+      "id": "text-40-lines-after-2",
+      "title": "本文 40 段落の後ろに空の段落が 2 つ",
+      "purpose": "表のない本文で、1 ページ目の最後の行の後ろの空の段落が、白紙のページとして印刷に出るかを確かめる",
+      "feature": "plain-text",
+      "expected": [
+        {
+          "property": "text.paragraphs",
+          "value": 40
+        }
+      ],
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 50,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "1行目の本文です。\n2行目の本文です。\n3行目の本文です。\n4行目の本文です。\n5行目の本文です。\n6行目の本文です。\n7行目の本文です。\n8行目の本文です。\n9行目の本文です。\n10行目の本文です。\n11行目の本文です。\n12行目の本文です。\n13行目の本文です。\n14行目の本文です。\n15行目の本文です。\n16行目の本文です。\n17行目の本文です。\n18行目の本文です。\n19行目の本文です。\n20行目の本文です。\n21行目の本文です。\n22行目の本文です。\n23行目の本文です。\n24行目の本文です。\n25行目の本文です。\n26行目の本文です。\n27行目の本文です。\n28行目の本文です。\n29行目の本文です。\n30行目の本文です。\n31行目の本文です。\n32行目の本文です。\n33行目の本文です。\n34行目の本文です。\n35行目の本文です。\n36行目の本文です。\n37行目の本文です。\n38行目の本文です。\n39行目の本文です。\n40行目の本文です。",
+        "style": {
+          "layoutPriority": "counts",
+          "chars": 40,
+          "lines": 40,
+          "marginTop": 30,
+          "marginBottom": 30,
+          "marginLeft": 30,
+          "marginRight": 30
+        },
+        "trailingBlankLines": 2
+      }
+    }
+  ]
+}

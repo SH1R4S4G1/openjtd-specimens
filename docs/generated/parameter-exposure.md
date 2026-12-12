@@ -9,6 +9,7 @@ publicは外部の意味ベースの指定へ対応、fixedはコンパイラが
 | 内部Capability | 内部パラメータ | 公開区分 | 外部Schema / field | 対応・未公開理由 |
 |---|---|---|---|---|
 | plain-text | text | public | [textDocument.text](../../schemas/sample-catalog.schema.json#/$defs/textDocument) | 対応する最終属性を指定 |
+| plain-text | trailingParagraphs | public | [textDocument.trailingBlankLines](../../schemas/sample-catalog.schema.json#/$defs/textDocument) | 本文の最後の段落の後ろの空の段落（CR-039、0〜5）。罫線表では canvas.trailing と同じ数。その段落と文書の終わりのページを読み戻す |
 | document-footnote | trial.text | internal-only | — | 旧単独脚注Recipe互換のみ |
 | document-footnote | trial.steps | public | [footnoteDocument.notes](../../schemas/sample-catalog.schema.json#/$defs/footnoteDocument) | 外部は最終脚注集合。履歴は内部Recipeのみ |
 | document-footnote | body.text | public | [footnoteDocument.text](../../schemas/sample-catalog.schema.json#/$defs/footnoteDocument) | 対応する最終属性を指定 |
@@ -29,14 +30,18 @@ publicは外部の意味ベースの指定へ対応、fixedはコンパイラが
 | document-header | sample.headerPages | public | [paragraphsDocument.pageBreaks](../../schemas/sample-catalog.schema.json#/$defs/paragraphsDocument) | true→3ページ（各段落を別ページ）、省略→1ページ |
 | document-columns-body | sample.documentColumns | public | [paragraphsDocument.columns](../../schemas/sample-catalog.schema.json#/$defs/paragraphsDocument) | 外部は最終段数2または3。段数の変更・解除履歴は内部Recipeのみ |
 | document-columns-body | sample.columnRange | public | [columnRange.from, columnRange.to](../../schemas/sample-catalog.schema.json#/$defs/columnRange) | 段組を適用する段落範囲（0始まり、両端を含む）。省略時は文書全体 |
+| document-columns-body | sample.columnBreaks | public | [paragraphsDocument.breaks](../../schemas/sample-catalog.schema.json#/$defs/paragraphsDocument) | 段落の頭の改段（column→InsertColumns）・改ページ（page→InsertPage）。beforeParagraph は 0 始まりの段落（CR-036） |
 | paragraph-tabs | target.id | fixed | — | コンパイラが段落IDを生成 |
 | paragraph-tabs | target.index | public | [paragraphFormat.paragraph](../../schemas/sample-catalog.schema.json#/$defs/paragraphFormat) | 0始まり→1始まり |
 | paragraph-tabs | target.expected | fixed | — | 本文の該当段落から導出 |
 | paragraph-tabs | operation.target | fixed | — | コンパイラが構成 |
 | paragraph-tabs | operation.attribute | fixed | — | tabs |
 | paragraph-tabs | operation.mode | fixed | — | setのみ。変更・解除の操作履歴は外部要求に公開しない |
-| paragraph-tabs | operation.value | public | [paragraphFormat.tabs](../../schemas/sample-catalog.schema.json#/$defs/paragraphFormat) | positions。タブ種類は左揃え固定で未検証 |
+| paragraph-tabs | operation.value | public | [paragraphFormat.tabs](../../schemas/sample-catalog.schema.json#/$defs/paragraphFormat) | positions |
 | paragraph-tabs | operation.unit | public | [paragraphFormat.tabs](../../schemas/sample-catalog.schema.json#/$defs/paragraphFormat) | mm→1、columns→101 |
+| paragraph-tabs | operation.amount | fixed | — | 改行幅専用。タブでは使わない |
+| paragraph-tabs | operation.basis | fixed | — | 改行幅専用。タブでは使わない |
+| paragraph-tabs | operation.kinds | public | [paragraphFormat.tabs](../../schemas/sample-catalog.schema.json#/$defs/paragraphFormat) | kinds（CR-030）: left→1、center→2、right→3、decimal→4。省略は左。getter がないので記録だけ |
 | keisen-table-structure | tableBand.type | internal-only | — | 行列の追加・削除と分割の操作履歴は内部Recipeのみ。外部は最終状態の行列数・寸法・結合で表す |
 | keisen-table-structure | tableBand.axis | internal-only | — | 行列の追加・削除と分割の操作履歴は内部Recipeのみ。外部は最終状態の行列数・寸法・結合で表す |
 | keisen-table-structure | tableBand.mode | internal-only | — | 行列の追加・削除と分割の操作履歴は内部Recipeのみ。外部は最終状態の行列数・寸法・結合で表す |
@@ -63,6 +68,9 @@ publicは外部の意味ベースの指定へ対応、fixedはコンパイラが
 | character-spacing | mode | fixed | — | setのみ。変更・解除の操作履歴は外部要求に公開しない |
 | character-spacing | value | public | [spacing.value](../../schemas/sample-catalog.schema.json#/$defs/spacing) | 対応する最終属性を指定 |
 | character-spacing | unit | public | [spacing.unit](../../schemas/sample-catalog.schema.json#/$defs/spacing) | mm→1、percent→100 |
+| character-base-shift | mode | fixed | — | setのみ。変更・解除の操作履歴は外部要求に公開しない |
+| character-base-shift | value | public | [baseShift.value](../../schemas/sample-catalog.schema.json#/$defs/baseShift) | 上が正。percentは整数のみ（CR-022） |
+| character-base-shift | unit | public | [baseShift.unit](../../schemas/sample-catalog.schema.json#/$defs/baseShift) | mm→1、percent→100 |
 | closely-spacing | mode | fixed | — | setのみ。変更・解除の操作履歴は外部要求に公開しない |
 | evenly-spacing | mode | fixed | — | setのみ。変更・解除の操作履歴は外部要求に公開しない |
 | evenly-spacing | value | public | [evenly.width](../../schemas/sample-catalog.schema.json#/$defs/evenly) | 対応する最終属性を指定 |
@@ -75,6 +83,8 @@ publicは外部の意味ベースの指定へ対応、fixedはコンパイラが
 | ruby | sizeMm | public | [ruby.sizeMm](../../schemas/sample-catalog.schema.json#/$defs/ruby) | 対応する最終属性を指定 |
 | ruby | distanceMm | public | [ruby.distanceMm](../../schemas/sample-catalog.schema.json#/$defs/ruby) | 対応する最終属性を指定 |
 | ruby | placement | public | [ruby.placement](../../schemas/sample-catalog.schema.json#/$defs/ruby) | above→1、below→2 |
+| ruby | fontName | public | [ruby.fontName](../../schemas/sample-catalog.schema.json#/$defs/ruby) | ふりがなの書体名（Rubyの5番目の引数）。省略時は呼出から省き標準（CR-015） |
+| ruby | color | public | [ruby.color](../../schemas/sample-catalog.schema.json#/$defs/ruby) | ふりがなの文字色RxxGxxBxx（Rubyの8番目の引数）。省略時は呼出から省き標準（CR-015） |
 | character-decoration | underline.mode | fixed | — | setのみ。変更・解除の操作履歴は外部要求に公開しない |
 | character-decoration | underline.value | public | [decoration.underline](../../schemas/sample-catalog.schema.json#/$defs/decoration) | 線種コード1..15 |
 | character-decoration | underline.color | public | [decoration.color](../../schemas/sample-catalog.schema.json#/$defs/decoration) | 範囲内の全装飾で共有する1色。同じ値を各呼出へ渡す |
@@ -88,31 +98,60 @@ publicは外部の意味ベースの指定へ対応、fixedはコンパイラが
 | character-font-style | value | public | [fontStyle.style](../../schemas/sample-catalog.schema.json#/$defs/fontStyle) | regular→標準、bold→太字、italic→斜体 |
 | character-color | mode | fixed | — | setのみ。変更・解除の操作履歴は外部要求に公開しない |
 | character-color | value | public | [textColor.color](../../schemas/sample-catalog.schema.json#/$defs/textColor) | 対応する最終属性を指定 |
-| character-font | mode | fixed | — | setのみ。変更・解除の操作履歴は外部要求に公開しない |
-| character-font | value | public | [fontName.name](../../schemas/sample-catalog.schema.json#/$defs/fontName) | 対応する最終属性を指定 |
+| character-font | fontName.mode | fixed | — | setのみ。変更・解除の操作履歴は外部要求に公開しない |
+| character-font | fontName.value | public | [fontName.name](../../schemas/sample-catalog.schema.json#/$defs/fontName) | 対応する最終属性を指定 |
+| character-font | westernFont.mode | fixed | — | setのみ。変更・解除の操作履歴は外部要求に公開しない |
+| character-font | westernFont.value | public | [fontName.westernName](../../schemas/sample-catalog.schema.json#/$defs/fontName) | 欧文の書体名、または 10（和文フォント）。半角の字の範囲だけ（CR-045） |
+| character-font | westernFont.japaneseName | public | [fontName.name](../../schemas/sample-catalog.schema.json#/$defs/fontName) | westernName 10 のときの和文の書体（Font(和文,,10)）（CR-045） |
+| tate-chu-yoko | mode | fixed | — | setのみ。変更・解除の操作履歴は外部要求に公開しない |
+| emphasis-mark | mode | fixed | — | setのみ。変更・解除の操作履歴は外部要求に公開しない |
+| emphasis-mark | value | public | [emphasisMark.kind](../../schemas/sample-catalog.schema.json#/$defs/emphasisMark) | 傍点の種類 1（｀）・2（・） |
+| emphasis-mark | color | public | [emphasisMark.color](../../schemas/sample-catalog.schema.json#/$defs/emphasisMark) | 範囲の文字色（傍点はこの色で描かれる。飾り色ではない） |
 | character-border | mode | fixed | — | setのみ。変更・解除の操作履歴は外部要求に公開しない |
 | character-border | value | public | [border.lineType](../../schemas/sample-catalog.schema.json#/$defs/border) | 線種コード1..15 |
 | character-border | color | public | [border.color](../../schemas/sample-catalog.schema.json#/$defs/border) | 他の文字装飾と共有する飾り色 |
-| body-keisen | canvas.rows | internal-only | — | 独立した本文罫線の外部要求は未公開 |
-| body-keisen | canvas.columns | internal-only | — | 独立した本文罫線の外部要求は未公開 |
-| body-keisen | canvas.leading | internal-only | — | 独立した本文罫線の外部要求は未公開 |
-| body-keisen | line.type | internal-only | — | 独立した本文罫線の外部要求は未公開 |
-| body-keisen | line.mode | internal-only | — | 独立した本文罫線の外部要求は未公開 |
-| body-keisen | line.from | internal-only | — | 独立した本文罫線の外部要求は未公開 |
-| body-keisen | line.to | internal-only | — | 独立した本文罫線の外部要求は未公開 |
-| body-keisen | line.lineType | internal-only | — | 独立した本文罫線の外部要求は未公開 |
-| body-keisen | line.color | internal-only | — | 独立した本文罫線の外部要求は未公開 |
-| body-keisen | point.row | internal-only | — | 独立した本文罫線の外部要求は未公開 |
-| body-keisen | point.column | internal-only | — | 独立した本文罫線の外部要求は未公開 |
+| body-keisen | canvas.rows | fixed | — | 空白観測キャンバスの大きさは、いちばん遠い点の後に余白 1 行・1 桁を残してコンパイラが決定 |
+| body-keisen | canvas.columns | fixed | — | 空白観測キャンバスの大きさは、いちばん遠い点の後に余白 1 行・1 桁を残してコンパイラが決定 |
+| body-keisen | canvas.leading | internal-only | — | 本文罫線の文書は表の前の段落と改行幅を持たない |
+| body-keisen | canvas.lineSpacing | internal-only | — | 本文罫線の文書は表の前の段落と改行幅を持たない |
+| body-keisen | canvas.paged | internal-only | — | 本文罫線の文書は表の前の段落と改行幅を持たない |
+| body-keisen | canvas.trailing | internal-only | — | 本文罫線の文書は表の前の段落と改行幅を持たない |
+| body-keisen | canvas.following | internal-only | — | 本文罫線の文書は表の前の段落と改行幅を持たない |
+| body-keisen | canvas.cursor | public | [bodyRulesDocument.cursorColumn, bodyRulesDocument.cursorRow](../../schemas/sample-catalog.schema.json#/$defs/bodyRulesDocument) | 罫線モードのカーソル位置（CR-047）。半角・通常（既定）のときは付けない。位置は全角でも半角の桁と本文の行で数える |
+| body-keisen | line.type | public | [bodyRulesDocument.rules](../../schemas/sample-catalog.schema.json#/$defs/bodyRulesDocument) | 規則ごとに 1 つの line 操作へ変換 |
+| body-keisen | line.mode | fixed | — | draw（最終状態。変更・消去の履歴は内部 Recipe のみ） |
+| body-keisen | line.from | public | [bodyRule.from](../../schemas/sample-catalog.schema.json#/$defs/bodyRule) | 線の端（ページ 1 の行と半角の桁） |
+| body-keisen | line.to | public | [bodyRule.to](../../schemas/sample-catalog.schema.json#/$defs/bodyRule) | 線の端（from と同じ行か同じ桁） |
+| body-keisen | line.lineType | public | [bodyRule.lineType](../../schemas/sample-catalog.schema.json#/$defs/bodyRule) | 罫線表と同じ Keisen の線種 1..15 |
+| body-keisen | line.color | public | [bodyRule.color](../../schemas/sample-catalog.schema.json#/$defs/bodyRule) | 対応する最終属性を指定 |
+| body-keisen | point.row | public | [bodyRulePoint.row](../../schemas/sample-catalog.schema.json#/$defs/bodyRulePoint) | 対応する最終属性を指定 |
+| body-keisen | point.column | public | [bodyRulePoint.column](../../schemas/sample-catalog.schema.json#/$defs/bodyRulePoint) | 対応する最終属性を指定 |
+| body-keisen | cursor.column | public | [bodyRulesDocument.cursorColumn](../../schemas/sample-catalog.schema.json#/$defs/bodyRulesDocument) | half-width→2、full-width→1（KeisenMode の 1 つ目の引数）。全角では縦の線が半角の桁の右の端に来る |
+| body-keisen | cursor.row | public | [bodyRulesDocument.cursorRow](../../schemas/sample-catalog.schema.json#/$defs/bodyRulesDocument) | normal→1、between-lines→2（KeisenMode の 2 つ目の引数）。行間では横の線が行の間に来る。3 つ目（引き方）はいつも 1（自由） |
+| body-keisen | cursor.columnLines | internal-only | — | 縦の線ごとのカーソル位置（CR-048）は罫線表だけ。本文罫線は文書全体の 1 つの位置で引く |
 | keisen-table | canvas.rows | fixed | — | 空白観測キャンバスの大きさはコンパイラが決定 |
 | keisen-table | canvas.columns | fixed | — | 空白観測キャンバスの大きさはコンパイラが決定 |
-| keisen-table | canvas.leading | public | [tableDocument.leadingParagraphs](../../schemas/sample-catalog.schema.json#/$defs/tableDocument) | 表の前の本文の段落（CR-009）。表と座標を、段落が占める行の分（折り返しを含む。実行時に読む）だけ下へずらす |
+| keisen-table | canvas.leading | public | [tableDocument.leadingParagraphs, tableDocument.blankLinesBefore](../../schemas/sample-catalog.schema.json#/$defs/tableDocument) | blankLinesBefore（CR-029）は空の段落として後ろに足す。表の前の本文の段落（CR-009）。表と座標を、段落が占める行の分（折り返しを含む。実行時に読む）だけ下へずらす |
+| keisen-table | canvas.lineSpacing | public | [tableDocument.lineSpacing](../../schemas/sample-catalog.schema.json#/$defs/tableDocument) | 本文の行ごとの改行幅（CR-027）。表の行・表の外の段落のどちらにも付く |
+| keisen-table | canvas.paged | public | [tableDocument.allowPageBreak](../../schemas/sample-catalog.schema.json#/$defs/tableDocument) | 表が 2 ページ目へ続いてよい（CR-029）。表の行を段落としてたどる |
+| keisen-table | canvas.trailing | public | [tableDocument.blankLinesAfter](../../schemas/sample-catalog.schema.json#/$defs/tableDocument) | 表の最後の行（文書の終わり）の後ろの空の段落（CR-039、0〜5）。その段落と文書の終わりのページを読み戻す |
+| keisen-table | canvas.following | public | [tableDocument.trailingParagraphs](../../schemas/sample-catalog.schema.json#/$defs/tableDocument) | 表の後ろの字のある本文の段落（CR-046）。本文と一緒に表より先に入れ、字ごとと文書の終わりを読み戻す。内部の trailingParagraphs（CR-039 の空の段落）とは別 |
+| keisen-table | canvas.cursor | public | [tableDocument.cursorColumn, tableDocument.cursorRow, tableDocument.columnLineCursors](../../schemas/sample-catalog.schema.json#/$defs/tableDocument) | 罫線モードのカーソル位置（CR-047）。半角・通常（既定）のときは付けない。位置は全角でも半角の桁と本文の行で数える。columnLineCursors（CR-048）があれば、いつも付ける |
 | keisen-table | leading.text | public | [leadingParagraph.text](../../schemas/sample-catalog.schema.json#/$defs/leadingParagraph) | 段落の字（空なら空行。長ければ折り返す） |
 | keisen-table | leading.size | public | [leadingParagraph.sizePt](../../schemas/sample-catalog.schema.json#/$defs/leadingParagraph) | その段落の字の大きさ（pt）。省けば文書の大きさ |
 | keisen-table | leading.spacing | public | [leadingParagraph.spacing](../../schemas/sample-catalog.schema.json#/$defs/leadingParagraph) | その段落の前と後の空き（mm または ％） |
+| keisen-table | lineSpacing.line | public | [tableLineSpacing.line](../../schemas/sample-catalog.schema.json#/$defs/tableLineSpacing) | ページ1の本文の行の番号（文書の頭から。行を含む段落に付く） |
+| keisen-table | lineSpacing.value | public | [tableLineSpacing.type](../../schemas/sample-catalog.schema.json#/$defs/tableLineSpacing) | CR-022 の改行幅種類（1〜7、free は 100） |
+| keisen-table | lineSpacing.amount | public | [tableLineSpacing.amount](../../schemas/sample-catalog.schema.json#/$defs/tableLineSpacing) | 対応する最終属性を指定 |
+| keisen-table | lineSpacing.unit | public | [tableLineSpacing.unit](../../schemas/sample-catalog.schema.json#/$defs/tableLineSpacing) | mm は 1、percent は 100 |
+| keisen-table | lineSpacing.control | public | [tableLineSpacing.type](../../schemas/sample-catalog.schema.json#/$defs/tableLineSpacing) | wider・narrower は LineSpacingControl の 1・2（［改行幅］の「広く」「せまく」） |
+| keisen-table | ruleGap.type | public | [tableDocument.ruleGaps](../../schemas/sample-catalog.schema.json#/$defs/tableDocument) | 横の線の一部を消す（CR-027）。ほかの操作の後に罫線モードの消去で |
+| keisen-table | ruleGap.row | public | [tableRuleGap.rule](../../schemas/sample-catalog.schema.json#/$defs/tableRuleGap) | 横の線の番号（0 が上）から境界の行へ |
+| keisen-table | ruleGap.from | public | [tableRuleGap.from](../../schemas/sample-catalog.schema.json#/$defs/tableRuleGap) | 表の左の線からの半角の桁 |
+| keisen-table | ruleGap.to | public | [tableRuleGap.to](../../schemas/sample-catalog.schema.json#/$defs/tableRuleGap) | 表の左の線からの半角の桁 |
 | keisen-table | table.type | fixed | — | table |
 | keisen-table | table.rows | public | [tableDocument.rows, tableDocument.rowHeights](../../schemas/sample-catalog.schema.json#/$defs/tableDocument) | 行数と行高（通常行単位）から罫線境界列へ変換 |
-| keisen-table | table.columns | public | [tableDocument.columns, tableDocument.columnWidths](../../schemas/sample-catalog.schema.json#/$defs/tableDocument) | 列数と列幅（半角単位・偶数）から罫線境界列へ変換 |
+| keisen-table | table.columns | public | [tableDocument.columns, tableDocument.columnWidths, tableDocument.leftOffset](../../schemas/sample-catalog.schema.json#/$defs/tableDocument) | 列数と列幅（半角単位・偶数）と左の線の半角の桁（CR-010、省略は今の桁 2）から罫線境界列へ変換 |
 | keisen-table | table.lineType | public | [tableDocument.lineType](../../schemas/sample-catalog.schema.json#/$defs/tableDocument) | 省略時は一太郎の現在の設定値 |
 | keisen-table | table.color | public | [tableDocument.color](../../schemas/sample-catalog.schema.json#/$defs/tableDocument) | 省略時は一太郎の現在の設定値 |
 | keisen-table | tableAttribute.type | fixed | — | tableAttribute |
@@ -127,6 +166,17 @@ publicは外部の意味ベースの指定へ対応、fixedはコンパイラが
 | keisen-table | tableText.type | fixed | — | tableText |
 | keisen-table | tableText.cell | public | [tableDocument.cells](../../schemas/sample-catalog.schema.json#/$defs/tableDocument) | 文字を持つセル。結合セルは左上位置で指定 |
 | keisen-table | tableText.text | public | [tableCell.text](../../schemas/sample-catalog.schema.json#/$defs/tableCell) | 最終状態のセル文字。結合後のセル幅から決まる文字数上限を検査。置換・消去の履歴は内部Recipeのみ |
+| keisen-table | tableText.size | public | [tableCell.sizePt](../../schemas/sample-catalog.schema.json#/$defs/tableCell) | セル文字の文字サイズ（CR-034、6〜36pt）。打った後に範囲を選んで CharacterAttribute で付け、字ごとに読み戻す |
+| keisen-table | tableEvenly.type | fixed | — | tableEvenly |
+| keisen-table | tableEvenly.cell | public | [tableCell.annotations](../../schemas/sample-catalog.schema.json#/$defs/tableCell) | 均等割付を付けるセル（CR-046）。セルの字を入れた後に付ける |
+| keisen-table | tableEvenly.start | public | [range.start](../../schemas/sample-catalog.schema.json#/$defs/range) | セルの字の中の位置 |
+| keisen-table | tableEvenly.end | public | [range.end](../../schemas/sample-catalog.schema.json#/$defs/range) | セルの字の中の位置 |
+| keisen-table | tableEvenly.width | public | [evenly.width](../../schemas/sample-catalog.schema.json#/$defs/evenly) | 半角の桁の整数。範囲の前後の字と合わせてセルの中に収まること |
+| keisen-table | tableEvenly.unit | public | [evenly.unit](../../schemas/sample-catalog.schema.json#/$defs/evenly) | character→101（カラム）だけ |
+| keisen-table | following.text | public | [trailingParagraph.text](../../schemas/sample-catalog.schema.json#/$defs/trailingParagraph) | 対応する最終属性を指定 |
+| keisen-table | cursor.column | public | [tableDocument.cursorColumn](../../schemas/sample-catalog.schema.json#/$defs/tableDocument) | half-width→2、full-width→1（KeisenMode の 1 つ目の引数）。全角では縦の線が半角の桁の右の端に来る |
+| keisen-table | cursor.row | public | [tableDocument.cursorRow](../../schemas/sample-catalog.schema.json#/$defs/tableDocument) | normal→1、between-lines→2（KeisenMode の 2 つ目の引数）。行間では横の線が行の間に来る。3 つ目（引き方）はいつも 1（自由） |
+| keisen-table | cursor.columnLines | public | [tableDocument.columnLineCursors](../../schemas/sample-catalog.schema.json#/$defs/tableDocument) | 縦の線ごとの列位置（CR-048）。左から順に列の数 + 1 個、half-width→2、full-width→1（線ごとの KeisenMode の 1 つ目の引数）。column の代わり。横の線は両端の線のちょうど上で終わるように引く（両端が違えば 2 つに分ける） |
 | keisen-table | cell.row | public | [tableCell.row](../../schemas/sample-catalog.schema.json#/$defs/tableCell) | 対応する最終属性を指定 |
 | keisen-table | cell.column | public | [tableCell.column](../../schemas/sample-catalog.schema.json#/$defs/tableCell) | 対応する最終属性を指定 |
 | keisen-table | cellValue.alignment | public | [cellAttributes.alignment](../../schemas/sample-catalog.schema.json#/$defs/cellAttributes) | 対応する最終属性を指定 |
@@ -149,10 +199,13 @@ publicは外部の意味ベースの指定へ対応、fixedはコンパイラが
 | paragraph-attribute | target.index | public | [paragraphFormat.paragraph](../../schemas/sample-catalog.schema.json#/$defs/paragraphFormat) | 0始まり→1始まりに変換 |
 | paragraph-attribute | target.expected | fixed | — | 本文の該当段落から導出 |
 | paragraph-attribute | operation.target | fixed | — | コンパイラが構成 |
-| paragraph-attribute | operation.attribute | fixed | — | alignment／indent／spacingの指定からalignment・indent・paragraphSpacingを構成。単成分の内部属性は履歴試験用 |
+| paragraph-attribute | operation.attribute | fixed | — | alignment／indent／spacing／lineSpacing／basePositionの指定からalignment・indent・paragraphSpacing・lineSpacing・basePositionを構成。単成分の内部属性は履歴試験用 |
 | paragraph-attribute | operation.mode | fixed | — | setのみ。変更・解除の操作履歴は外部要求に公開しない |
-| paragraph-attribute | operation.value | public | [paragraphFormat.alignment, paragraphFormat.indent, paragraphFormat.spacing](../../schemas/sample-catalog.schema.json#/$defs/paragraphFormat) | left→1、center→2、right→3、distributed→10。indent・spacingの各成分も同じ値へ対応 |
-| paragraph-attribute | operation.unit | public | [paragraphFormat.indent, paragraphFormat.spacing](../../schemas/sample-catalog.schema.json#/$defs/paragraphFormat) | indent: mm→1、columns→101／spacing: mm→1、percent→100 |
+| paragraph-attribute | operation.value | public | [paragraphFormat.alignment, paragraphFormat.indent, paragraphFormat.spacing, paragraphFormat.lineSpacing, paragraphFormat.basePosition, paragraphFormat.characterSize](../../schemas/sample-catalog.schema.json#/$defs/paragraphFormat) | characterSize.points は段落文字サイズ（CR-033）。left→1、center→2、right→3、distributed→10。indent・spacingの各成分も同じ値へ対応。lineSpacing.type: 3/4→1、2/3→2、1/2→3、1/3→4、1/4→5、0→6、ruby→7、free→100（CR-022）。basePosition: bottom→1、middle→2、top→3（CR-022） |
+| paragraph-attribute | operation.unit | public | [paragraphFormat.indent, paragraphFormat.spacing, paragraphFormat.lineSpacing](../../schemas/sample-catalog.schema.json#/$defs/paragraphFormat) | indent: mm→1、columns→101／spacing・lineSpacing: mm→1、percent→100 |
+| paragraph-attribute | operation.amount | public | [paragraphFormat.lineSpacing](../../schemas/sample-catalog.schema.json#/$defs/paragraphFormat) | lineSpacing.amount（freeのときの改行幅、CR-022） |
+| paragraph-attribute | operation.basis | public | [paragraphFormat.lineSpacing](../../schemas/sample-catalog.schema.json#/$defs/paragraphFormat) | lineSpacing.basis: total→2（行合計、mmのみ。LineSpacing(8,&lt;mm&gt;,2)）。per-lineと省略は1行（引数なし） |
+| paragraph-attribute | operation.kinds | fixed | — | タブ専用。段落の属性では使わない |
 | paragraph-decoration | target.id | internal-only | — | 段落飾りの線種・線色・塗り濃度／パターンを単属性の内部Recipeで試作。getterがなくsaved・要画面確認のまま保持し、検証済みにはしない。外部非公開 |
 | paragraph-decoration | target.index | internal-only | — | 段落飾りの線種・線色・塗り濃度／パターンを単属性の内部Recipeで試作。getterがなくsaved・要画面確認のまま保持し、検証済みにはしない。外部非公開 |
 | paragraph-decoration | target.expected | internal-only | — | 段落飾りの線種・線色・塗り濃度／パターンを単属性の内部Recipeで試作。getterがなくsaved・要画面確認のまま保持し、検証済みにはしない。外部非公開 |
@@ -161,6 +214,9 @@ publicは外部の意味ベースの指定へ対応、fixedはコンパイラが
 | paragraph-decoration | operation.mode | internal-only | — | 段落飾りの線種・線色・塗り濃度／パターンを単属性の内部Recipeで試作。getterがなくsaved・要画面確認のまま保持し、検証済みにはしない。外部非公開 |
 | paragraph-decoration | operation.value | internal-only | — | 段落飾りの線種・線色・塗り濃度／パターンを単属性の内部Recipeで試作。getterがなくsaved・要画面確認のまま保持し、検証済みにはしない。外部非公開 |
 | paragraph-decoration | operation.unit | internal-only | — | 段落飾りの線種・線色・塗り濃度／パターンを単属性の内部Recipeで試作。getterがなくsaved・要画面確認のまま保持し、検証済みにはしない。外部非公開 |
+| paragraph-decoration | operation.amount | internal-only | — | 段落飾りの線種・線色・塗り濃度／パターンを単属性の内部Recipeで試作。getterがなくsaved・要画面確認のまま保持し、検証済みにはしない。外部非公開 |
+| paragraph-decoration | operation.basis | internal-only | — | 段落飾りの線種・線色・塗り濃度／パターンを単属性の内部Recipeで試作。getterがなくsaved・要画面確認のまま保持し、検証済みにはしない。外部非公開 |
+| paragraph-decoration | operation.kinds | internal-only | — | 段落飾りの線種・線色・塗り濃度／パターンを単属性の内部Recipeで試作。getterがなくsaved・要画面確認のまま保持し、検証済みにはしない。外部非公開 |
 | layout-frame | frame.name | public | [frame.name](../../schemas/sample-catalog.schema.json#/$defs/frame) | 対応する最終属性を指定 |
 | layout-frame | frame.left | public | [frame.left](../../schemas/sample-catalog.schema.json#/$defs/frame) | 対応する最終属性を指定 |
 | layout-frame | frame.top | public | [frame.top](../../schemas/sample-catalog.schema.json#/$defs/frame) | 対応する最終属性を指定 |
@@ -168,24 +224,69 @@ publicは外部の意味ベースの指定へ対応、fixedはコンパイラが
 | layout-frame | frame.height | public | [frame.height](../../schemas/sample-catalog.schema.json#/$defs/frame) | 対応する最終属性を指定 |
 | layout-frame | frame.text | public | [frame.text](../../schemas/sample-catalog.schema.json#/$defs/frame) | 対応する最終属性を指定 |
 | layout-frame | frame.writingMode | public | [frame.writingMode](../../schemas/sample-catalog.schema.json#/$defs/frame) | horizontal→1、vertical→2 |
-| layout-frame | frame.border | public | [frame.border](../../schemas/sample-catalog.schema.json#/$defs/frame) | true→1、false/省略→0 |
-| header-layout | layout.position | public | [headerFooter.position](../../schemas/sample-catalog.schema.json#/$defs/headerFooter) | header→1、footer→2 |
-| header-layout | layout.odd | public | [headerFooter.text, headerFooter.center, headerFooter.right](../../schemas/sample-catalog.schema.json#/$defs/headerFooter) | text→左、center→中央、right→右（全ページまたは奇数ページ） |
+| layout-frame | frame.border | public | [frame.border](../../schemas/sample-catalog.schema.json#/$defs/frame) | true→1、false/省略→0。decorationがあれば1 |
+| layout-frame | frame.placement | public | [frame.placement](../../schemas/sample-catalog.schema.json#/$defs/frame) | anchor fixed→1、line→2、character→3。horizontal/vertical align left/top→1、center→2、right/bottom→3、distanceMm→distance。fromMargin→0/1。basePosition standard→0、top→1、middle→2、bottom→3（CR-017） |
+| layout-frame | frame.wrap | public | [frame.wrap](../../schemas/sample-catalog.schema.json#/$defs/frame) | mode widest→1、both→2、left→3、right→4、overlap→5、none→6。gapMm→gap、avoidDecoration→avoid（CR-017） |
+| layout-frame | frame.layer | public | [frame.layer](../../schemas/sample-catalog.schema.json#/$defs/frame) | front→1、back→2、front-of-text→5、behind-text→6（BringFrame。getterなし、記録のみ。CR-017） |
+| layout-frame | frame.decoration | public | [frame.decoration](../../schemas/sample-catalog.schema.json#/$defs/frame) | shape、line（sides→線位置、solid→1・dotted→2、widthMm、color）、corner（none→0・round→1・chamfer→2、corners、radiusMm）、shadow（color、offsetYMm、offsetXMm）、background（color（CR-017）か gradation（CR-040: kind linear→1・radial→2・box→3・ellipse→4・rectangle→5、centerXPercent、centerYPercent、angle、centerColor、endColor、stops の positionPercent・color）） |
+| layout-frame | frame.kind | fixed | — | レイアウト枠では使わない。pictures から作る図枠の印（kind picture、CR-020） |
+| layout-frame | frame.image | fixed | — | レイアウト枠では使わない。図枠の画像（pictures[].image、CR-020） |
+| layout-readback | sample.layoutReadback | public | [sample.layoutReadback](../../schemas/sample-catalog.schema.json#/$defs/sample) | lines→lines、characters→characters。再読込後の本文の各字と枠の位置を layout.json に（CR-019） |
+| picture-frame | picture.kind | fixed | — | pictures の要素から構成（kind picture）。frames と同じ並びで後ろに置く（CR-020） |
+| picture-frame | picture.name | public | [picture.name](../../schemas/sample-catalog.schema.json#/$defs/picture) | 対応する最終属性を指定 |
+| picture-frame | picture.image | public | [picture.image](../../schemas/sample-catalog.schema.json#/$defs/picture) | generate の widthPx・heightPx（省略時は幅・高さの 96dpi の画素、指定時は ZoomFrame の整数％）、color、grid（true→1）、gridPx、format（bmp・png）。ツールが画像を作って InsertPicture |
+| picture-frame | picture.left | public | [picture.left](../../schemas/sample-catalog.schema.json#/$defs/picture) | 固定でleft・topのときMoveFrame(1,left,top) |
+| picture-frame | picture.top | public | [picture.top](../../schemas/sample-catalog.schema.json#/$defs/picture) | 固定でleft・topのときMoveFrame(1,left,top) |
+| picture-frame | picture.width | public | [picture.width](../../schemas/sample-catalog.schema.json#/$defs/picture) | 対応する最終属性を指定 |
+| picture-frame | picture.height | public | [picture.height](../../schemas/sample-catalog.schema.json#/$defs/picture) | 対応する最終属性を指定 |
+| picture-frame | picture.placement | public | [picture.placement](../../schemas/sample-catalog.schema.json#/$defs/picture) | anchor fixed→1、line→2、character→3（InsertPicture の基準位置）。line の horizontal center→行中央 1、left と distanceMm→FrameAlignment(2,1,距離)、vertical の distanceMm→上下距離。fixed は FrameAlignment または MoveFrame。basePosition は枠と同じ |
+| picture-frame | picture.wrap | public | [picture.wrap](../../schemas/sample-catalog.schema.json#/$defs/picture) | mode は枠と同じ（widest→1 … none→6）、gapMm→枠余白、pattern none→0、contour→1 … spiky→15（InsertPicture のパターン）、similar→相似形、avoidPattern→型よけ（true→1） |
+| picture-frame | picture.layer | public | [picture.layer](../../schemas/sample-catalog.schema.json#/$defs/picture) | front→1、back→2、front-of-text→5、behind-text→6（BringFrame。getterなし、記録のみ） |
+| page-style | trial.definitions | public | [pageStyle.name, pageStyle.paper, pageStyle.orientation, pageStyle.marginsMm, pageStyle.chars, pageStyle.lines](../../schemas/sample-catalog.schema.json#/$defs/pageStyle) | name→AddPageStyleMode、paper と orientation→PageStylePaper("&lt;paper&gt; 単票・縦方向／横方向")、marginsMm→PageStyleMargin(上,下,左,右,1)、chars と lines→PageStyleLayout(字数,行数,,,,1,1)、その後 AddPageStyle（CR-021） |
+| page-style | trial.switches | public | [pageStyleSwitch.paragraph, pageStyleSwitch.style](../../schemas/sample-catalog.schema.json#/$defs/pageStyleSwitch) | paragraph（0始まり）から文書の終わりまでを段落の範囲にして、style の名前→PageStyle、null→CancelPageStyle |
+| document-sheets | trial.mainCaption | public | [sheets.mainCaption](../../schemas/sample-catalog.schema.json#/$defs/sheets) | メインシートで CurrentSheetItem(キャプション) |
+| document-sheets | trial.items | public | [sheets.added](../../schemas/sample-catalog.schema.json#/$defs/sheets) | text を UTF-8 のテキストファイルに書き AddSheet(&lt;file&gt;,"",10,"Auto")、caption→CurrentSheetItem |
+| document-sheets | trial.current | public | [sheets.current](../../schemas/sample-catalog.schema.json#/$defs/sheets) | 保存の直前に ChangeCurrentSheet(current)。既定は 1（メインシート） |
+| header-layout | layout.position | public | [headerFooter.position](../../schemas/sample-catalog.schema.json#/$defs/headerFooter) | header→1、footer→2、left-margin→3、right-margin→4（CR-042） |
+| header-layout | layout.odd | public | [headerFooter.text, headerFooter.center, headerFooter.right, headerFooter.top, headerFooter.bottom](../../schemas/sample-catalog.schema.json#/$defs/headerFooter) | text→左、center→中央、right→右（全ページまたは奇数ページ）。左右の余白では top→上、center→中央、bottom→下（CR-042） |
 | header-layout | layout.even | public | [headerFooter.evenPages](../../schemas/sample-catalog.schema.json#/$defs/headerFooter) | 偶数ページの文字列。2段落（各ページ1段落）が必要 |
+| header-layout | layout.enabled | public | [headerFooter.print](../../schemas/sample-catalog.schema.json#/$defs/headerFooter) | print false→0（HeaderFooterEach の付けるを外し、文字列は残す。CR-037）。省略・true→1 |
+| header-layout | layout.margin | public | [headerFooter.marginMm](../../schemas/sample-catalog.schema.json#/$defs/headerFooter) | HeaderFooterEach のマージン（mm）。省略→20（CR-042） |
+| header-layout | layout.size | public | [headerFooter.sizePt](../../schemas/sample-catalog.schema.json#/$defs/headerFooter) | 欄に移って字を選び CharacterAttribute で付ける大きさ（ポ）。HeaderFooterArrangement は使わない（CR-042） |
+| resave-jtd | resave.jtd | fixed | — | Resave Catalogのdocuments[].fileの写し（出力先のjtd/&lt;document-id&gt;.jtd、提出したファイルの更新日時のまま）。写しのSHA-256はdocuments[].sha256と一致が必要 |
+| resave-jtd | resave.output | fixed | — | 出力先のresave/&lt;document-id&gt;.jtdに固定。SaveDocumentの保存形式0（通常）で、見出しとパスワードは省いて文書のものを保つ |
+| resave-jtd | resave.workDir | fixed | — | 出力先のresave/&lt;document-id&gt;.macroに固定 |
+| resave-jtd | resave.edits | fixed | — | Resave Catalogのdocuments[].edits（schemas/resave-catalog.schema.json、CR-024）の内部コード。枠はSelectFrameID・SelectFrameName、段落はNextParagraphで選び、FrameAlignment・MoveFrame・ResizeFrame・BringFrame・ParagraphAttributeで変える |
+| resave-jtd | export.jtd | fixed | — | 再保存したresave/&lt;document-id&gt;.jtd。documents[].pdfがtrueのときだけ |
+| resave-jtd | export.pdf | fixed | — | 出力先のpdf/&lt;document-id&gt;.pdfに固定 |
+| resave-jtd | export.workDir | fixed | — | 出力先のpdf/&lt;document-id&gt;.macroに固定 |
+| resave-jtd | export.existing | fixed | — | 常にtrue（PDF Catalogと同じ） |
+| resave-jtd | export.sheetPdfPrefix | fixed | — | 出力先のpdf/&lt;document-id&gt;.sheet-に固定（PDF Catalogと同じ） |
+| resave-jtd | export.layoutReadback | internal-only | — | Resave CatalogではPDFの組版の読み戻しを公開していない（CR-019はPDF Catalogだけ） |
+| resave-jtd | export.headerFooterReadback | internal-only | — | Resave Catalog ではヘッダー・フッターの読み戻しを公開していない（CR-037 は PDF Catalog だけ） |
+| resave-jtd | export.typesettingReadback | internal-only | — | Resave Catalog では体裁の設定の読み戻しを公開していない（CR-041 は PDF Catalog だけ） |
+| resave-jtd | export.timeoutMs | fixed | — | 既定 |
+| reference-exports | reference.kind | public | [sample.references](../../schemas/sample-catalog.schema.json#/$defs/sample) | 文字列の種類→SaveDocumentの保存形式（word→20、odt→22、rtf→15、html→16、text-*→10とテキストコードセット、jtd-ver7/6/5/4→70/60/50/40）またはpage-images→SaveAsImageHTML。PDF Catalogのdocuments[].referencesも同じ（CR-023） |
+| reference-exports | reference.scalePercent | public | [sample.references](../../schemas/sample-catalog.schema.json#/$defs/sample) | page-imagesのscalePercent→SaveAsImageHTMLの対用紙比率（25..400、既定100） |
+| reference-exports | reference.format | public | [sample.references](../../schemas/sample-catalog.schema.json#/$defs/sample) | page-imagesのformat png→3、jpeg→2、gif→1（画像ﾌｧｲﾙ形式、既定png） |
 | pdf-from-jtd | export.jtd | fixed | — | PDF Catalogのdocuments[].fileの写し（出力先のjtd/&lt;document-id&gt;.jtd）。写しのSHA-256はdocuments[].sha256と一致が必要 |
 | pdf-from-jtd | export.pdf | fixed | — | 出力先のpdf/&lt;document-id&gt;.pdfに固定 |
 | pdf-from-jtd | export.workDir | fixed | — | 出力先のpdf/&lt;document-id&gt;.macroに固定 |
 | pdf-from-jtd | export.existing | fixed | — | PDF Catalogでは常にtrue（WarningMode(0)、シート数・文書マクロ数の記録）。--pdfではfalse |
 | pdf-from-jtd | export.sheetPdfPrefix | fixed | — | 出力先のpdf/&lt;document-id&gt;.sheet-に固定。2シート以上の文書だけ、シートごとに&lt;prefix&gt;&lt;i&gt;.pdfを保存（0.17.0） |
+| pdf-from-jtd | export.layoutReadback | fixed | — | PDF Catalogのdocuments[].layoutReadback（lines・characters、schemas/pdf-catalog.schema.json）のとおり。PDFの後に本文の各字と枠の位置を読み、layout/&lt;document-id&gt;.json（CR-019） |
+| pdf-from-jtd | export.headerFooterReadback | fixed | — | PDF Catalogのdocuments[].headerFooterReadback（true、schemas/pdf-catalog.schema.json）のとおり。開いた文書のヘッダー・フッターの設定（GetHeaderFooterEach(1..12)、GetHeaderFooterArrangement、ページスタイルの一覧、1〜3 ページの JumpHeaderFooter の先）を保存せずに読む（CR-037） |
+| pdf-from-jtd | export.typesettingReadback | fixed | — | PDF Catalogのdocuments[].typesettingReadback（true、schemas/pdf-catalog.schema.json）のとおり。開いた文書の体裁・書体・余白の設定（文書スタイル、ページスタイルごと、各ページの頭、枠ごと）と、文書スタイルのページ番号の設定（0.52.0、CR-043）を保存せずに読む（CR-041） |
+| pdf-from-jtd | export.timeoutMs | fixed | — | layoutReadbackのときだけ300000ms（最長）、ほかは既定 |
 | document-font | japaneseName | public | [font.name](../../schemas/sample-catalog.schema.json#/$defs/font) | 対応する最終属性を指定 |
 | document-font | japaneseStyle | internal-only | — | 文書フォントのこの属性は未公開 |
-| document-font | westernName | internal-only | — | 文書フォントのこの属性は未公開 |
+| document-font | westernName | public | [font.westernName](../../schemas/sample-catalog.schema.json#/$defs/font) | 欧文フォント名（書体名、または 10＝和文フォント。CR-045） |
 | document-font | westernStyle | internal-only | — | 文書フォントのこの属性は未公開 |
 | document-font | digitFont | internal-only | — | 文書フォントのこの属性は未公開 |
 | document-font | size | public | [font.sizePt](../../schemas/sample-catalog.schema.json#/$defs/font) | 対応する最終属性を指定 |
 | document-font | sizeUnit | fixed | — | ポイント単位3のみ |
-| document-font | scaleY | internal-only | — | 文書フォントのこの属性は未公開 |
-| document-font | scaleX | internal-only | — | 文書フォントのこの属性は未公開 |
+| document-font | scaleY | public | [font.scaleYPercent](../../schemas/sample-catalog.schema.json#/$defs/font) | 縦拡大率（%、50〜200。CR-044） |
+| document-font | scaleX | public | [font.scaleXPercent](../../schemas/sample-catalog.schema.json#/$defs/font) | 横拡大率（%、50〜200。CR-044） |
 | document-paper | name | public | [page.paper, page.orientation](../../schemas/sample-catalog.schema.json#/$defs/page) | 「&lt;paper&gt; 単票・縦方向／横方向」の用紙名へ変換。実機確認済みの10名のみ |
 | document-columns | gap | public | [columnFormat.gapMm](../../schemas/sample-catalog.schema.json#/$defs/columnFormat) | mm（gapUnit=1） |
 | document-columns | rule | public | [columnFormat.rule](../../schemas/sample-catalog.schema.json#/$defs/columnFormat) | 対応する最終属性を指定 |
@@ -199,7 +300,7 @@ publicは外部の意味ベースの指定へ対応、fixedはコンパイラが
 | document-columns | threeChars | public | [columnFormat.threeColumn](../../schemas/sample-catalog.schema.json#/$defs/columnFormat) | chars |
 | document-columns | gapUnit | fixed | — | mm（1）に固定 |
 | document-columns | spacingUnit | fixed | — | 設定しない。読み戻した単位を記録 |
-| document-layout | orientation | public | [textDocument.writingMode](../../schemas/sample-catalog.schema.json#/$defs/textDocument) | horizontal→1、vertical→2。範囲注釈は横書きのみ |
+| document-layout | orientation | public | [textDocument.writingMode](../../schemas/sample-catalog.schema.json#/$defs/textDocument) | horizontal→1、vertical→2。0.42.0 から縦書きでも複数段落と範囲注釈（CR-035、2000 字まで）、0.43.0 から罫線表も縦書きに（CR-034、keisen-table の writingMode） |
 | document-page | position | public | [pageNumber.position](../../schemas/sample-catalog.schema.json#/$defs/pageNumber) | none→0、bottom-left→1、bottom-center→2、bottom-right→3、top-left→4、top-center→5、top-right→6 |
 | document-page | margin | public | [pageNumber.marginMm](../../schemas/sample-catalog.schema.json#/$defs/pageNumber) | 対応する最終属性を指定 |
 | document-page | marginUnit | fixed | — | mm（1）に固定 |
@@ -208,25 +309,25 @@ publicは外部の意味ベースの指定へ対応、fixedはコンパイラが
 | document-page | kanji | internal-only | — | 縦書き時の漢数字は未公開 |
 | document-page | start | public | [pageNumber.start](../../schemas/sample-catalog.schema.json#/$defs/pageNumber) | 対応する最終属性を指定 |
 | document-typesetting | justification | public | [typesetting.justification](../../schemas/sample-catalog.schema.json#/$defs/typesetting) | true→1（必ず行末まで揃える）、false→0。2は一太郎が拒否 |
-| document-typesetting | wordWrap | internal-only | — | 欧文・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較） |
-| document-typesetting | hyphenation | internal-only | — | 欧文・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較） |
-| document-typesetting | separatorMargin | internal-only | — | 欧文・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較） |
-| document-typesetting | separatorMarginUnit | internal-only | — | 欧文・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較） |
-| document-typesetting | westernTight | internal-only | — | 欧文・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較） |
-| document-typesetting | westernSpace | internal-only | — | 欧文・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較） |
-| document-typesetting | halfBracketsJapanese | internal-only | — | 欧文・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較） |
+| document-typesetting | wordWrap | internal-only | — | ワードラップ・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較） |
+| document-typesetting | hyphenation | internal-only | — | ワードラップ・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較） |
+| document-typesetting | separatorMargin | internal-only | — | ワードラップ・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較） |
+| document-typesetting | separatorMarginUnit | internal-only | — | ワードラップ・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較） |
+| document-typesetting | westernTight | public | [typesetting.westernTight](../../schemas/sample-catalog.schema.json#/$defs/typesetting) | 欧文密着。true→1、false→0（CR-016） |
+| document-typesetting | westernSpace | public | [typesetting.westernSpace](../../schemas/sample-catalog.schema.json#/$defs/typesetting) | 和欧文間スペース。true→1、false→0。全角と半角英数字の連なりの間の空きの有無で、量は指定できない（CR-016） |
+| document-typesetting | halfBracketsJapanese | internal-only | — | ワードラップ・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較） |
 | document-typesetting | kinsoku | public | [typesetting.kinsoku](../../schemas/sample-catalog.schema.json#/$defs/typesetting) | true→1、false→0 |
 | document-typesetting | lineStartForbidden | public | [typesetting.lineStartForbidden](../../schemas/sample-catalog.schema.json#/$defs/typesetting) | 文字列全体を置換 |
 | document-typesetting | lineEndForbidden | public | [typesetting.lineEndForbidden](../../schemas/sample-catalog.schema.json#/$defs/typesetting) | 文字列全体を置換 |
 | document-typesetting | hanging | public | [typesetting.hanging](../../schemas/sample-catalog.schema.json#/$defs/typesetting) | true→1。追い込み0の明示が必要 |
 | document-typesetting | pushIn | public | [typesetting.pushIn](../../schemas/sample-catalog.schema.json#/$defs/typesetting) | 対応する最終属性を指定 |
 | document-typesetting | bracketOverlap | public | [typesetting.bracketOverlap](../../schemas/sample-catalog.schema.json#/$defs/typesetting) | false→0。追い込み0の明示が必要 |
-| document-typesetting | basePosition | internal-only | — | 欧文・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較） |
-| document-typesetting | lineStartShift | internal-only | — | 欧文・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較） |
-| document-typesetting | keisenLineStretch | internal-only | — | 欧文・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較） |
+| document-typesetting | basePosition | internal-only | — | ワードラップ・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較） |
+| document-typesetting | lineStartShift | internal-only | — | ワードラップ・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較） |
+| document-typesetting | keisenLineStretch | internal-only | — | ワードラップ・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較） |
 | document-typesetting | spreading | internal-only | — | 設定値が反映されないため未公開（記録のみ） |
-| document-typesetting | japaneseFontHalfAlnum | internal-only | — | 欧文・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較） |
-| document-typesetting | wordRuleApprox | internal-only | — | 欧文・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較） |
+| document-typesetting | japaneseFontHalfAlnum | public | [typesetting.japaneseFontHalfAlnum](../../schemas/sample-catalog.schema.json#/$defs/typesetting) | 和文フォント半角英数字。true→1、false→0。欧文フォントが和文フォントのままの文書では空きにも効く（CR-016） |
+| document-typesetting | wordRuleApprox | internal-only | — | ワードラップ・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較） |
 | document-style-source | styleSource | public | [textDocument.styleSource](../../schemas/sample-catalog.schema.json#/$defs/textDocument) | new-document→設定しない（基準試料・試料とも文書スタイルのsetterを呼ばない）。読み戻し値を記録 |
 | document-style | chars | public | [documentStyle.chars](../../schemas/sample-catalog.schema.json#/$defs/documentStyle) | 優先側と余白は必須、従属側は任意。明示値を保存・再読込で照合。字間・行間は%、余白はmm |
 | document-style | lines | public | [documentStyle.lines](../../schemas/sample-catalog.schema.json#/$defs/documentStyle) | 優先側と余白は必須、従属側は任意。明示値を保存・再読込で照合。字間・行間は%、余白はmm |

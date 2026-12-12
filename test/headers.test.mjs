@@ -73,3 +73,13 @@ test('footer uses lower area, guards upper settings, and fixes position across b
  const code=headerMacro({text,steps,position:2,q:JSON.stringify}).apply.join('\n');assert.ok(code.includes('JumpHeaderFooter(2,1)'));assert.ok(code.includes('HeaderFooterEach(2,1,20,1,'));
 });
 
+
+test('CR-022: with paragraph formats the header proof accepts body lines that wrap into the requested paragraphs, and nothing else',()=>{
+ const {meta,text,steps}=fixture();
+ const wrapped={...meta};
+ for(const stage of ['initial','step-0','step-1','before-save','reopened']){const b='header.'+stage+'.';Object.assign(wrapped,{[b+'bodyLines']:'4',[b+'body.1']:'本文',[b+'body.2']:'甲',[b+'body.3']:'本文乙',[b+'body.4']:'本文丙'});}
+ assert.equal(verifyHeader(wrapped,{text,steps}).proof.passed,false,'without paragraph formats a wrap is still a difference');
+ assert.equal(verifyHeader(wrapped,{text,steps,wrappedParagraphs:true}).proof.passed,true);
+ const moved={...wrapped,'header.reopened.body.2':'甲本','header.reopened.body.3':'文乙'};
+ assert.equal(verifyHeader(moved,{text,steps,wrappedParagraphs:true}).proof.passed,false,'a moved paragraph break is a difference');
+});

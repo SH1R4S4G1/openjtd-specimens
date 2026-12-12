@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { compileCatalog, validateCatalog, writeCompilation, loadCatalog } from '../src/sample-catalog.mjs';
 import { SAMPLE_SCHEMA } from '../src/sample-schema.mjs';
-import { assertSupportedSchema, validateSchema, oneOfDiscriminator } from '../src/schema-validation.mjs';
+import { assertSupportedSchema, validateSchema, oneOfDiscriminator, oneOfTypeSplit } from '../src/schema-validation.mjs';
 import { buildCapabilities } from '../src/sample-capabilities.mjs';
 import { expandExperiment } from '../src/experiment.mjs';
 import { compileSample } from '../src/adapters/macro.mjs';
@@ -26,7 +26,7 @@ test('generated capabilities, all canonical examples and documentation reference
 test('canonical catalogs compile through the existing recipe and macro compiler without Ichitaro',async()=>{
   for (const file of (await fs.readdir('examples/agent')).filter(f=>f.endsWith('.json'))) {
     const catalog=await loadCatalog(path.join('examples/agent',file));
-    if(catalog.kind==='pdf-from-jtd')continue; // a PDF Catalog has no recipes (test/pdf-catalog.test.mjs)
+    if(catalog.kind==='pdf-from-jtd'||catalog.kind==='resave-jtd')continue; // a PDF or Resave Catalog has no recipes (test/pdf-catalog.test.mjs, test/resave-catalog.test.mjs)
     const compiled=compileCatalog(catalog);
     for (const job of compiled.jobs) {
       const plan=expandExperiment(job.recipe);
@@ -123,6 +123,9 @@ test('JSON-only API rejects accessors without calling them, nonfinite values and
   const cyclic=fixture();cyclic.loop=cyclic;assert.throws(()=>compileCatalog(cyclic));
   const bad=fixture();bad.samples[0].expected[0].value=NaN;assert.throws(()=>compileCatalog(bad));
   assert.throws(()=>assertSupportedSchema({not:{}}),/Unsupported schema keyword/);
+  // multipleOf is evaluated by division, so only steps that divide exactly are allowed.
+  for (const multipleOf of [0.5, 0.25, 1, 3]) assertSupportedSchema({type:'number',multipleOf});
+  for (const multipleOf of [0.1, 0, -0.5, '0.5']) assert.throws(()=>assertSupportedSchema({type:'number',multipleOf}),/Unsupported multipleOf/);
 });
 
 test('compilation outputs link original expectations to each recipe by ID and hashes without overwrite',async t=>{
@@ -192,9 +195,9 @@ test('table requests reject ambiguous targets, invalid attributes and excessive 
     d=>d.cells.push(structuredClone(d.cells[0])),d=>d.rows=1,
     d=>d.cells=[{row:1,column:1,attributes:{alignment:1,textColor:'R0G0B0',bold:0,italic:0,fill:0,color:'R0G0B0'}},
       {row:2,column:2,attributes:{bold:1,italic:1}}],
-    d=>d.cells[0].text='本文',d=>d.cells[0].text='　',d=>{d.rows=3;},d=>{d.merges=[{from:{row:1,column:1},to:{row:1,column:2}}];},
+    d=>d.cells[0].text='本文',d=>d.cells[0].text='　',d=>d.cells[0].text='一二三四五',d=>{d.rows=3;},d=>{d.merges=[{from:{row:1,column:1},to:{row:1,column:2}}];},
   ]){const input=tableFixture();mutate(input.samples[0].document);assert.throws(()=>compileCatalog(input),{code:'ERR_SAMPLE_SEMANTIC'});}
-  for(const mutate of [d=>d.cells[0].row=0,d=>d.cells[0].attributes={},d=>d.cells[0].text='',d=>d.cells[0].text='一二三四五',
+  for(const mutate of [d=>d.cells[0].row=0,d=>d.cells[0].attributes={},d=>d.cells[0].text='',d=>d.cells[0].text='一'.repeat(50),
     d=>d.cells[0].attributes.bold=true,d=>d.cells[0].attributes.alignment=4,d=>d.cells[0].attributes.fill=108,
     d=>d.lineType=16,...['R256G0B0','R00G0B0','R0G0B0\n','red'].map(color=>d=>d.color=color),
   ]){const input=tableFixture();mutate(input.samples[0].document);assert.throws(()=>compileCatalog(input),{code:'ERR_SAMPLE_SCHEMA'});}
@@ -242,7 +245,7 @@ test('schema errors follow the kind or capability a value names and list the sup
       {code:'ERR_SAMPLE_SCHEMA',path:'$.samples[0].document.annotations[1].capability',message:`$.samples[0].document.annotations[1].capability: unknown capability "${name}"; supported: ${capabilities.join(', ')}`});
   // document.kind: the same rule through $ref branches.
   error(v=>v.samples[0].document.kind='table',
-    {path:'$.samples[0].document.kind',message:'$.samples[0].document.kind: unknown kind "table"; supported: text, keisen-table, footnotes, paragraphs'});
+    {path:'$.samples[0].document.kind',message:'$.samples[0].document.kind: unknown kind "table"; supported: text, keisen-table, body-rules, footnotes, paragraphs'});
   error(v=>{v.samples[0].feature='keisen-table';v.samples[0].document={kind:'keisen-table',rows:5,columns:2};},
     {path:'$.samples[0].document.rows',message:'$.samples[0].document.rows: must be between 1 and 4 (got 5)'});
   error(v=>v.samples[0].document.annotation=[],{message:'$.samples[0].document: unknown field annotation'});
@@ -274,6 +277,9 @@ test('schema errors give the value and the allowed range, and a pattern by its d
   // One-sided bounds say only the bound that exists.
   assert.throws(()=>validateSchema(-3,{type:'integer',minimum:0}),{message:'$: must be at least 0 (got -3)'});
   assert.throws(()=>validateSchema(60,{type:'number',maximum:50}),{message:'$: must be at most 50 (got 60)'});
+  // Steps: the step and the value, and the description's first sentence as the reason.
+  validateSchema(39.5,{type:'number',multipleOf:0.5});
+  assert.throws(()=>validateSchema(39.25,{type:'number',multipleOf:0.5}),{message:'$: must be a multiple of 0.5 (got 39.25)'});
   // String and array lengths: the actual length, the range and the string, cut after 40 characters.
   error(v=>v.samples[0].title='題'.repeat(201),`$.samples[0].title: string length 201 is outside 1..200 (got "${'題'.repeat(40)}"…)`);
   error(v=>v.samples[0].title='','$.samples[0].title: string length 0 is outside 1..200 (got "")');
@@ -298,16 +304,16 @@ test('schema errors give the value and the allowed range, and a pattern by its d
   assert.equal(validateCatalog(fixture()).ok,true);
 });
 
-test('every oneOf of the Sample Catalog schema has a discriminator, so its errors keep their location',()=>{
+test('every oneOf of the Sample Catalog schema has a discriminator (or splits by type, CR-023), so its errors keep their location',()=>{
   const found=[];
   const walk=node=>{
     if(!node||typeof node!=='object')return;
     if(Array.isArray(node)){node.forEach(walk);return;}
-    if(node.oneOf){const key=oneOfDiscriminator(node.oneOf,SAMPLE_SCHEMA);assert.ok(key,JSON.stringify(node).slice(0,120));found.push(key.name);}
+    if(node.oneOf){const key=oneOfDiscriminator(node.oneOf,SAMPLE_SCHEMA)??(oneOfTypeSplit(node.oneOf,SAMPLE_SCHEMA)&&{name:'(type)'});assert.ok(key,JSON.stringify(node).slice(0,120));found.push(key.name);}
     Object.values(node).forEach(walk);
   };
   walk(SAMPLE_SCHEMA);
-  assert.deepEqual([...new Set(found)].sort(),['capability','kind','layoutPriority','unit']);
+  assert.deepEqual([...new Set(found)].sort(),['(type)','capability','kind','layoutPriority','unit']);
 });
 
 test('range errors name the annotation index, the text found at the offsets and the counting rule',()=>{
@@ -330,7 +336,7 @@ test('annotation errors name both overlapping annotations by their request index
     {capability:'character-decoration',range:{start:2,end:4,text:'対象'},parameters:{fill:50}},
     {capability:'character-color',range:{start:2,end:4,text:'対象'},parameters:{color:'R255G255B255'}}];return input;};
   assert.throws(()=>compileCatalog(twoOnSameRange()),{code:'ERR_SAMPLE_SEMANTIC',path:'test-sample',
-    message:'test-sample: annotations[1] (character-color [2,4) "対象") overlaps annotations[0] (character-decoration [2,4) "対象"); annotations must not overlap even with different capabilities'});
+    message:'test-sample: annotations[1] (character-color [2,4) "対象") overlaps annotations[0] (character-decoration [2,4) "対象"); annotations must not overlap even with different capabilities (on the same range only character-spacing with character-decoration underline, and character-size with emphasis-mark)'});
   // The indexes are those of the request, not of the order by start.
   const reversed=fixture();reversed.samples[0].document.annotations=[
     {capability:'character-color',range:{start:3,end:5,text:'象丙'},parameters:{color:'R255G0B0'}},
@@ -355,11 +361,11 @@ test('table errors name the cell or merge by its request index and position, wit
   const structured={rows:3,columns:3,lineType:1,color:'R0G0B0'};
   // Cell text: the cell, the text, its length, the allowed length and the width.
   error({rows:2,columns:2,cells:[{row:1,column:1,attributes:{bold:1}},{row:2,column:2,text:'本文'}]},
-    'cells[1] (row 2, column 2): cell text must be non-whitespace BMP characters, at most 1 for a cell of width 4 half-width columns (min(4, width/2-1)); got "本文", 2 characters');
+    'cells[1] (row 2, column 2): cell text must be non-whitespace BMP characters, at most 1 for a cell of width 4 half-width columns (3 columns of text, 2 per character); got "本文", 2 characters');
   error({rows:2,columns:2,cells:[{row:1,column:2,text:'　'}]},
-    'cells[0] (row 1, column 2): cell text must be non-whitespace BMP characters, at most 1 for a cell of width 4 half-width columns (min(4, width/2-1)); got "　", 1 character');
+    'cells[0] (row 1, column 2): cell text must be non-whitespace BMP characters, at most 1 for a cell of width 4 half-width columns (3 columns of text, 2 per character); got "　", 1 character');
   error({...structured,merges:[{from:{row:1,column:1},to:{row:1,column:2}}],cells:[{row:1,column:1,text:'一二三四'}]},
-    'cells[0] (row 1, column 1): cell text must be non-whitespace BMP characters, at most 3 for a merged cell of width 8 half-width columns (min(4, width/2-1)); got "一二三四", 4 characters');
+    'cells[0] (row 1, column 1): cell text must be non-whitespace BMP characters, at most 3 for a merged cell of width 8 half-width columns (7 columns of text, 2 per character); got "一二三四", 4 characters');
   // Cells outside the table, repeated or inside a merge.
   error({rows:2,columns:2,cells:[{row:1,column:1,text:'甲'},{row:3,column:1,text:'乙'}]},'cells[1] (row 3, column 1): cell outside requested table of 2 rows and 2 columns');
   error({rows:2,columns:2,cells:[{row:2,column:2,text:'甲'},{row:1,column:1,text:'乙'},{row:2,column:2,attributes:{bold:1}}]},
@@ -378,12 +384,14 @@ test('table errors name the cell or merge by its request index and position, wit
     'merges[1] (row 1, column 1)-(row 1, column 2): merges overlap; (row 1, column 1) is already in merges[0] (row 1, column 1)-(row 2, column 1)');
   // Sizes and totals.
   error({...structured,rowHeights:[2,2]},'rowHeights/columnWidths need one entry per row/column (rowHeights has 2 for 3 rows, columnWidths 3 for 3 columns)');
-  error({...structured,columnWidths:[6,5,4]},'columnWidths are half-width units and must be even (full-width character boundaries); columnWidths[1] is 5');
-  error({...structured,rowHeights:[4,4,4]},'table exceeds the observation canvas: total row height <= 9 lines, total column width <= 18 half-width columns (got 12 lines and 12 half-width columns)');
+  // CR-048 (0.57.0): odd widths are allowed (they were refused as not full-width boundaries).
+  assert.equal(compileCatalog(table({...structured,columnWidths:[6,5,4]})).jobs.length,1);
+  error({...structured,rows:4,rowHeights:[8,8,8,2]},'table exceeds the observation canvas: total row height <= 24 lines (got 26 lines)');
+  error({...structured,columnWidths:[40,30,10]},'the table must stay on the line: leftOffset + 1 + total column width <= 80 half-width columns (40 characters; got 2 + 1 + 80 = 83)');
   error({rows:2,columns:2,cells:[{row:1,column:1,attributes:{alignment:1,textColor:'R0G0B0',bold:0,italic:0,fill:0,color:'R0G0B0'}},{row:2,column:2,attributes:{bold:1,italic:1}}]},
     'at most seven cell texts and attributes in total for a table up to 2x2 without merges (got 8)');
   error({...structured,cells:Array.from({length:9},(_,i)=>({row:1+Math.floor(i/3),column:1+i%3,attributes:{bold:1,italic:1}}))},
-    'at most fifteen merges, cell texts and attributes in total (got 18)');
+    'at most fifteen merges, cell texts, attributes and rule gaps in total (got 18)');
   error({...structured,leadingParagraphs:[{text:'甲'},{text:'乙',spacing:{unit:'mm',before:1,after:12}}]},
     'leadingParagraphs[1].spacing: leading paragraph spacing in mm must be 0..10 (got before 1, after 12)');
   // Positive: a correct table with a merge, texts and attributes passes.
@@ -399,9 +407,9 @@ test('paragraph errors name the paragraph or the format by its index',()=>{
   error({paragraphFormats:[{paragraph:1,alignment:'center'},{paragraph:0,alignment:'left'},{paragraph:1,alignment:'right'}]},
     'paragraphFormats[2]: duplicate paragraph format (paragraphFormats[0] also formats paragraph 1)');
   error({text:'甲\n乙 乙\n丙',paragraphFormats:[{paragraph:0,alignment:'center'}]},
-    'text must be 1..8 paragraphs separated by LF, each 1..24 non-whitespace BMP characters (tabs only with paragraphFormats alone); paragraph 1 (counting from 0) is "乙 乙", 3 characters');
+    'text must be 1..8 paragraphs separated by LF, each 1..400 non-whitespace BMP characters (tabs only with paragraphFormats alone); paragraph 1 (counting from 0) is "乙 乙", 3 characters');
   error({text:'甲\n乙\n丙\n丁\n戊\n己\n庚\n辛\n壬',paragraphFormats:[{paragraph:0,alignment:'center'}]},
-    'text must be 1..8 paragraphs separated by LF, each 1..24 non-whitespace BMP characters (tabs only with paragraphFormats alone); got 9 paragraphs');
+    'text must be 1..8 paragraphs separated by LF, each 1..400 non-whitespace BMP characters (tabs only with paragraphFormats alone); got 9 paragraphs');
   error({text:'甲\n乙',paragraphFormats:[{paragraph:0,alignment:'center'}]},'paragraphFormats requires 3..8 paragraphs (got 2)');
   error({text:'甲\n乙',headerFooter:{position:'header',text:'見出し'}},'headerFooter requires exactly 3 paragraphs (got 2)');
   error({text:'甲\n乙',columns:2},'columns requires 3..8 paragraphs (got 2)');
@@ -470,7 +478,8 @@ test('larger table final states compile to the structured path with sizes, merge
   assert.deepEqual([ops[0].rows,ops[0].columns],[[2,4,7,9],[3,9,13,21]]);
   assert.deepEqual(ops.slice(2,5).map(op=>op.text),['甲乙','結合','丙']);
   for(const mutate of [
-    d=>{delete d.color;},d=>d.columnWidths=[6,4,7],d=>d.rowHeights=[2,2],d=>d.columnWidths=[10,10,4],
+    // CR-048 (0.57.0): an odd width ([6,4,7]) is no longer refused.
+    d=>{delete d.color;},d=>d.rowHeights=[2,2],d=>d.columnWidths=[40,36,4],
     d=>d.merges.push({from:{row:3,column:3},to:{row:3,column:3}}),d=>d.merges.push({from:{row:1,column:2},to:{row:2,column:2}}),
     d=>d.cells.push({row:3,column:3,text:'内'}),d=>d.cells[2].text='甲乙丙',
     d=>d.cells=Array.from({length:9},(_,i)=>({row:1+Math.floor(i/3),column:1+i%3,attributes:{bold:1,italic:1,fill:1}})).filter(c=>!(c.row>1&&c.column>1)||(c.row===2&&c.column===2)),
@@ -484,6 +493,99 @@ test('typesetting compiles to DocumentStyleRoman values and enforces observed de
     assert.throws(()=>compileCatalog(make(t)),{code:'ERR_SAMPLE_SEMANTIC'});
   for(const t of [{},{justification:1},{lineStartForbidden:''},{spreading:true}])
     assert.throws(()=>compileCatalog(make(t)),{code:'ERR_SAMPLE_SCHEMA'});
+});
+test('CR-016: westernSpace, westernTight and japaneseFontHalfAlnum go to their DocumentStyleRoman arguments only when given',async()=>{
+  const catalog=await loadCatalog('examples/agent/39-latin-spacing.json');
+  const jobs=compileCatalog(catalog).jobs,samples=Object.fromEntries(jobs.map(job=>[job.sampleId,job.recipe.samples.at(-1)]));
+  assert.deepEqual(Object.fromEntries(Object.entries(samples).map(([id,sample])=>[id,sample.features.typesetting])),{
+    'wa-space-on':{westernSpace:1},'wa-space-off':{westernSpace:0},'wa-tight-off':{westernTight:0},
+    'wa-jfont-off':{japaneseFontHalfAlnum:0},'wa-space-jfont-off':{westernSpace:0,japaneseFontHalfAlnum:0}});
+  // The setter takes the twenty values in order: 欧文密着 6th, 和欧文間スペース 7th, 和文フォント半角英数字 19th.
+  const roman=id=>{const sample=samples[id],root=path.resolve('tmp/macro-contract-test');
+    return compileSample({nonce:'12345678-1234-1234-1234-123456789abc',output:path.join(root,'document.jtd'),resultPath:path.join(root,'result.txt'),bodyPath:path.join(root,'body.txt'),donePath:path.join(root,'done.txt'),
+      text:'本文',settings:sample.settings,features:sample.features}).split(/\r?\n/).filter(line=>line.startsWith('DocumentStyleRoman('));};
+  assert.deepEqual(roman('wa-space-off'),['DocumentStyleRoman(,,,,,,0)']);
+  assert.deepEqual(roman('wa-tight-off'),['DocumentStyleRoman(,,,,,0)']);
+  assert.deepEqual(roman('wa-jfont-off'),['DocumentStyleRoman(,,,,,,,,,,,,,,,,,,0)']);
+  assert.deepEqual(roman('wa-space-jfont-off'),['DocumentStyleRoman(,,,,,,0,,,,,,,,,,,,0)']);
+  // A Catalog from before CR-016 compiles to the same typesetting values as before.
+  const earlier=compileCatalog(await loadCatalog('examples/agent/30-typesetting.json')).jobs.map(job=>Object.keys(job.recipe.samples.at(-1).features.typesetting)).flat();
+  assert.equal(earlier.some(key=>['westernSpace','westernTight','japaneseFontHalfAlnum'].includes(key)),false);
+  for(const bad of [{westernSpace:1},{westernSpace:'on'},{westernTight:null},{japaneseFontHalfAlnum:0},{latinSpacing:'quarter'},{halfBracketsJapanese:true}]){
+    const input=structuredClone(catalog);input.samples[1].document.typesetting=bad;
+    assert.throws(()=>validateCatalog(input),undefined,JSON.stringify(bad));
+  }
+});
+test('CR-022: lineSpacing, basePosition and character-base-shift compile to their operations, and the Schema bounds them',async()=>{
+  const catalog=await loadCatalog('examples/agent/40-line-spacing-base-shift.json');
+  const ops=Object.fromEntries(compileCatalog(catalog).jobs.map(job=>{const s=job.recipe.samples.at(-1);return [job.sampleId,(s.paragraphOperations??s.operations).map(({target,type,...op})=>op)];}));
+  assert.deepEqual(ops,{
+    'ls-half':[{attribute:'lineSpacing',mode:'set',value:3}],
+    'ls-free-8mm':[{attribute:'lineSpacing',mode:'set',value:100,amount:8,unit:1}],
+    'ls-free-150':[{attribute:'lineSpacing',mode:'set',value:100,amount:150,unit:100}],
+    'ls-total-8mm':[{attribute:'lineSpacing',mode:'set',value:100,amount:8,unit:1,basis:2}],
+    'base-top':[{attribute:'basePosition',mode:'set',value:3}],
+    'ls-base-combined':[{attribute:'lineSpacing',mode:'set',value:100,amount:8,unit:1},{attribute:'basePosition',mode:'set',value:2},{attribute:'lineSpacing',mode:'set',value:1}],
+    'base-shift':[{attribute:'baseShift',mode:'set',value:33,unit:100},{attribute:'baseShift',mode:'set',value:-33,unit:100}]});
+  // Catalogs from before CR-022 compile to operations without the new attributes or fields.
+  for(const file of ['16-paragraph-formats.json','19-combinations.json','22-paragraph-tabs.json']){
+    const earlier=compileCatalog(await loadCatalog(path.join('examples/agent',file))).jobs.flatMap(job=>job.recipe.samples.flatMap(s=>s.paragraphOperations??[]));
+    assert.ok(earlier.length,file);
+    assert.equal(earlier.some(op=>['lineSpacing','basePosition'].includes(op.attribute)||'amount' in op||'basis' in op),false,file);
+  }
+  const format=(input,value)=>{input.samples[0].document.paragraphFormats[0]={paragraph:1,...value};return input;};
+  for(const bad of [{lineSpacing:{type:'free'}},{lineSpacing:{type:'free',unit:'mm',amount:101}},{lineSpacing:{type:'free',unit:'percent',amount:201}},{lineSpacing:{type:'free',unit:'percent',amount:150,basis:'total'}},
+    {lineSpacing:{type:'1/2',amount:3}},{lineSpacing:{type:'2'}},{lineSpacing:{type:'free',unit:'inch',amount:1}},{basePosition:'left'},{basePosition:2}])
+    assert.throws(()=>validateCatalog(format(structuredClone(catalog),bad)),undefined,JSON.stringify(bad));
+  const shift=(input,parameters)=>{input.samples[6].document.annotations[0].parameters=parameters;return input;};
+  for(const bad of [{value:30.5,unit:'percent'},{value:201,unit:'percent'},{value:177,unit:'mm'},{value:3},{value:3,unit:'point'}])
+    assert.throws(()=>validateCatalog(shift(structuredClone(catalog),bad)),undefined,JSON.stringify(bad));
+  assert.equal(validateCatalog(shift(structuredClone(catalog),{value:-176.4,unit:'mm'})).sampleCount,7);
+});
+test('CR-017: frame placement, wrap, layer and decoration compile to the internal codes, with errors for the wrong combinations',async()=>{
+  const catalog=await loadCatalog('examples/agent/41-frame-placement.json');
+  const frames=Object.fromEntries(compileCatalog(catalog).jobs.map(job=>[job.sampleId,job.recipe.samples.at(-1).frames]));
+  assert.deepEqual(frames['frame-wrap-left'][0].wrap,{mode:3,gap:0});
+  assert.deepEqual(frames['frame-aligned'][0].placement,{anchor:1,horizontal:{align:3,distance:0},vertical:{align:3,distance:10},fromMargin:1});
+  assert.deepEqual(frames['frame-line'][0],{name:'frame-line',width:30,height:20,text:'行の枠',writingMode:1,border:0,placement:{anchor:2,paragraph:3,horizontal:{align:1,distance:7.5}}});
+  assert.deepEqual(frames['frame-character'][0].placement,{anchor:3,paragraph:2,offset:5,basePosition:2});
+  assert.deepEqual(frames['frame-decorated'][0].decoration,{line:{top:1,bottom:1,left:0,right:0,type:2,width:0.5,color:'R255G0B0'},corner:{style:1,topLeft:1,topRight:1,bottomLeft:1,bottomRight:1,radius:3},shadow:{color:'R128G128B128',dy:1,dx:1},background:{color:'R255G255B0'}});
+  assert.equal(frames['frame-decorated'][0].border,1,'a decoration turns border on');
+  assert.deepEqual([frames['frame-behind-text'][0].wrap,frames['frame-behind-text'][0].layer],[{mode:5},6]);
+  assert.equal(frames['frames-overlap'].length,2);
+  // A Catalog from before CR-017 compiles to the same frames as before.
+  const earlier=compileCatalog(await loadCatalog('examples/agent/18-layout-frames.json')).jobs.flatMap(job=>job.recipe.samples.at(-1).frames??[]);
+  assert.ok(earlier.length);assert.equal(earlier.some(f=>['placement','wrap','layer','decoration'].some(k=>k in f)),false);
+  const at=(mutate)=>{const input=structuredClone(catalog);mutate(input.samples);return input;};
+  for(const [mutate,pattern] of [
+    [s=>{s[3].document.frames[0].left=40;},/takes no left or top/],
+    [s=>{delete s[2].document.frames[0].left;},/needs left and top/],
+    [s=>{s[3].document.frames[0].placement.paragraph=8;},/./],
+    [s=>{s[4].document.frames[0].placement.offset=20;},/offset 0\.\.19/],
+    [s=>{s[3].document.frames[0].placement.horizontal.align='right';},/left aligned/],
+    [s=>{s[4].document.frames[0].placement.page=2;},/for fixed frames/],
+    [s=>{s[2].document.frames[0].placement.horizontal={align:'center',distanceMm:3};},/center/],
+    [s=>{s[5].document.frames[0].border=false;},/needs border/],
+    [s=>{s[5].document.frames[0].decoration.shape=22;},/./],
+    [s=>{s[6].document.frames[0].layer='middle';},/./],
+  ])assert.throws(()=>validateCatalog(at(mutate)),pattern);
+});
+test('CR-040: a background gradation compiles to the frame module codes; color and gradation exclude each other',async()=>{
+  const catalog=await loadCatalog('examples/agent/55-frame-gradation.json');
+  const frames=Object.fromEntries(compileCatalog(catalog).jobs.map(job=>[job.sampleId,job.recipe.samples.at(-1).frames]));
+  assert.deepEqual(frames['gradation-down'][0].decoration,{background:{gradation:{kind:1,centerX:50,centerY:0,angle:90,centerColor:'R255G255B255',endColor:'R0G0B255'}}});
+  assert.equal(frames['gradation-down'][0].border,1,'a decoration turns border on');
+  assert.deepEqual(['radial','box','ellipse','rectangle'].map(k=>frames['gradation-kind-'+k][0].decoration.background.gradation.kind),[2,3,4,5]);
+  assert.deepEqual([0,45,90,135].map(a=>frames['gradation-angle-'+a][0].decoration.background.gradation.angle),[0,45,90,135]);
+  assert.deepEqual(frames['gradation-stops'][0].decoration.background.gradation.stops,[{position:25,color:'R255G0B0'},{position:50,color:'R0G255B0'},{position:75,color:'R255G255B0'}]);
+  const at=(mutate)=>{const input=structuredClone(catalog);mutate(input.samples[0].document.frames[0].decoration.background);return input;};
+  for(const [mutate,pattern] of [
+    [b=>{b.color='R255G255B0';},/color or gradation/],
+    [b=>{b.gradation.kind='conic';},/kind/],
+    [b=>{b.gradation.angle=360;},/angle/],
+    [b=>{delete b.gradation.centerXPercent;},/centerXPercent/],
+    [b=>{b.gradation.stops=[{positionPercent:60,color:'R0G0B0'},{positionPercent:40,color:'R0G0B0'}];},/increase/],
+  ])assert.throws(()=>compileCatalog(at(mutate)),pattern,String(mutate));
 });
 test('typesetting combines with structural paragraphs elements over the shared base',()=>{
   const input=fixture();input.samples[0].feature='document-typesetting';
@@ -499,4 +601,60 @@ test('the swatch catalog covers every underline, fill and table line type code e
   codes(parameters.filter(p=>p.fill!==undefined).map(p=>p.fill),defs.decoration.properties.fill.minimum,defs.decoration.properties.fill.maximum);
   codes(catalog.samples.filter(sample=>sample.document.kind==='keisen-table').map(sample=>sample.document.lineType),defs.tableDocument.properties.lineType.minimum,defs.tableDocument.properties.lineType.maximum);
   assert.equal(validateCatalog(catalog).sampleCount,31);
+});
+test('CR-015: ruby fontName and color compile to the Recipe only when given, and the Schema bounds them',async()=>{
+  const catalog=await loadCatalog('examples/agent/38-ruby-color-font.json');
+  const ruby=Object.fromEntries(compileCatalog(catalog).jobs.map(job=>[job.sampleId,job.recipe.samples.at(-1).operations[0]]));
+  assert.deepEqual(Object.keys(ruby),['ruby-plain','ruby-color','ruby-font','ruby-color-font']);
+  for(const op of Object.values(ruby)){assert.equal(op.attribute,'ruby');assert.equal(op.sizeMm,3);}
+  assert.equal(Object.hasOwn(ruby['ruby-plain'],'fontName')||Object.hasOwn(ruby['ruby-plain'],'color'),false);
+  assert.equal(ruby['ruby-color'].color,'R255G0B0');assert.equal(Object.hasOwn(ruby['ruby-color'],'fontName'),false);
+  assert.equal(ruby['ruby-font'].fontName,'ＭＳ ゴシック');assert.equal(Object.hasOwn(ruby['ruby-font'],'color'),false);
+  assert.deepEqual([ruby['ruby-color-font'].fontName,ruby['ruby-color-font'].color],['ＭＳ ゴシック','R255G0B0']);
+  // A Catalog from before CR-015 compiles to the same operation as before (no new fields).
+  const earlier=compileCatalog(await loadCatalog('examples/agent/03-ruby.json')).jobs[0].recipe.samples.at(-1).operations[0];
+  assert.deepEqual(Object.keys(earlier).sort(),['attribute','distanceMm','evenly','mode','placement','position','reading','sizeMm','target','type']);
+  const parameters=sample=>sample.document.annotations[0].parameters;
+  for(const bad of [{color:'R256G0B0'},{color:'red'},{fontName:''},{fontName:'ＭＳ\nゴシック'},{fontName:'x'.repeat(65)},{font:'ＭＳ ゴシック'},{colour:'R255G0B0'}]){
+    const input=structuredClone(catalog);Object.assign(parameters(input.samples[1]),bad);
+    assert.throws(()=>validateCatalog(input),undefined,JSON.stringify(bad));
+  }
+});
+
+test('CR-033: paragraphs documents with only paragraphFormats or columns take long paragraphs and size or spacing annotations',async()=>{
+  const sample=document=>({id:'s',title:'s',purpose:'p',feature:'paragraph-attribute',expected:[{property:'paragraphFormats',value:1}],document:{kind:'paragraphs',...document}});
+  const compile=document=>compileCatalog({schemaVersion:1,id:'cr033',samples:[sample(document)]}).jobs[0];
+  const long='あ'.repeat(300),text=['対照の段落です。',long,'後ろの段落です。'].join('\n');
+  const job=compile({text,paragraphFormats:[{paragraph:1,lineSpacing:{type:'1/2'}}],annotations:[{capability:'character-size',range:{start:20,end:22,text:'ああ'},parameters:{points:14}}]});
+  const variant=job.recipe.samples.find(item=>item.id==='s');
+  assert.deepEqual(job.recipe.targets,[{id:'range-0',kind:'text',start:20,end:22,expected:'ああ'}]);
+  assert.deepEqual(variant.operations,[{target:'range-0',type:'character',attribute:'size',mode:'set',value:14}]);
+  assert.equal(variant.paragraphOperations.length,1);
+  assert.deepEqual(job.capabilities.sort(),['character-size','paragraph-attribute']);
+  const fail=(document,message)=>assert.throws(()=>compile(document),{message:`s: ${message}`});
+  fail({text,paragraphFormats:[{paragraph:1,alignment:'center'}],annotations:[{capability:'ruby',range:{start:20,end:22,text:'ああ'},parameters:{reading:'あ'}}]},'annotations[0]: a paragraphs document takes character-size or character-spacing (got ruby)');
+  fail({text:['対照',long,'後ろ'].join('\n'),headerFooter:{position:'header',text:'見出し'}},`text is at most 199 characters unless the document has only paragraphFormats and/or columns (and annotations); got ${text.length-12}`);
+  assert.throws(()=>compile({text:['対照','あ'.repeat(401),'後ろ'].join('\n'),paragraphFormats:[{paragraph:0,alignment:'center'}]}),/each 1\.\.400/);
+  // A paragraph longer than 24 characters is read with a runtime loop, with the same keys.
+  const {paragraphMacro}=await import('../src/paragraphs.mjs');
+  const macro=paragraphMacro({text,targets:job.recipe.paragraphTargets,operations:variant.paragraphOperations,q:JSON.stringify}).apply.join('\n');
+  assert.match(macro,/for %pk=0 to 299/);
+  assert.ok(compileCatalog(await loadCatalog('examples/agent/53-long-paragraphs-and-annotations.json')).jobs.length===2);
+});
+
+// CR-038: two annotations on exactly the same range, for two pairs only, applied first then second.
+test('CR-038: spacing with underline and size with emphasis mark may share a range; the first is applied first', async () => {
+  const catalog = await loadCatalog('examples/agent/61-two-annotations-same-range.json');
+  const jobs = Object.fromEntries(compileCatalog(catalog).jobs.map(job => [job.sampleId, job.recipe]));
+  const ops = id => jobs[id].recipe ? [] : jobs[id].samples.at(-1).operations.map(op => op.attribute);
+  assert.deepEqual(ops('spacing-underline-full-spaces'), ['spacing', 'underline']);
+  assert.deepEqual(ops('size24-emphasis'), ['size', 'asideDot']);
+  const one = mutate => { const input = structuredClone(catalog); input.samples = [input.samples[0]]; mutate(input.samples[0].document.annotations); return input; };
+  // Order in the request does not matter.
+  assert.deepEqual(compileCatalog(one(list => list.reverse())).jobs[0].recipe.samples.at(-1).operations.map(op => op.attribute), ['spacing', 'underline']);
+  for (const [mutate, pattern] of [
+    [list => { list[1].parameters = { strikeThrough: 1 }; }, /only character-spacing with character-decoration underline/],
+    [list => { list[1].range = { ...list[1].range, start: 4, text: list[1].range.text.slice(1) }; }, /overlaps/],
+    [list => { list.push({ capability: 'character-color', range: list[0].range, parameters: { color: 'R255G0B0' } }); }, /overlaps/],
+  ]) assert.throws(() => compileCatalog(one(mutate)), pattern, String(mutate));
 });

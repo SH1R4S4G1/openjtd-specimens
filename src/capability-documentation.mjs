@@ -84,7 +84,7 @@ export function schemaTable(node, schema = SAMPLE_SCHEMA) {
     }
     const values = current.enum ?? (Object.hasOwn(current,'const') ? [current.const] : []);
     const type = current.type ?? (values.length ? [...new Set(values.map(v=>v===null?'null':typeof v))] : '—');
-    const limits = ['minimum','maximum','minLength','maxLength','minItems','maxItems','minProperties','pattern','uniqueItems','additionalProperties']
+    const limits = ['minimum','maximum','multipleOf','minLength','maxLength','minItems','maxItems','minProperties','pattern','uniqueItems','additionalProperties']
       .filter(key=>Object.hasOwn(current,key)).map(key=>`${key}=${JSON.stringify(current[key])}`);
     rows.push(`| ${code(location)} | ${escape(Array.isArray(type)?type.join(' / '):type)} | ${required?'必須':'任意（親指定時）'} | ${values.map(v=>code(JSON.stringify(v))).join(', ') || '—'} | ${limits.map(code).join('<br>') || '—'} | ${escape(condition || '—')} |`);
     for (const [name,child] of Object.entries(current.properties ?? {})) visit(child,location==='.'?name:`${location}.${name}`,(current.required ?? []).includes(name),condition,nextStack);

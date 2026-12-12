@@ -1,0 +1,262 @@
+{
+  "schemaVersion": 1,
+  "id": "keisen-cell-evenly",
+  "samples": [
+    {
+      "id": "lt7-a2e",
+      "title": "lt7-a2e",
+      "purpose": "罫線表 1×2（列の幅 半角 40・38）、左のセルの字 5 字に全角 10 字（半角 20 桁）の均等割付、表の前後に本文 1 行ずつ（手作業の lt2-a2 と同じ均等割付の区間を持つ形）",
+      "feature": "keisen-table",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "table.rows",
+          "value": 1
+        },
+        {
+          "property": "table.columns",
+          "value": 2
+        },
+        {
+          "property": "cell[1,1].evenlySpacing.widthColumns",
+          "value": 20
+        },
+        {
+          "property": "trailingParagraphs[0].text",
+          "value": "表の後の行です。"
+        }
+      ],
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 100,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "keisen-table",
+        "rows": 1,
+        "columns": 2,
+        "lineType": 1,
+        "color": "R0G0B0",
+        "columnWidths": [
+          40,
+          38
+        ],
+        "leftOffset": 0,
+        "leadingParagraphs": [
+          {
+            "text": "表の前の行です。"
+          }
+        ],
+        "cells": [
+          {
+            "row": 1,
+            "column": 1,
+            "text": "項目の名前",
+            "annotations": [
+              {
+                "capability": "evenly-spacing",
+                "range": {
+                  "start": 0,
+                  "end": 5,
+                  "text": "項目の名前"
+                },
+                "parameters": {
+                  "width": 20,
+                  "unit": "character"
+                }
+              }
+            ]
+          },
+          {
+            "row": 1,
+            "column": 2,
+            "text": "中身の文"
+          }
+        ],
+        "trailingParagraphs": [
+          {
+            "text": "表の後の行です。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lt7-a2e-vertical",
+      "title": "lt7-a2e-vertical",
+      "purpose": "上の lt7-a2e を縦書きにしたもの",
+      "feature": "keisen-table",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "table.rows",
+          "value": 1
+        },
+        {
+          "property": "table.columns",
+          "value": 2
+        },
+        {
+          "property": "cell[1,1].evenlySpacing.widthColumns",
+          "value": 20
+        },
+        {
+          "property": "trailingParagraphs[0].text",
+          "value": "表の後の行です。"
+        }
+      ],
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 100,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "keisen-table",
+        "rows": 1,
+        "columns": 2,
+        "lineType": 1,
+        "color": "R0G0B0",
+        "columnWidths": [
+          40,
+          38
+        ],
+        "leftOffset": 0,
+        "leadingParagraphs": [
+          {
+            "text": "表の前の行です。"
+          }
+        ],
+        "cells": [
+          {
+            "row": 1,
+            "column": 1,
+            "text": "項目の名前",
+            "annotations": [
+              {
+                "capability": "evenly-spacing",
+                "range": {
+                  "start": 0,
+                  "end": 5,
+                  "text": "項目の名前"
+                },
+                "parameters": {
+                  "width": 20,
+                  "unit": "character"
+                }
+              }
+            ]
+          },
+          {
+            "row": 1,
+            "column": 2,
+            "text": "中身の文"
+          }
+        ],
+        "trailingParagraphs": [
+          {
+            "text": "表の後の行です。"
+          }
+        ],
+        "writingMode": "vertical"
+      }
+    },
+    {
+      "id": "two-cells-evenly",
+      "title": "2 つのセルの均等割付と、容量いっぱいのセル、表の後ろの 2 段落",
+      "purpose": "1×3 の表（列の幅 半角 24・26・28）の 2 つのセルに均等割付（左はセルの字全体に幅 20、中は字の途中に幅 8）、右のセルは容量いっぱいの 13 字、表の後ろに本文 2 段落",
+      "feature": "keisen-table",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "table.columns",
+          "value": 3
+        },
+        {
+          "property": "cell[1,3].text",
+          "value": "一二三四五六七八九十一二三"
+        }
+      ],
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 100,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "keisen-table",
+        "rows": 1,
+        "columns": 3,
+        "lineType": 1,
+        "color": "R0G0B0",
+        "columnWidths": [
+          24,
+          26,
+          28
+        ],
+        "leftOffset": 0,
+        "leadingParagraphs": [
+          {
+            "text": "表の前の行です。"
+          }
+        ],
+        "cells": [
+          {
+            "row": 1,
+            "column": 1,
+            "text": "項目の名前",
+            "annotations": [
+              {
+                "capability": "evenly-spacing",
+                "range": {
+                  "start": 0,
+                  "end": 5,
+                  "text": "項目の名前"
+                },
+                "parameters": {
+                  "width": 20,
+                  "unit": "character"
+                }
+              }
+            ]
+          },
+          {
+            "row": 1,
+            "column": 2,
+            "text": "中身の文字列の例です",
+            "annotations": [
+              {
+                "capability": "evenly-spacing",
+                "range": {
+                  "start": 2,
+                  "end": 5,
+                  "text": "の文字"
+                },
+                "parameters": {
+                  "width": 8,
+                  "unit": "character"
+                }
+              }
+            ]
+          },
+          {
+            "row": 1,
+            "column": 3,
+            "text": "一二三四五六七八九十一二三"
+          }
+        ],
+        "trailingParagraphs": [
+          {
+            "text": "表の後の一つ目の行です。"
+          },
+          {
+            "text": "表の後の二つ目の行です。"
+          }
+        ]
+      }
+    }
+  ]
+}

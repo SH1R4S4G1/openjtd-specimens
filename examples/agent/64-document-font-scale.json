@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "id": "document-font-scale",
+  "samples": [
+    {
+      "id": "scale-75-75",
+      "title": "10.5 ポ、横 75%・縦 75%",
+      "purpose": "文書スタイルの字の横・縦の倍率が、字送り・行送りと字の形にどう効くかを確かめる",
+      "feature": "document-font",
+      "expected": [
+        {
+          "property": "font.sizePt",
+          "value": 10.5
+        },
+        {
+          "property": "font.scaleXPercent",
+          "value": 75
+        },
+        {
+          "property": "font.scaleYPercent",
+          "value": 75
+        }
+      ],
+      "layoutReadback": "characters",
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 100,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十\n二つ目の段落の本文です。",
+        "font": {
+          "sizePt": 10.5,
+          "scaleXPercent": 75,
+          "scaleYPercent": 75
+        }
+      }
+    },
+    {
+      "id": "scale-50-100",
+      "title": "10.5 ポ、横 50%・縦 100%（長体）",
+      "purpose": "文書スタイルの字の横・縦の倍率が、字送り・行送りと字の形にどう効くかを確かめる",
+      "feature": "document-font",
+      "expected": [
+        {
+          "property": "font.sizePt",
+          "value": 10.5
+        },
+        {
+          "property": "font.scaleXPercent",
+          "value": 50
+        },
+        {
+          "property": "font.scaleYPercent",
+          "value": 100
+        }
+      ],
+      "layoutReadback": "characters",
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 100,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十\n二つ目の段落の本文です。",
+        "font": {
+          "sizePt": 10.5,
+          "scaleXPercent": 50,
+          "scaleYPercent": 100
+        }
+      }
+    },
+    {
+      "id": "scale-100-50",
+      "title": "10.5 ポ、横 100%・縦 50%（平体）",
+      "purpose": "文書スタイルの字の横・縦の倍率が、字送り・行送りと字の形にどう効くかを確かめる",
+      "feature": "document-font",
+      "expected": [
+        {
+          "property": "font.sizePt",
+          "value": 10.5
+        },
+        {
+          "property": "font.scaleXPercent",
+          "value": 100
+        },
+        {
+          "property": "font.scaleYPercent",
+          "value": 50
+        }
+      ],
+      "layoutReadback": "characters",
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 100,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十\n二つ目の段落の本文です。",
+        "font": {
+          "sizePt": 10.5,
+          "scaleXPercent": 100,
+          "scaleYPercent": 50
+        }
+      }
+    },
+    {
+      "id": "scale-150-150",
+      "title": "10.5 ポ、横 150%・縦 150%",
+      "purpose": "文書スタイルの字の横・縦の倍率が、字送り・行送りと字の形にどう効くかを確かめる",
+      "feature": "document-font",
+      "expected": [
+        {
+          "property": "font.sizePt",
+          "value": 10.5
+        },
+        {
+          "property": "font.scaleXPercent",
+          "value": 150
+        },
+        {
+          "property": "font.scaleYPercent",
+          "value": 150
+        }
+      ],
+      "layoutReadback": "characters",
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 100,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十\n二つ目の段落の本文です。",
+        "font": {
+          "sizePt": 10.5,
+          "scaleXPercent": 150,
+          "scaleYPercent": 150
+        }
+      }
+    }
+  ]
+}

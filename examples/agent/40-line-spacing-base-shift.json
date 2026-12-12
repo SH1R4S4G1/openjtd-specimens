@@ -1,0 +1,268 @@
+{
+  "schemaVersion": 1,
+  "id": "line-spacing-base-shift",
+  "samples": [
+    {
+      "id": "ls-half",
+      "title": "ls-half",
+      "purpose": "2段落目の改行幅を1/2にする",
+      "feature": "paragraph-attribute",
+      "expected": [
+        {
+          "property": "paragraph[1].lineSpacing.type",
+          "value": "1/2"
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "第一段落の本文で改行幅の対照にする二行の段落\n第二段落の本文で改行幅とベース位置を変える段\n第三段落の本文で後ろの段落との間隔を確かめる",
+        "style": {
+          "layoutPriority": "counts",
+          "chars": 16,
+          "lines": 40,
+          "marginTop": 30,
+          "marginBottom": 30,
+          "marginLeft": 30,
+          "marginRight": 30
+        },
+        "paragraphFormats": [
+          {
+            "paragraph": 1,
+            "lineSpacing": {
+              "type": "1/2"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "ls-free-8mm",
+      "title": "ls-free-8mm",
+      "purpose": "2段落目の改行幅を自由指定 8 mm（1行）にする",
+      "feature": "paragraph-attribute",
+      "expected": [
+        {
+          "property": "paragraph[1].lineSpacing.amount",
+          "value": 8
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "第一段落の本文で改行幅の対照にする二行の段落\n第二段落の本文で改行幅とベース位置を変える段\n第三段落の本文で後ろの段落との間隔を確かめる",
+        "style": {
+          "layoutPriority": "counts",
+          "chars": 16,
+          "lines": 40,
+          "marginTop": 30,
+          "marginBottom": 30,
+          "marginLeft": 30,
+          "marginRight": 30
+        },
+        "paragraphFormats": [
+          {
+            "paragraph": 1,
+            "lineSpacing": {
+              "type": "free",
+              "unit": "mm",
+              "amount": 8
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "ls-free-150",
+      "title": "ls-free-150",
+      "purpose": "2段落目の改行幅を自由指定 150%（文書の行送りに対して）にする",
+      "feature": "paragraph-attribute",
+      "expected": [
+        {
+          "property": "paragraph[1].lineSpacing.amount",
+          "value": 150
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "第一段落の本文で改行幅の対照にする二行の段落\n第二段落の本文で改行幅とベース位置を変える段\n第三段落の本文で後ろの段落との間隔を確かめる",
+        "style": {
+          "layoutPriority": "counts",
+          "chars": 16,
+          "lines": 40,
+          "marginTop": 30,
+          "marginBottom": 30,
+          "marginLeft": 30,
+          "marginRight": 30
+        },
+        "paragraphFormats": [
+          {
+            "paragraph": 1,
+            "lineSpacing": {
+              "type": "free",
+              "unit": "percent",
+              "amount": 150
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "ls-total-8mm",
+      "title": "ls-total-8mm",
+      "purpose": "2段落目の改行幅を行合計 8 mm にする（一太郎が1行の値に直す）",
+      "feature": "paragraph-attribute",
+      "expected": [
+        {
+          "property": "paragraph[1].lineSpacing.basis",
+          "value": "total"
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "第一段落の本文で改行幅の対照にする二行の段落\n第二段落の本文で改行幅とベース位置を変える段\n第三段落の本文で後ろの段落との間隔を確かめる",
+        "style": {
+          "layoutPriority": "counts",
+          "chars": 16,
+          "lines": 40,
+          "marginTop": 30,
+          "marginBottom": 30,
+          "marginLeft": 30,
+          "marginRight": 30
+        },
+        "paragraphFormats": [
+          {
+            "paragraph": 1,
+            "lineSpacing": {
+              "type": "free",
+              "unit": "mm",
+              "amount": 8,
+              "basis": "total"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "base-top",
+      "title": "base-top",
+      "purpose": "2段落目のベース位置を行上にする",
+      "feature": "paragraph-attribute",
+      "expected": [
+        {
+          "property": "paragraph[1].basePosition",
+          "value": "top"
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "第一段落の本文で改行幅の対照にする二行の段落\n第二段落の本文で改行幅とベース位置を変える段\n第三段落の本文で後ろの段落との間隔を確かめる",
+        "style": {
+          "layoutPriority": "counts",
+          "chars": 16,
+          "lines": 40,
+          "marginTop": 30,
+          "marginBottom": 30,
+          "marginLeft": 30,
+          "marginRight": 30
+        },
+        "paragraphFormats": [
+          {
+            "paragraph": 1,
+            "basePosition": "top"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ls-base-combined",
+      "title": "ls-base-combined",
+      "purpose": "2段落目を 8 mm・行中、3段落目を 3/4 にする",
+      "feature": "paragraph-attribute",
+      "expected": [
+        {
+          "property": "paragraph[1].lineSpacing.amount",
+          "value": 8
+        },
+        {
+          "property": "paragraph[2].lineSpacing.type",
+          "value": "3/4"
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "第一段落の本文で改行幅の対照にする二行の段落\n第二段落の本文で改行幅とベース位置を変える段\n第三段落の本文で後ろの段落との間隔を確かめる",
+        "style": {
+          "layoutPriority": "counts",
+          "chars": 16,
+          "lines": 40,
+          "marginTop": 30,
+          "marginBottom": 30,
+          "marginLeft": 30,
+          "marginRight": 30
+        },
+        "paragraphFormats": [
+          {
+            "paragraph": 1,
+            "lineSpacing": {
+              "type": "free",
+              "unit": "mm",
+              "amount": 8
+            },
+            "basePosition": "middle"
+          },
+          {
+            "paragraph": 2,
+            "lineSpacing": {
+              "type": "3/4"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "base-shift",
+      "title": "base-shift",
+      "purpose": "「x2」の2を上へ 33%、「H2O」の2を下へ 33% ずらす",
+      "feature": "character-base-shift",
+      "expected": [
+        {
+          "property": "range[4:5].baseShift",
+          "value": 33
+        },
+        {
+          "property": "range[12:13].baseShift",
+          "value": -33
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "面積はx2で表し、水はH2Oと書く。",
+        "annotations": [
+          {
+            "capability": "character-base-shift",
+            "range": {
+              "start": 4,
+              "end": 5,
+              "text": "2"
+            },
+            "parameters": {
+              "value": 33,
+              "unit": "percent"
+            }
+          },
+          {
+            "capability": "character-base-shift",
+            "range": {
+              "start": 12,
+              "end": 13,
+              "text": "2"
+            },
+            "parameters": {
+              "value": -33,
+              "unit": "percent"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

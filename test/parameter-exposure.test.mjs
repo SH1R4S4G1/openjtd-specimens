@@ -34,7 +34,9 @@ test('each internal parameter has an explicit public, fixed or internal-only dec
     const row=exposure.parameters.find(p=>p.capability==='ruby'&&p.parameter===field);
     assert.equal(row.status,'public');assert.equal(row.field,'alignment');
   }
-  assert.equal(exposure.parameters.find(p=>p.capability==='document-font'&&p.parameter==='westernName').status,'internal-only');
+  // CR-045 (0.54.0) made the western font name public; its style is still internal.
+  assert.equal(exposure.parameters.find(p=>p.capability==='document-font'&&p.parameter==='westernName').status,'public');
+  assert.equal(exposure.parameters.find(p=>p.capability==='document-font'&&p.parameter==='westernStyle').status,'internal-only');
   assert.equal(exposure.parameters.find(p=>p.capability==='ruby'&&p.parameter==='mode').status,'fixed');
   checkPublicParameterCoverage(REQUEST_BINDINGS);
 });

@@ -2,7 +2,11 @@ import { footnoteMacro, verifyFootnote, footnoteBody } from '../footnotes.mjs';
 import { namedStyleMacro, verifyNamedStyle } from '../named-styles.mjs';
 import { headerMacro, verifyHeader } from '../headers.mjs';
 import { columnsMacro, verifyColumns } from '../document-columns.mjs';
-import { framesMacro, verifyFrames } from '../frames.mjs';
+import { framesMacro, verifyFrames, validateFrames, isPicture } from '../frames.mjs';
+import { pictureImage, pictureFileName } from '../pictures.mjs';
+import { pageStylesMacro, verifyPageStyles } from '../page-styles.mjs';
+import { sheetsMacro, verifySheets, validateSheets, sheetText, sheetFileName } from '../sheets.mjs';
+import { editMacro, editRecords } from '../resave-edits.mjs';
 import { headerLayoutMacro, verifyHeaderLayout } from '../header-layout.mjs';
 import { styleDefinitionsMacro, verifyStyleDefinitions } from '../style-definitions.mjs';
 import * as fs from 'node:fs/promises';
@@ -13,10 +17,16 @@ import { randomUUID, createHash } from 'node:crypto';
 import { STYLE_FIELDS } from '../experiment.mjs';
 import { pdfPageCount } from '../pdf-pages.mjs';
 import { readFileRetry, isSharingViolation } from '../file-retry.mjs';
+import { CFB_SIGNATURE } from '../cfb.mjs';
 import { bodyParagraphsMacro, verifyBodyParagraphs } from '../body-paragraphs.mjs';
 import { FEATURE_GROUPS, validateFeatures } from '../features.mjs';
 import { validateTargets, validateOperations, rangeMacro, verifyRangeReadback } from '../ranges.mjs';
-import { paragraphMacro, verifyParagraphReadback } from '../paragraphs.mjs';
+import { paragraphMacro, verifyParagraphReadback, wrappedParagraphLines } from '../paragraphs.mjs';
+import { layoutMacro, layoutWalkMacro, buildLayout, LAYOUT_MODES } from '../layout-readback.mjs';
+import { trailingMacro, verifyTrailing } from '../trailing-paragraphs.mjs';
+import { typesettingReadbackMacro, typesettingRecord } from '../typesetting-readback.mjs';
+import { REFERENCE_KINDS, normalizeReferences, referenceMacro, referenceRecords } from '../references.mjs';
+export { wrappedParagraphLines };
 import { validateKeisenCanvas, validateKeisenOperations, keisenMacro, verifyKeisenReadback } from '../keisen.mjs';
 
 export const DEFAULT_EXE='C:/Program Files (x86)/JustSystems/TARO36/taro36.exe';
@@ -53,9 +63,12 @@ export function macroString(value) {
   flush();return parts.join(' & ')||'""';
 }
 function literalPath(value){insist(typeof value==='string'&&path.isAbsolute(value)&&!/[\r\n\0]/.test(value),'Expected an absolute local path.');return macroString(value);}
+// chars goes in steps of 0.5: DocumentStyleLayout refuses other fractions, and a
+// refused call leaves the document style pending (later getters fail with
+// 文書スタイルの設定が完了していません。and SetDocumentStyle with 引数の値が不適切です。).
 function validateSettings(settings){
   insist(settings&&Object.getPrototypeOf(settings)===Object.prototype,'Settings must be a plain object.');
-  for(const [key,value] of Object.entries(settings))insist(STYLE_FIELDS.includes(key)&&Number.isFinite(value)&&Math.abs(value)<=10000&&(key!=='lines'||Number.isInteger(value)),'Invalid numeric style setting: '+key);
+  for(const [key,value] of Object.entries(settings))insist(STYLE_FIELDS.includes(key)&&Number.isFinite(value)&&Math.abs(value)<=10000&&(key!=='lines'||Number.isInteger(value))&&(key!=='chars'||Number.isInteger(value*2)),'Invalid numeric style setting: '+key);
 }
 const get=(name,key)=>`%${name}(${macroString(key)})`;
 function featureSnapshot(){
@@ -114,8 +127,9 @@ function setters(settings,layoutPriority){
 }
 
 /** Fixed operations only; callers cannot supply macro statements or function names. */
-export function compileSample({nonce,bodyParagraphs=false,input=null,output,text,settings,layoutPriority='preserve',features={},captureFeatures=false,targets,operations=[],keisenCanvas,keisenOperations=[],paragraphTargets,paragraphOperations=[],footnote,namedStyle,headerSteps,headerPosition,headerPages,documentColumns,frames,headerLayout,namedStyles,columnRange,resultPath,bodyPath,donePath}){
-  features=validateFeatures(features);captureFeatures=captureFeatures||Object.keys(features).length>0;
+export function compileSample({nonce,bodyParagraphs=false,input=null,output,text,settings,layoutPriority='preserve',features={},captureFeatures=false,targets,operations=[],keisenCanvas,keisenOperations=[],paragraphTargets,paragraphOperations=[],footnote,namedStyle,headerSteps,headerPosition,headerPages,documentColumns,frames,headerLayout,namedStyles,columnRange,columnBreaks,trailingParagraphs,layoutReadback=null,images={},pageStyles,sheets,sheetFiles=[],resultPath,bodyPath,donePath}){
+  features=validateFeatures(features);
+  insist(layoutReadback===null||LAYOUT_MODES.includes(layoutReadback),'Invalid layoutReadback.');captureFeatures=captureFeatures||Object.keys(features).length>0;
   insist(/^[a-f0-9-]{36}$/.test(nonce),'Invalid job nonce.');validateSettings(settings);
   insist(['preserve','counts','spacing'].includes(layoutPriority),'Invalid layoutPriority.');
   const outputCode=literalPath(output);literalPath(resultPath);literalPath(bodyPath);literalPath(donePath);
@@ -126,17 +140,25 @@ export function compileSample({nonce,bodyParagraphs=false,input=null,output,text
   insist(!named||(!paragraphTargets&&!targets&&!keisenCanvas&&documentColumns===undefined&&headerSteps===undefined&&features.layout?.orientation!==2),'Named styles require isolated horizontal trial');
   const header=headerSteps!==undefined?headerMacro({text,pages:headerPages,position:headerPosition,steps:headerSteps,q:macroString}):null;
   insist(!header||(!targets&&!keisenCanvas&&features.layout?.orientation!==2),'Header trials cannot mix with ranges, tables or vertical writing');
-  const columns=documentColumns!==undefined?columnsMacro({text,steps:documentColumns,q:macroString,range:columnRange}):null;
-  insist(!columns||(!targets&&!keisenCanvas&&features.layout?.orientation!==2),'Columns trials cannot mix with ranges, tables or vertical writing');
-  const frame=frames!==undefined?framesMacro({text,frames,q:macroString}):null;
-  insist(!frame||(!note&&!named&&!targets&&!keisenCanvas&&features.layout?.orientation!==2),'Frame trials cannot mix with footnotes, named styles, ranges, tables or vertical writing');
+  // CR-039: empty paragraphs after the body, their pages and the document end.
+  const trailing=trailingParagraphs?trailingMacro({text,count:trailingParagraphs,q:macroString}):null;
+  const columns=documentColumns!==undefined?columnsMacro({text,steps:documentColumns,q:macroString,range:columnRange,breaks:columnBreaks}):null;
+  insist(!columns||!keisenCanvas,'Columns trials cannot mix with tables'); // CR-035 ③: vertical too
+  const frame=frames!==undefined?framesMacro({text,frames,q:macroString,images,vertical:features.layout?.orientation===2}):null;
+  insist(!frame||(!note&&!named&&!targets&&!keisenCanvas),'Frame trials cannot mix with footnotes, named styles, ranges or tables'); // CR-035 ④: vertical too
   const layoutHeader=headerLayout!==undefined?headerLayoutMacro({text,layout:headerLayout,q:macroString}):null;
   insist(!layoutHeader||(!note&&!named&&!header&&!columns&&!frame&&!paragraphTargets&&!targets&&!keisenCanvas&&features.layout?.orientation!==2),'Header layout trials are isolated and horizontal');
   const styles=namedStyles!==undefined?styleDefinitionsMacro({text,trial:namedStyles,q:macroString}):null;
   insist(!styles||(!note&&!named&&!header&&!columns&&!frame&&!layoutHeader&&!paragraphTargets&&!targets&&!keisenCanvas&&features.layout?.orientation!==2),'Style definition trials are isolated and horizontal');
   const paragraph=paragraphTargets?paragraphMacro({text,targets:paragraphTargets,operations:paragraphOperations,q:macroString}):null;
   insist(paragraph||paragraphOperations.length===0,'Paragraph operations require targets.');
-  insist(!paragraph||(!targets&&!keisenCanvas&&features.layout?.orientation!==2),'Paragraph trials cannot mix with ranges, tables or vertical writing.');
+  // CR-033: text ranges may join paragraph formats and columns (character attributes and
+  // paragraph attributes are read by separate proofs that do not see each other's changes).
+  insist(!paragraph||!keisenCanvas,'Paragraph trials cannot mix with tables.'); // CR-035 ③: vertical too
+  // CR-021: page styles and sheets are isolated trials (they combine with each other only).
+  const pages=pageStyles!==undefined?pageStylesMacro({text,trial:pageStyles,q:macroString}):null;
+  const sheet=sheets!==undefined?sheetsMacro({trial:sheets,q:macroString,files:sheetFiles}):null;
+  insist(!(pages||sheet)||(!note&&!named&&!header&&!columns&&!frame&&!layoutHeader&&!styles&&!paragraph&&!targets&&!keisenCanvas&&features.layout?.orientation!==2),'Page style and sheet trials combine with each other only (horizontal)');
   const walk=bodyParagraphs?bodyParagraphsMacro({text,q:macroString}):null;
   insist(!walk||(!keisenCanvas&&!paragraphTargets&&!note&&!named&&!header&&!columns&&!frame&&!layoutHeader&&!styles&&features.layout?.orientation!==2),'A long body walk combines with horizontal text and text ranges only.');
   const range=targets?rangeMacro({text,targets:validateTargets(targets,text),operations:validateOperations(operations,targets),q:macroString}):null;
@@ -144,8 +166,8 @@ export function compileSample({nonce,bodyParagraphs=false,input=null,output,text
   insist(!keisenCanvas||!range,'Keisen canvas and text ranges cannot be combined.');
   const keisen=keisenCanvas?keisenMacro({canvas:validateKeisenCanvas(keisenCanvas,text),operations:validateKeisenOperations(keisenOperations,keisenCanvas),q:macroString}):null;
   insist(keisen||keisenOperations.length===0,'Keisen operations require canvas.');
-  insist(!keisen||features.layout?.orientation!==2,'Keisen requires horizontal writing.');
-  insist(!range||features.layout?.orientation!==2,'Range execution currently requires horizontal writing.');
+  // CR-034: keisen tables run in vertical writing too (the commands work in document order there).
+  // CR-035: text ranges run in vertical writing too (the cursor moves in document order there).
   const code=[`set %result=OpenFile(${literalPath(resultPath)},&H0106,1,5)`,
     `%result.LinePrint("nonce=${nonce}")`,...(captureFeatures?['%result.LinePrint("featuresVersion=1")']:[]),'%success=0','%phase="start"','try'];
   if(input)code.push('%phase="open-baseline"',`OpenDocumentFile(${literalPath(input)})`);
@@ -161,19 +183,24 @@ export function compileSample({nonce,bodyParagraphs=false,input=null,output,text
   // Built as an array literal and appended in a loop: a long range readback has too
   // many lines to pass as spread call arguments.
   for(const line of ['%phase="features"',...featureSetters(features),'%phase="settings"',...setters(settings,layoutPriority),
-    ...(range?['%rangeLayout=GetDocumentStyleLayout()',`if %rangeLayout(${macroString('文字組')}) = 1 then`,...range.apply,...range.snapshot('before-save'),'end if']:[]),
-    ...(keisen?['%keisenLayout=GetDocumentStyleLayout()',`if %keisenLayout(${macroString('文字組')}) = 1 then`,...keisen.apply,...keisen.snapshot('before-save'),'end if']:[]),
+    // The ranges run only in a document of the requested direction (CR-035: 2 for vertical text).
+    ...(range?['%rangeLayout=GetDocumentStyleLayout()',`if %rangeLayout(${macroString('文字組')}) = ${features.layout?.orientation===2?2:1} then`,...range.apply,...range.snapshot('before-save'),'end if']:[]),
+    ...(keisen?['%keisenLayout=GetDocumentStyleLayout()',`if %keisenLayout(${macroString('文字組')}) = ${features.layout?.orientation===2?2:1} then`,...keisen.apply,...keisen.snapshot('before-save'),'end if']:[]),
     // Apply every structural element first and only then read each one back, so
     // a later element cannot silently change an earlier element's final state.
-    ...(paragraph?['%paragraphLayout=GetDocumentStyleLayout()',`if %paragraphLayout(${macroString('文字組')}) = 1 then`,...paragraph.apply,'end if']:[]),
-    ...(note?note.apply:[]),...(named?named.apply:[]),...(header?header.apply:[]),...(columns?columns.apply:[]),...(frame?frame.apply:[]),...(layoutHeader?layoutHeader.apply:[]),...(styles?styles.apply:[]),
-    ...(paragraph?['%paragraphLayout=GetDocumentStyleLayout()',`if %paragraphLayout(${macroString('文字組')}) = 1 then`,...paragraph.snapshot('before-save'),'end if']:[]),
-    ...(note?note.snapshot('before-save'):[]),...(named?named.snapshot('before-save'):[]),...(header?header.snapshot('before-save'):[]),...(columns?columns.snapshot('before-save'):[]),...(frame?frame.snapshot('before-save'):[]),...(layoutHeader?layoutHeader.snapshot('before-save'):[]),...(styles?styles.snapshot('before-save'):[]),
+    ...(paragraph?['%paragraphLayout=GetDocumentStyleLayout()',`if %paragraphLayout(${macroString('文字組')}) = ${features.layout?.orientation===2?2:1} then`,...paragraph.apply,'end if']:[]),
+    ...(note?note.apply:[]),...(named?named.apply:[]),...(header?header.apply:[]),...(columns?columns.apply:[]),...(frame?frame.apply:[]),...(layoutHeader?layoutHeader.apply:[]),...(styles?styles.apply:[]),...(pages?pages.apply:[]),...(sheet?sheet.apply:[]),
+    ...(paragraph?['%paragraphLayout=GetDocumentStyleLayout()',`if %paragraphLayout(${macroString('文字組')}) = ${features.layout?.orientation===2?2:1} then`,...paragraph.snapshot('before-save'),'end if']:[]),
+    ...(note?note.snapshot('before-save'):[]),...(named?named.snapshot('before-save'):[]),...(header?header.snapshot('before-save'):[]),...(columns?columns.snapshot('before-save'):[]),...(frame?frame.snapshot('before-save'):[]),...(layoutHeader?layoutHeader.snapshot('before-save'):[]),...(styles?styles.snapshot('before-save'):[]),...(pages?pages.snapshot('before-save'):[]),...(sheet?sheet.snapshot('before-save'):[]),
     ...(walk?['%phase="paragraph-walk"',...walk.snapshot('before-save')]:[]),
-    ...snapshot('before-save',captureFeatures),'%phase="save"',
+    ...(trailing?trailing.snapshot('before-save'):[]),
+    ...snapshot('before-save',captureFeatures),...(sheet?sheet.beforeSave:[]),'%phase="save"',
     `SaveDocument(${outputCode},"","",0)`,
     'set %doc=Application.ActiveDocument','%result.LinePrint("savedPath=" & %doc.FullName)',
-    '%phase="close"','%doc.Close(3)','%phase="reopen"',`OpenDocumentFile(${outputCode})`,...(range?range.snapshot('reopened'):[]),...(keisen?keisen.snapshot('reopened'):[]),...(paragraph?paragraph.snapshot('reopened'):[]),...(columns?columns.snapshot('reopened'):[]),...(frame?frame.snapshot('reopened'):[]),...(layoutHeader?layoutHeader.snapshot('reopened'):[]),...(styles?styles.snapshot('reopened'):[]),...(header?header.snapshot('reopened'):[]),...(named?named.snapshot('reopened'):[]),...(note?note.snapshot('reopened'):[]),...(walk?walk.snapshot('reopened'):[]),...snapshot('reopened',captureFeatures),
+    '%phase="close"','%doc.Close(3)','%phase="reopen"',`OpenDocumentFile(${outputCode})`,...(sheet?sheet.afterReopen:[]),...(trailing?trailing.snapshot('reopened'):[]),...(range?range.snapshot('reopened'):[]),...(keisen?keisen.snapshot('reopened'):[]),...(paragraph?paragraph.snapshot('reopened'):[]),...(columns?columns.snapshot('reopened'):[]),...(frame?frame.snapshot('reopened'):[]),...(layoutHeader?layoutHeader.snapshot('reopened'):[]),...(styles?styles.snapshot('reopened'):[]),...(pages?pages.snapshot('reopened'):[]),...(sheet?sheet.snapshot('reopened'):[]),...(header?header.snapshot('reopened'):[]),...(named?named.snapshot('reopened'):[]),...(note?note.snapshot('reopened'):[]),...(walk?walk.snapshot('reopened'):[]),...snapshot('reopened',captureFeatures),
+    // CR-019: the laid-out position of every body character and of the frames, read in the reopened document.
+    // CR-034: a keisen table's canvas is changed by the cell texts, so its layout is walked without the request text.
+    ...(layoutReadback?keisenCanvas?layoutWalkMacro({q:macroString}):layoutMacro({text,q:macroString,frameIds:Math.max(10,(frames?.length??0)+5),groups:(operations??[]).filter(op=>op.attribute==='tateChuYoko').map(op=>targets.find(t=>t.id===op.target))}):[]),
     '%phase="body"','SelectAll(1)',`%body=GetString(${keisen?.bodyMethod??1})`,`set %bodyFile=OpenFile(${literalPath(bodyPath)},&H0106,1,5)`,
     'foreach %line in %body','%bodyFile.LinePrint(%line)','next','%bodyFile.Close()',
     'set %doc=Application.ActiveDocument','%doc.Close(3)','%result.LinePrint("status=ok")','%success=1',
@@ -237,6 +264,25 @@ export function parseMacroResult(bytes,nonce){
 //   PDF_NOT_WRITTEN        the save returned but no valid PDF is there
 //   NOT_REACHED            the macro stopped at this sheet (an error outside the sheet's own try)
 // Empty when the document has fewer than two sheets.
+// CR-019: the layout of a PDF Catalog document from the PDF macro's result, or why there is none.
+// CR-037: the header/footer readback as data: slots 1..12 and the arrangement by getter key, the page
+// styles, and for pages 1..3 where each jump landed (area 4..7 is a margin area, 1 the body) with its text.
+export function headerFooterRecord(meta){
+  if(meta['hf.error']!==undefined)return {error:meta['hf.error']};
+  const group=prefix=>Object.fromEntries(Object.entries(meta).filter(([k])=>k.startsWith(prefix)).map(([k,v])=>[k.slice(prefix.length),v]));
+  const each=Object.fromEntries(Array.from({length:12},(_,i)=>[i+1,group(`hf.each.${i+1}.`)]));
+  const pages=[];for(let page=1;page<=3;page++)for(let position=1;position<=4;position++){const area=meta[`hf.page.${page}.${position}.area`],error=meta[`hf.page.${page}.${position}.error`];
+    const size=meta[`hf.page.${page}.${position}.size`],sizeError=meta[`hf.page.${page}.${position}.sizeError`];
+    if(area!==undefined||error!==undefined)pages.push({page,position,...(area!==undefined?{area:Number(area),text:(meta[`hf.page.${page}.${position}.text`]??'').split('\u001f').filter(Boolean)}:{}),
+      ...(size!==undefined?{size:size===''?null:Number(size)}:{}),...(sizeError!==undefined?{sizeError}:{}),...(error!==undefined?{error}:{})});}
+  return {method:'GetHeaderFooterEach(1..12), GetHeaderFooterArrangement, GetPageStyleList and JumpHeaderFooter(position, page) on the opened document; not saved',each,arrangement:group('hf.arrangement.'),pageStyles:Object.values(group('hf.pageStyles.')),pageCount:meta['hf.pages']===undefined?null:Number(meta['hf.pages']),...(meta['hf.screen']!==undefined?{editingScreen:{opened:Number(meta['hf.screen']),walked:1}}:{}),pages};
+}
+function layoutRecord(meta,mode){
+  if(meta['layout.error']!==undefined)return {layoutError:meta['layout.error']};
+  const meta2=Object.fromEntries(Object.entries(meta).filter(([key])=>key.startsWith('layout.')));
+  const {layout,summary}=buildLayout(meta2,{mode,vertical:meta['layout.orientation']==='2'});
+  return {layout,layoutSummary:summary};
+}
 export const sheetPdfPath=(prefix,sheet)=>`${prefix}${sheet}.pdf`;
 export async function sheetPdfRecords(meta,prefix){
   const count=/^\d+$/.test(meta.sheets??'')?Number(meta.sheets):0,records=[];
@@ -253,6 +299,20 @@ export async function sheetPdfRecords(meta,prefix){
     records.push(record);
   }
   return records;
+}
+// The items of GetDocumentInformation in its order (T36MAC t26m9ga6), read by a
+// resave (CR-014) as <label>.<n>=<value> with the contents (second index 2).
+// fileName and folder name the file, so they always differ between the opened
+// JTD and the resaved one; the dates and times are as Ichitaro shows them.
+export const DOCUMENT_INFORMATION=Object.freeze(['fileName','folder','author','createdDate','createdTime','title','keywords','lastAuthor','lastSavedDate','lastSavedTime',
+  'revisions','totalEditTime','lastPrintedDate','lastPrintedTime','paper','pages','currentEditor']);
+// The information after opening and after saving, each null with an error when its
+// read failed, and the items other than fileName and folder whose value changed.
+export function documentInformation(meta){
+  const read=label=>meta[`${label}.error`]!==undefined||meta[`${label}.1`]===undefined?null:Object.fromEntries(DOCUMENT_INFORMATION.map((name,i)=>[name,meta[`${label}.${i+1}`]??null]));
+  const open=read('open'),saved=read('saved');
+  return {open,saved,...Object.fromEntries(['open','saved'].filter(label=>meta[`${label}.error`]!==undefined).map(label=>[`${label}Error`,meta[`${label}.error`]])),
+    changed:open&&saved?DOCUMENT_INFORMATION.slice(2).filter(name=>open[name]!==saved[name]):null};
 }
 // The sheets whose missing PDF makes the document SHEET_PDF_FAILED: every sheet
 // without a PDF except an empty one (EMPTY_SHEET_NOT_SAVED).
@@ -350,7 +410,10 @@ export class MacroAdapter {
   // the macro still ends with status ok, so the caller decides the outcome.
   // Errors carry a code: ERR_MACRO_TIMEOUT (unknown outcome), ERR_MACRO_EXECUTION
   // (details.errorPhase open/pdf/inspect/sheet <i>/close), ERR_PDF_NOT_WRITTEN and ERR_PDF_JTD_CHANGED.
-  async exportPdf({jtd,pdf,workDir,existing=false,sheetPdfPrefix=null,context={}}){
+  async exportPdf({jtd,pdf,workDir,existing=false,sheetPdfPrefix=null,context={},layoutReadback=null,headerFooterReadback=false,typesettingReadback=false,timeoutMs=this.timeoutMs}){
+    insist(!headerFooterReadback||existing,'A header/footer readback is for an existing JTD.');
+    insist(!typesettingReadback||existing,'A typesetting readback is for an existing JTD.');
+    insist(layoutReadback===null||existing&&LAYOUT_MODES.includes(layoutReadback),'A layout readback is for an existing JTD, lines or characters.');
     insist(!this.busy&&!this.uncertain,'Macro runner is busy or a previous execution has an unknown outcome.');
     jtd=path.resolve(jtd);pdf=path.resolve(pdf);workDir=path.resolve(workDir);
     insist(sheetPdfPrefix===null||existing,'Sheet PDFs are made for an existing JTD only.');if(sheetPdfPrefix!==null)sheetPdfPrefix=path.resolve(sheetPdfPrefix);
@@ -375,14 +438,31 @@ export class MacroAdapter {
         '%step="deselect"','CancelMode()','CancelAllRange()','%step="save"',
         `SaveDocument(${literalPath(sheetPdfPrefix)} & %i & ".pdf","","",23)`,'%result.LinePrint("sheet" & %i & ".saved=1")',
         'exception','case else','set %err=MacroEngine.LastError','%result.LinePrint("sheet" & %i & ".errorStep=" & %step)','%result.LinePrint("sheet" & %i & ".error=" & %err.Message)','end try','next','end if'];
+      // CR-041: the typesetting and font settings of the opened document, in a try of their own, first after the PDF:
+      // before the layout walk and the header/footer jumps move the cursor or change the editing screen.
+      const typesetting=typesettingReadback?typesettingReadbackMacro({q:macroString}):[];
+      // CR-019: the layout of the opened document, in a try of its own after the PDF, so a failing walk costs neither the PDF nor the sheets.
+      const layout=layoutReadback?['try','%llayout=GetDocumentStyleLayout()',`%result.LinePrint("layout.orientation=" & %llayout(${macroString('文字組')}))`,...layoutWalkMacro({q:macroString}),'exception','case else','set %err=MacroEngine.LastError','%result.LinePrint("layout.error=" & %err.Message)','end try']:[];
+      // CR-037: the header and footer settings of the opened document, in a try of their own, before the sheets.
+      // Each getter and jump in its own try: Ichitaro refuses some (引数の値が不適切です。), which is recorded as that key's error.
+      const hfEach=(key,getter)=>['try',`%hh=${getter}`,'if IsArray(%hh) then','foreach %hv in %hh',`%result.LinePrint("${key}." & ForeachIndex() & "=" & %hv)`,'next','end if','exception','case else','set %err=MacroEngine.LastError',`%result.LinePrint("${key}.error=" & %err.Message)`,'end try'];
+      const headerFooter=headerFooterReadback?['try','%phase="header-footer"',...Array.from({length:12},(_,i)=>hfEach(`hf.each.${i+1}`,`GetHeaderFooterEach(${i+1})`)).flat(),...hfEach('hf.arrangement','GetHeaderFooterArrangement()'),...hfEach('hf.pageStyles','GetPageStyleList()'),
+        'CancelMode()','CancelAllRange()','JumpEnd()','%hpages=GetPage()','%result.LinePrint("hf.pages=" & %hpages)',// JumpHeaderFooter is refused in draft editing (ドラフト編集画面では実行できません。): as for the layout walk, the
+        // editing screen is recorded and switched to image editing (1) before the jumps.
+        '%hscreen=GetEditingScreenType()','%result.LinePrint("hf.screen=" & %hscreen)','if %hscreen <> 1 then','EditingScreenType(1)','end if','ViewImageMarginArea(1)','ViewPrintImageMarginArea(1)',
+        ...[1,2,3].flatMap(page=>[`if %hpages >= ${page} then`,...[1,2,3,4].flatMap(position=>['try','CancelAllRange()',`JumpHeaderFooter(${position},${page})`,`%result.LinePrint("hf.page.${page}.${position}.area=" & GetCursorArea())`,
+          'SelectAll(1)','%hs=GetString(1)','%ht=""','foreach %hv in %hs','%ht=%ht & %hv & Char(31,5)','next',`%result.LinePrint("hf.page.${page}.${position}.text=" & %ht)`,
+          // CR-042: the size of the selected slot characters (an empty value when Ichitaro gives no attribute array).
+          'try','%hca=GetCharacterAttribute()','if IsArray(%hca) then',`%result.LinePrint("hf.page.${page}.${position}.size=" & %hca(${macroString('文字サイズ')}))`,'else',`%result.LinePrint("hf.page.${page}.${position}.size=")`,'end if','exception','case else','set %err=MacroEngine.LastError',`%result.LinePrint("hf.page.${page}.${position}.sizeError=" & %err.Message)`,'end try','CancelAllRange()','JumpHeaderFooter(5,1)','JumpStart()','exception','case else','set %err=MacroEngine.LastError',`%result.LinePrint("hf.page.${page}.${position}.error=" & %err.Message)`,'CancelAllRange()','JumpStart()','end try']),'end if']),
+        'exception','case else','set %err=MacroEngine.LastError','%result.LinePrint("hf.error=" & %err.Message)','end try']:[];
       const source=[`set %result=OpenFile(${literalPath(resultPath)},&H0106,1,5)`,`%result.LinePrint("nonce=${nonce}")`,'%success=0','%phase="open"','try',
-        ...(existing?['WarningMode(0)']:[]),`OpenDocumentFile(${literalPath(jtd)})`,'%phase="pdf"',`SaveDocument(${literalPath(pdf)},"","",23)`,...inspect,...sheets,'%phase="close"','set %doc=Application.ActiveDocument','%doc.Close(3)',
+        ...(existing?['WarningMode(0)']:[]),`OpenDocumentFile(${literalPath(jtd)})`,'%phase="pdf"',`SaveDocument(${literalPath(pdf)},"","",23)`,...inspect,...typesetting,...layout,...headerFooter,...sheets,'%phase="close"','set %doc=Application.ActiveDocument','%doc.Close(3)',
         '%result.LinePrint("status=ok")','%success=1','exception','case else','set %err=MacroEngine.LastError','%result.LinePrint("status=error")',
         '%result.LinePrint("errorPhase=" & %phase)','%result.LinePrint("errorMessage=" & %err.Message)','end try','%result.Close()',
         `set %done=OpenFile(${literalPath(donePath)},&H0106,1,1)`,`%done.Write("${nonce}")`,'%done.Close()','Application.Quit(3)','end'].join('\r\n')+'\r\n';
       await fs.writeFile(macroPath,source,{encoding:'ascii',flag:'wx'});
       this.suspendedMs=0;const started=this.now();await this.dispatch(macroPath);dispatched=true;
-      await this.waitForMarker(donePath,nonce,started,this.timeoutMs,'PDF export timed out; inspect the application before recovery.');completed=true;
+      await this.waitForMarker(donePath,nonce,started,timeoutMs,'PDF export timed out; inspect the application before recovery.');completed=true;
       const durationMs=Date.now()-started,exitWaitMs=await this.requireExit();
       const meta=Object.fromEntries(decodeMacroText(await this.read(resultPath)).split(/\r?\n/).filter(Boolean).map(line=>[line.slice(0,line.indexOf('=')),line.slice(line.indexOf('=')+1)]));
       insist(meta.nonce===nonce,'PDF export result belongs to another job.');
@@ -394,8 +474,103 @@ export class MacroAdapter {
       const count=key=>/^\d+$/.test(meta[key]??'')?Number(meta[key]):null;
       const record={path:pdf,bytes:bytes.length,sha256:hash(bytes),...pdfPageCount(bytes),method:'SaveDocument format 23 (PDF) from the saved JTD in a separate macro run; closed without saving',
         jtdSha256:before,jtdSha256AfterClose:after,jtdUnchanged:after===before,durationMs,exitWaitMs,...(this.suspendedMs?{suspendedMs:this.suspendedMs}:{}),macro,...(existing?{warningMode:0,sheets:count('sheets'),documentMacros:count('documentMacros')}:{}),
-        ...(sheetPdfPrefix!==null?{sheetPdfs:await sheetPdfRecords(meta,sheetPdfPrefix)}:{})};
+        ...(sheetPdfPrefix!==null?{sheetPdfs:await sheetPdfRecords(meta,sheetPdfPrefix)}:{}),
+        ...(layoutReadback?layoutRecord(meta,layoutReadback):{}),...(headerFooterReadback?{headerFooter:headerFooterRecord(meta)}:{}),...(typesettingReadback?{typesetting:typesettingRecord(meta)}:{})};
       if(after!==before)throw Object.assign(new Error('The JTD changed during PDF export.'),{code:'ERR_PDF_JTD_CHANGED',pdf:record,macro,jtdSha256:before,jtdSha256AfterClose:after,durationMs});
+      return record;
+    }catch(error){if(dispatched&&!completed)this.uncertain=true;if(lock&&this.uncertain)await this.markLockUncertain(error);throw error;}
+    finally{this.busy=false;if(lock&&!this.uncertain)await fs.unlink(this.lockPath);}
+  }
+  // CR-023: Ichitaro's own exports of a saved JTD (references, src/references.mjs) in
+  // a separate run: for each reference the JTD is opened (WarningMode(0)), written
+  // into <directory>/<kind>/ and closed without saving, each step in a try of its own,
+  // so a refused export is recorded (status failed) and the next one still runs.
+  // directory must not exist. The JTD bytes must be unchanged afterwards.
+  // Errors carry a code: ERR_MACRO_TIMEOUT (unknown outcome), ERR_MACRO_EXECUTION and ERR_REFERENCES_JTD_CHANGED.
+  async exportReferences({jtd,directory,references,workDir,context={},timeoutMs=Math.min(300000,60000+30000*references.length)}){
+    insist(!this.busy&&!this.uncertain,'Macro runner is busy or a previous execution has an unknown outcome.');
+    insist(Array.isArray(references)&&references.length>0,'At least one reference is needed.');
+    references=normalizeReferences(references,(where,message)=>{throw new Error(`${where}: ${message}`);});
+    jtd=path.resolve(jtd);directory=path.resolve(directory);workDir=path.resolve(workDir);
+    this.busy=true;let lock,dispatched=false,completed=false;
+    try{
+      const nonce=randomUUID(),resultPath=path.join(workDir,'result.txt'),donePath=path.join(workDir,'done.txt'),macroPath=path.join(workDir,'runner.txt');
+      await this.writeLock({kind:'references',jtd,directory,workDir,donePath,resultPath,nonce,context});lock=true;
+      await fs.mkdir(workDir);await fs.mkdir(directory);
+      // SaveAsImageHTML makes its own (lowest) folder; every other export is written into a folder made here.
+      for(const reference of references)if(!REFERENCE_KINDS[reference.kind].image)await fs.mkdir(path.join(directory,reference.kind));
+      const before=hash(await this.read(jtd));
+      const source=[`set %result=OpenFile(${literalPath(resultPath)},&H0106,1,5)`,`%result.LinePrint("nonce=${nonce}")`,'%phase="start"','try',
+        ...referenceMacro({jtd,directory,references,literal:literalPath}),
+        '%result.LinePrint("status=ok")','exception','case else','set %err=MacroEngine.LastError','%result.LinePrint("status=error")',
+        '%result.LinePrint("errorPhase=" & %phase)','%result.LinePrint("errorMessage=" & %err.Message)','end try','%result.Close()',
+        `set %done=OpenFile(${literalPath(donePath)},&H0106,1,1)`,`%done.Write("${nonce}")`,'%done.Close()','Application.Quit(3)','end'].join('\r\n')+'\r\n';
+      await fs.writeFile(macroPath,source,{encoding:'ascii',flag:'wx'});
+      this.suspendedMs=0;const started=this.now();await this.dispatch(macroPath);dispatched=true;
+      await this.waitForMarker(donePath,nonce,started,timeoutMs,'Reference export timed out; inspect the application before recovery.');completed=true;
+      const durationMs=Date.now()-started,exitWaitMs=await this.requireExit();
+      const meta=Object.fromEntries(decodeMacroText(await this.read(resultPath)).split(/\r?\n/).filter(Boolean).map(line=>[line.slice(0,line.indexOf('=')),line.slice(line.indexOf('=')+1)]));
+      insist(meta.nonce===nonce,'Reference export result belongs to another job.');
+      const macro={source:macroPath,result:resultPath};
+      const after=hash(await this.read(jtd));
+      if(meta.status!=='ok')throw Object.assign(new Error(meta.errorMessage||'Reference export failed.'),{code:'ERR_MACRO_EXECUTION',details:meta,macro,jtdSha256:before,jtdSha256AfterClose:after,durationMs});
+      const record={directory,method:'each reference from the saved JTD opened again in one separate macro run (WarningMode(0), OpenDocumentFile, the export, Close(3)); every step in its own try',
+        items:await referenceRecords(meta,directory,references,file=>this.read(file)),jtdSha256:before,jtdSha256AfterClose:after,jtdUnchanged:after===before,durationMs,exitWaitMs,...(this.suspendedMs?{suspendedMs:this.suspendedMs}:{}),macro};
+      if(after!==before)throw Object.assign(new Error('The JTD changed during the reference export.'),{code:'ERR_REFERENCES_JTD_CHANGED',references:record,macro,jtdSha256:before,jtdSha256AfterClose:after,durationMs});
+      return record;
+    }catch(error){if(dispatched&&!completed)this.uncertain=true;if(lock&&this.uncertain)await this.markLockUncertain(error);throw error;}
+    finally{this.busy=false;if(lock&&!this.uncertain)await fs.unlink(this.lockPath);}
+  }
+  // Open an existing JTD (CR-014) and save it unchanged as a JTD under a new name in
+  // a separate run, then close without saving. Built-in warnings are off as for a PDF
+  // of an existing JTD. SaveDocument leaves the title and the password out, so the
+  // document keeps its own, and uses format 0 (normal, the current format). The
+  // document information (GetDocumentInformation, DOCUMENT_INFORMATION) is read after
+  // opening and after saving, each in its own try, and the sheet and document macro
+  // counts after saving. The opened JTD's bytes must be unchanged afterwards.
+  // Errors carry a code: ERR_MACRO_TIMEOUT (unknown outcome), ERR_MACRO_EXECUTION
+  // (details.errorPhase open/save/inspect/close), ERR_RESAVE_NOT_WRITTEN and ERR_RESAVE_JTD_CHANGED.
+  // CR-024: edits (src/resave-edits.mjs, internal codes) are applied between opening and saving,
+  // and read again after the resaved JTD is reopened (closed without saving).
+  async resaveJtd({jtd,output,workDir,context={},edits=null}){
+    insist(!this.busy&&!this.uncertain,'Macro runner is busy or a previous execution has an unknown outcome.');
+    jtd=path.resolve(jtd);output=path.resolve(output);workDir=path.resolve(workDir);
+    try{await fs.access(output);throw new Error('Refusing to overwrite a JTD.');}catch(error){if(error.code!=='ENOENT')throw error;}
+    this.busy=true;let lock,dispatched=false,completed=false;
+    try{
+      const nonce=randomUUID(),resultPath=path.join(workDir,'result.txt'),donePath=path.join(workDir,'done.txt'),macroPath=path.join(workDir,'runner.txt');
+      await this.writeLock({kind:'resave',jtd,output,workDir,donePath,resultPath,nonce,context});lock=true;
+      await fs.mkdir(workDir);
+      const before=hash(await this.read(jtd));
+      const information=label=>['try','%information=GetDocumentInformation()',`for %i = 1 to ${DOCUMENT_INFORMATION.length}`,`%result.LinePrint("${label}." & %i & "=" & %information(%i,2))`,'next',
+        'exception','case else','set %err=MacroEngine.LastError',`%result.LinePrint("${label}.error=" & %err.Message)`,'end try'];
+      const edit=edits?.length?editMacro({edits,q:macroString,emit:(key,value)=>`%result.LinePrint(${macroString(key+'=')} & ${value})`}):null;
+      const source=[`set %result=OpenFile(${literalPath(resultPath)},&H0106,1,5)`,`%result.LinePrint("nonce=${nonce}")`,'%success=0','%phase="open"','try',
+        'WarningMode(0)',`OpenDocumentFile(${literalPath(jtd)})`,...information('open'),...(edit?edit.before:[]),'%phase="save"',`SaveDocument(${literalPath(output)},,,0)`,
+        'set %doc=Application.ActiveDocument','%result.LinePrint("savedPath=" & %doc.FullName)',
+        '%phase="inspect"',...information('saved'),'%sheetCount=GetSheetCount()','%result.LinePrint("sheets=" & %sheetCount)','%result.LinePrint("documentMacros=" & CountMacros(2))',
+        '%phase="close"','set %doc=Application.ActiveDocument','%doc.Close(3)',
+        ...(edit?['%phase="reopen"',`OpenDocumentFile(${literalPath(output)})`,...edit.reopened,'set %doc=Application.ActiveDocument','%doc.Close(3)']:[]),
+        '%result.LinePrint("status=ok")','%success=1','exception','case else','set %err=MacroEngine.LastError','%result.LinePrint("status=error")',
+        '%result.LinePrint("errorPhase=" & %phase)','%result.LinePrint("errorMessage=" & %err.Message)','end try','%result.Close()',
+        `set %done=OpenFile(${literalPath(donePath)},&H0106,1,1)`,`%done.Write("${nonce}")`,'%done.Close()','Application.Quit(3)','end'].join('\r\n')+'\r\n';
+      await fs.writeFile(macroPath,source,{encoding:'ascii',flag:'wx'});
+      this.suspendedMs=0;const started=this.now();await this.dispatch(macroPath);dispatched=true;
+      await this.waitForMarker(donePath,nonce,started,this.timeoutMs,'Resave timed out; inspect the application before recovery.');completed=true;
+      const durationMs=Date.now()-started,exitWaitMs=await this.requireExit();
+      const meta=Object.fromEntries(decodeMacroText(await this.read(resultPath)).split(/\r?\n/).filter(Boolean).map(line=>[line.slice(0,line.indexOf('=')),line.slice(line.indexOf('=')+1)]));
+      insist(meta.nonce===nonce,'Resave result belongs to another job.');
+      const macro={source:macroPath,result:resultPath};
+      const after=hash(await this.read(jtd));
+      const count=key=>/^\d+$/.test(meta[key]??'')?Number(meta[key]):null;
+      const details={documentInformation:documentInformation(meta),sheets:count('sheets'),documentMacros:count('documentMacros'),savedPath:meta.savedPath??null,...(edit?{edits:editRecords(meta,edits)}:{})};
+      let bytes=null;try{bytes=await this.read(output);}catch(error){if(error.code!=='ENOENT')throw error;}
+      const resave=bytes?.length&&bytes.subarray(0,8).equals(CFB_SIGNATURE)?{path:output,bytes:bytes.length,sha256:hash(bytes)}:null;
+      if(meta.status!=='ok')throw Object.assign(new Error(meta.errorMessage||'Resave failed.'),{code:'ERR_MACRO_EXECUTION',details:meta,macro,resave,...details,jtdSha256:before,jtdSha256AfterClose:after,durationMs});
+      if(!resave)throw Object.assign(new Error('The application did not write a JTD.'),{code:'ERR_RESAVE_NOT_WRITTEN',macro,...details,jtdSha256:before,jtdSha256AfterClose:after,durationMs});
+      const record={...resave,method:'OpenDocumentFile with WarningMode(0), SaveDocument format 0 under a new name with the title and password left out, in a separate macro run; closed without saving',
+        jtdSha256:before,jtdSha256AfterClose:after,jtdUnchanged:after===before,durationMs,exitWaitMs,...(this.suspendedMs?{suspendedMs:this.suspendedMs}:{}),macro,warningMode:0,...details};
+      if(after!==before)throw Object.assign(new Error('The opened JTD changed during the resave.'),{code:'ERR_RESAVE_JTD_CHANGED',resave:record,macro,jtdSha256:before,jtdSha256AfterClose:after,durationMs});
       return record;
     }catch(error){if(dispatched&&!completed)this.uncertain=true;if(lock&&this.uncertain)await this.markLockUncertain(error);throw error;}
     finally{this.busy=false;if(lock&&!this.uncertain)await fs.unlink(this.lockPath);}
@@ -413,14 +588,14 @@ export class MacroAdapter {
       }
     }finally{this.suspendedMs+=timer.suspendedMs;}
   }
-  async createSample({sample,styleSource=null,bodyParagraphs=false,input=null,text,settings,layoutPriority='preserve',features={},captureFeatures=false,targets,operations=[],keisenCanvas,keisenOperations=[],paragraphTargets,paragraphOperations=[],footnote,namedStyle,headerSteps,headerPosition,headerPages,documentColumns,frames,headerLayout,namedStyles,columnRange,timeoutMs}){
+  async createSample({sample,styleSource=null,bodyParagraphs=false,input=null,text,settings,layoutPriority='preserve',features={},captureFeatures=false,targets,operations=[],keisenCanvas,keisenOperations=[],paragraphTargets,paragraphOperations=[],footnote,namedStyle,headerSteps,headerPosition,headerPages,documentColumns,frames,headerLayout,namedStyles,columnRange,columnBreaks,trailingParagraphs,layoutReadback=null,pageStyles,sheets,timeoutMs}){
     if(targets){targets=validateTargets(targets,text);operations=validateOperations(operations,targets);}
     if(keisenCanvas){keisenCanvas=validateKeisenCanvas(keisenCanvas,text);keisenOperations=validateKeisenOperations(keisenOperations,keisenCanvas);}
     features=validateFeatures(features);captureFeatures=captureFeatures||Object.keys(features).length>0;
     insist(!this.busy&&!this.uncertain,'Macro runner is busy or a previous execution has an unknown outcome.');validateSettings(settings);
     // CR-001: the new document's style is kept, so nothing that compiles to a
     // document style setter (or SetDocumentStyle) may reach the macro.
-    insist(styleSource===null||(styleSource==='new-document'&&!Object.keys(settings).length&&!Object.keys(features).length&&layoutPriority==='preserve'&&!keisenCanvas&&!paragraphTargets&&footnote===undefined&&namedStyle===undefined&&headerSteps===undefined&&documentColumns===undefined&&frames===undefined&&headerLayout===undefined&&namedStyles===undefined&&columnRange===undefined),'styleSource new-document allows text and range operations only, without settings or features.');
+    insist(styleSource===null||(styleSource==='new-document'&&!Object.keys(settings).length&&!Object.keys(features).length&&layoutPriority==='preserve'&&!keisenCanvas&&!paragraphTargets&&footnote===undefined&&namedStyle===undefined&&headerSteps===undefined&&documentColumns===undefined&&frames===undefined&&headerLayout===undefined&&namedStyles===undefined&&columnRange===undefined&&pageStyles===undefined&&sheets===undefined),'styleSource new-document allows text and range operations only, without settings or features.');
     this.busy=true;
     let lock,dispatched=false,completed=false;
     try {
@@ -431,9 +606,15 @@ export class MacroAdapter {
     try{await fs.access(output);throw new Error('Refusing to overwrite a JTD.');}catch(error){if(error.code!=='ENOENT')throw error;}
     const inputHash=input?hash(await this.read(input)):null;
     await fs.mkdir(job);
-    const source=compileSample({nonce,bodyParagraphs,input,output,text,settings,layoutPriority,features,captureFeatures,targets,operations,keisenCanvas,keisenOperations,paragraphTargets,paragraphOperations,footnote,namedStyle,headerSteps,headerPosition,headerPages,documentColumns,frames,headerLayout,namedStyles,columnRange,resultPath,bodyPath,donePath});
+    // CR-020: each picture's generated image, written beside the macro (Ichitaro embeds it on insert).
+    const images={},imageRecords={};
+    for(const f of (frames!==undefined?validateFrames(frames,text):[]).filter(isPicture)){const file=path.join(job,pictureFileName(f)),{bytes,record}=pictureImage(f.image);await fs.writeFile(file,bytes,{flag:'wx'});images[f.name]=file;imageRecords[f.name]={path:file,...record};}
+    // CR-021: each added sheet's text file, beside the macro (AddSheet reads it).
+    const sheetFiles=[];
+    if(sheets!==undefined)for(const [i,item] of validateSheets(sheets).items.entries()){const file=path.join(job,sheetFileName(i));await fs.writeFile(file,sheetText(item),{flag:'wx'});sheetFiles.push(file);}
+    const source=compileSample({nonce,bodyParagraphs,input,output,text,settings,layoutPriority,features,captureFeatures,targets,operations,keisenCanvas,keisenOperations,paragraphTargets,paragraphOperations,footnote,namedStyle,headerSteps,headerPosition,headerPages,documentColumns,frames,headerLayout,namedStyles,columnRange,columnBreaks,trailingParagraphs,layoutReadback,images,pageStyles,sheets,sheetFiles,resultPath,bodyPath,donePath});
     await fs.writeFile(macroPath,source,{encoding:'ascii',flag:'wx'});
-    await fs.writeFile(path.join(job,'command.json'),JSON.stringify({schemaVersion:1,command:'create-sample',nonce,styleSource,bodyParagraphs,input,output,text,settings,layoutPriority,features,captureFeatures,targets,operations,keisenCanvas,keisenOperations,paragraphTargets,paragraphOperations,footnote,namedStyle,headerSteps,headerPosition,headerPages,documentColumns,frames,headerLayout,namedStyles,columnRange},null,2),{flag:'wx'});
+    await fs.writeFile(path.join(job,'command.json'),JSON.stringify({schemaVersion:1,command:'create-sample',nonce,styleSource,bodyParagraphs,input,output,text,settings,layoutPriority,features,captureFeatures,targets,operations,keisenCanvas,keisenOperations,paragraphTargets,paragraphOperations,footnote,namedStyle,headerSteps,headerPosition,headerPages,documentColumns,frames,headerLayout,namedStyles,columnRange,columnBreaks,trailingParagraphs,...(pageStyles!==undefined?{pageStyles}:{}),...(sheets!==undefined?{sheets}:{})},null,2),{flag:'wx'});
     // A caller may extend the wait for long readbacks (still capped at 300s).
     const waitMs=timeoutMs===undefined?this.timeoutMs:(insist(Number.isFinite(timeoutMs)&&timeoutMs>=1000&&timeoutMs<=300000,'timeoutMs must be 1000..300000.'),timeoutMs);
     this.suspendedMs=0;const started=this.now();
@@ -449,14 +630,22 @@ export class MacroAdapter {
       const body=decodeMacroText(await this.read(bodyPath)).replace(/\r\n|\r/g,'\n').replace(/\n$/,'');
       const expectedText=footnote?footnoteBody(text,footnote):text.replace(/\r\n|\r/g,'\n');
       const differences=[];
-      let footnoteProof,rangeProof,keisenProof,paragraphProof,columnProof,headerProof,namedStyleProof,frameProof,headerLayoutProof,styleProof;
+      let footnoteProof,rangeProof,keisenProof,paragraphProof,columnProof,headerProof,namedStyleProof,frameProof,headerLayoutProof,styleProof,layoutProof,pageStyleProof,sheetProof,trailingProof;
+      // CR-019: the layout read after reopening goes into the reopened observation (and so the manifest).
+      if(layoutReadback){const l=buildLayout(parsed.meta,{mode:layoutReadback,text:keisenCanvas?null:text,vertical:features.layout?.orientation===2});differences.push(...l.differences);layoutProof={version:1,...l.summary,reopened:true};parsed.observed.reopened.layout=l.layout;for(const k of Object.keys(parsed.meta))if(k.startsWith('layout.'))delete parsed.meta[k];}
       if(namedStyles!==undefined){const v=verifyStyleDefinitions(parsed.meta,{text,trial:namedStyles,baseSize:features.font?.size??10.5});differences.push(...v.differences);styleProof=v.proof;for(const phase of ['before-save','reopened'])parsed.observed[phase].namedStyles=v.snapshots[phase];for(const k of Object.keys(parsed.meta))if(k.startsWith('styles.'))delete parsed.meta[k];}
+      if(trailingParagraphs){const v=verifyTrailing(parsed.meta,{text,count:trailingParagraphs});differences.push(...v.differences);trailingProof=v.proof;for(const phase of ['before-save','reopened'])parsed.observed[phase].trailing=v.snapshots[phase];for(const k of Object.keys(parsed.meta))if(k.startsWith('trailing.'))delete parsed.meta[k];}
       if(headerLayout!==undefined){const v=verifyHeaderLayout(parsed.meta,{text,layout:headerLayout});differences.push(...v.differences);headerLayoutProof=v.proof;for(const phase of ['before-save','reopened'])parsed.observed[phase].headerLayout=v.snapshots[phase];for(const k of Object.keys(parsed.meta))if(k.startsWith('headerLayout.'))delete parsed.meta[k];}
-      if(frames!==undefined){const v=verifyFrames(parsed.meta,{text,frames});differences.push(...v.differences);frameProof=v.proof;for(const phase of ['before-save','reopened'])parsed.observed[phase].frames=v.snapshots[phase];for(const k of Object.keys(parsed.meta))if(k.startsWith('frame.'))delete parsed.meta[k];}
+      if(frames!==undefined){const o=parsed.observed['before-save'].settings,grid=features?.paper&&features.paper.name!=='A4 単票・縦方向'?null:{x:(210-o.marginLeft-o.marginRight)/o.chars,y:(297-o.marginTop-o.marginBottom)/o.lines,marginLeft:o.marginLeft,marginRight:o.marginRight,marginTop:o.marginTop,marginBottom:o.marginBottom};const v=verifyFrames(parsed.meta,{text,frames,grid,vertical:features.layout?.orientation===2});differences.push(...v.differences);frameProof=v.proof;
+        // CR-020: the bytes and hash of each picture's generated image.
+        for(const c of frameProof.checks)if(c.kind==='picture'&&imageRecords[c.frame])Object.assign(c.image,{bytes:imageRecords[c.frame].bytes,sha256:imageRecords[c.frame].sha256});for(const phase of ['before-save','reopened'])parsed.observed[phase].frames=v.snapshots[phase];for(const k of Object.keys(parsed.meta))if(k.startsWith('frame.'))delete parsed.meta[k];}
+      // CR-021: a paragraph without a page style reads the document style observed before saving.
+      if(pageStyles!==undefined){const o=parsed.observed['before-save'],st=o.settings,documentStyle={paper:o.features?.paper?.name??features.paper?.name??'A4 単票・縦方向',margin:[st.marginTop,st.marginBottom,st.marginLeft,st.marginRight],chars:st.chars,lines:st.lines};const v=verifyPageStyles(parsed.meta,{text,trial:pageStyles,documentStyle});differences.push(...v.differences);pageStyleProof=v.proof;for(const phase of ['before-save','reopened'])parsed.observed[phase].pageStyles=v.snapshots[phase];for(const k of Object.keys(parsed.meta))if(k.startsWith('pageStyle.'))delete parsed.meta[k];}
+      if(sheets!==undefined){const v=verifySheets(parsed.meta,{trial:sheets});differences.push(...v.differences);sheetProof=v.proof;for(const phase of ['before-save','reopened'])parsed.observed[phase].sheets=v.snapshots[phase];parsed.observed.reopened.openedSheet=v.snapshots.opened;for(const k of Object.keys(parsed.meta))if(k.startsWith('sheets.'))delete parsed.meta[k];}
       if(footnote){const v=verifyFootnote(parsed.meta,{text,trial:footnote});differences.push(...v.differences);footnoteProof=v.proof;for(const phase of ['before-save','reopened'])parsed.observed[phase].footnote=v.snapshots[phase];for(const k of Object.keys(parsed.meta))if(k.startsWith('footnote.'))delete parsed.meta[k];}
       if(namedStyle){const v=verifyNamedStyle(parsed.meta,{text,trial:namedStyle});differences.push(...v.differences);namedStyleProof=v.proof;for(const phase of ['before-save','reopened'])parsed.observed[phase].namedStyle=v.snapshots[phase];for(const k of Object.keys(parsed.meta))if(k.startsWith('namedStyle.'))delete parsed.meta[k];}
-      if(headerSteps!==undefined){const h=verifyHeader(parsed.meta,{text,pages:headerPages,position:headerPosition,steps:headerSteps,body:expectedText,ignoreEmptyLines:documentColumns!==undefined,ignoreSpaces:frames!==undefined});differences.push(...h.differences);headerProof=h.proof;for(const phase of ['before-save','reopened'])parsed.observed[phase].header=h.snapshots[phase];for(const k of Object.keys(parsed.meta))if(k.startsWith('header.'))delete parsed.meta[k];}
-      if(documentColumns!==undefined){const c=verifyColumns(parsed.meta,{text,steps:documentColumns,ignoreSpaces:frames!==undefined,range:columnRange});differences.push(...c.differences);columnProof=c.proof;for(const phase of ['before-save','reopened'])parsed.observed[phase].documentColumns=c.snapshots[phase];for(const k of Object.keys(parsed.meta))if(k.startsWith('columns.'))delete parsed.meta[k];}
+      if(headerSteps!==undefined){const h=verifyHeader(parsed.meta,{text,pages:headerPages,position:headerPosition,steps:headerSteps,body:expectedText,ignoreEmptyLines:documentColumns!==undefined,ignoreSpaces:frames!==undefined,wrappedParagraphs:!!paragraphTargets||frames!==undefined});differences.push(...h.differences);headerProof=h.proof;for(const phase of ['before-save','reopened'])parsed.observed[phase].header=h.snapshots[phase];for(const k of Object.keys(parsed.meta))if(k.startsWith('header.'))delete parsed.meta[k];}
+      if(documentColumns!==undefined){const c=verifyColumns(parsed.meta,{text,steps:documentColumns,ignoreSpaces:frames!==undefined,range:columnRange,breaks:columnBreaks});differences.push(...c.differences);columnProof=c.proof;for(const phase of ['before-save','reopened'])parsed.observed[phase].documentColumns=c.snapshots[phase];for(const k of Object.keys(parsed.meta))if(k.startsWith('columns.'))delete parsed.meta[k];}
       if(paragraphTargets){const p=verifyParagraphReadback(parsed.meta,{text,targets:paragraphTargets,operations:paragraphOperations,ignoreSpaces:frames!==undefined});differences.push(...p.differences);paragraphProof=p.proof;for(const stage of ['before-save','reopened'])parsed.observed[stage].paragraphs=p.snapshots[stage];for(const k of Object.keys(parsed.meta))if(k.startsWith('paragraph.'))delete parsed.meta[k];}
       if(keisenCanvas){const r=verifyKeisenReadback(parsed.meta,{canvas:keisenCanvas,operations:keisenOperations});differences.push(...r.differences);keisenProof=r.proof;for(const stage of ['before-save','reopened'])parsed.observed[stage].keisen=r.snapshots[stage];for(const k of Object.keys(parsed.meta))if(k.startsWith('keisen.'))delete parsed.meta[k];}
       if(targets){
@@ -492,18 +681,28 @@ export class MacroAdapter {
       const cellTextExpected=parsed.observed.reopened.keisen?.texts;
       const structuredBody=parsed.observed.reopened.keisen?.bodyNonWhitespace;
       // CR-009: leading paragraphs come before the table; the body without whitespace starts with their text.
+      // CR-046: the paragraphs after the table come after the table's text.
+      const followingText=keisenCanvas?.following?.map(p=>p.text).join('')??'';
       const leadingText=keisenCanvas?.leading?.map(p=>p.text).join('')??'',tableText=structuredBody??(cellTextExpected?Object.values(cellTextExpected).join(''):'');
       // Multi-paragraph range bodies wrap physically; characters are proven one by one by the range proof.
       const rangeParagraphs=!!targets&&expectedText.includes('\n');
-      const bodyComparison=bodyParagraphs?'long-text-joined-lines-and-paragraph-walk':rangeParagraphs?'range-characters-and-joined-string':frames!==undefined?'frame-body-characters-and-space-free-string':documentColumns!==undefined?'logical-paragraph-characters-and-column-getters':paragraphTargets&&expectedText.includes('\t')?'paragraph-text-with-independent-tab-type-check':keisenCanvas?(structuredBody!==undefined?'physical-cell-lines-and-body-nonwhitespace':cellTextExpected?'cell-text-exact-and-body-nonwhitespace':'blank-canvas-whitespace-only'):ignoreReadbackLineBreaks?'single-paragraph-ignore-readback-line-breaks':'exact-text';
+      // CR-022: a paragraphs document whose paragraphs wrap (a narrow style.chars, for
+      // line spacing) reads back more physical lines than paragraphs. The lines must
+      // group, in order, into exactly the requested paragraphs: every paragraph break is
+      // a line break, and the paragraph proof still checks every character.
+      const paragraphWrap=paragraphTargets&&body!==expectedText.replaceAll('\t',' ')?wrappedParagraphLines(body,expectedText.replaceAll('\t',' ')):null;
+      const bodyComparison=pageStyles!==undefined?'page-style-body-without-switch-lines':bodyParagraphs?'long-text-joined-lines-and-paragraph-walk':rangeParagraphs?'range-characters-and-joined-string':frames!==undefined?'frame-body-characters-and-space-free-string':documentColumns!==undefined?'logical-paragraph-characters-and-column-getters':paragraphWrap?'paragraph-text-wrapped-lines':paragraphTargets&&expectedText.includes('\t')?'paragraph-text-with-independent-tab-type-check':keisenCanvas?(structuredBody!==undefined?'physical-cell-lines-and-body-nonwhitespace':cellTextExpected?'cell-text-exact-and-body-nonwhitespace':'blank-canvas-whitespace-only'):ignoreReadbackLineBreaks?'single-paragraph-ignore-readback-line-breaks':'exact-text';
       const bodyComparisonDetails=ignoreReadbackLineBreaks?{
         ignoredReadbackLineBreaks:body.split('\n').length-1,
         limitation:'Readback line breaks treated as visual wrapping; explicit paragraph breaks cannot be distinguished by GetString(1).',
+      }:paragraphWrap?{
+        lines:paragraphWrap,
+        limitation:'Wrapped physical lines grouped into the requested paragraphs; each paragraph is also reached with NextParagraph and compared character by character by the paragraph proof.',
       }:undefined;
-      const bodyMatches=bodyParagraphs?bodyParagraphProof?.passed===true&&body.replaceAll('\n','')===expectedText.replaceAll('\n',''):rangeParagraphs?body.replaceAll('\n','')===expectedText.replaceAll('\n',''):frames!==undefined?frameProof?.bodyCharactersVerified===true&&!differences.some(d=>typeof d.field==='string'&&d.field.startsWith('body.'))&&(documentColumns!==undefined?columnProof?.passed===true&&body.replaceAll(' ','').replaceAll('\n','')===expectedText.replaceAll('\n',''):body.replaceAll(' ','')===expectedText):documentColumns!==undefined?columnProof?.passed===true&&body.replaceAll('\n','')===expectedText.replaceAll('\n',''):paragraphTargets?paragraphProof?.characterIdentityVerified===true&&body===expectedText.replaceAll('\t',' '):keisenCanvas?body.replace(/\s/gu,'')===leadingText+tableText:(ignoreReadbackLineBreaks?body.replaceAll('\n',''):body)===expectedText;
+      const bodyMatches=pageStyles!==undefined?body.split('\n').filter(line=>line!=='').join('\n')===expectedText:bodyParagraphs?bodyParagraphProof?.passed===true&&body.replaceAll('\n','')===expectedText.replaceAll('\n',''):rangeParagraphs?body.replaceAll('\n','')===expectedText.replaceAll('\n',''):frames!==undefined?frameProof?.bodyCharactersVerified===true&&!differences.some(d=>typeof d.field==='string'&&d.field.startsWith('body.'))&&(documentColumns!==undefined?columnProof?.passed===true&&body.replaceAll(' ','').replaceAll('\n','')===expectedText.replaceAll('\n',''):body.replaceAll(' ','')===expectedText||wrappedParagraphLines(body.replaceAll(' ',''),expectedText)!==null):documentColumns!==undefined?columnProof?.passed===true&&body.replaceAll('\n','')===expectedText.replaceAll('\n',''):paragraphTargets?paragraphProof?.characterIdentityVerified===true&&(body===expectedText.replaceAll('\t',' ')||paragraphWrap!==null):keisenCanvas?body.replace(/\s/gu,'')===leadingText+tableText+followingText:(ignoreReadbackLineBreaks?body.replaceAll('\n',''):body)===expectedText;
       if(keisenCanvas)parsed.observed.reopened.bodyText=body;
-      if(!bodyMatches)differences.push({phase:'body',field:'text',expected:keisenCanvas?(leadingText+tableText||'blank canvas (whitespace only)'):expectedText,actual:body});
-      return {source,resultBytes,...parsed,body,launch,durationMs:Date.now()-started,...(this.suspendedMs?{suspendedMs:this.suspendedMs}:{}),verification:{method:'macro-getter',passed:differences.length===0&&!paragraphProof?.reviewRequired,reopened:true,bodyMatches,bodyComparison,...(bodyComparisonDetails?{bodyComparisonDetails}:{}),differences,...(footnoteProof?{footnoteProof}:{}),...(rangeProof?{rangeProof}:{}),...(keisenProof?{keisenProof}:{}),...(paragraphProof?{paragraphProof}:{}),...(columnProof?{columnProof}:{}),...(headerProof?{headerProof}:{}),...(namedStyleProof?{namedStyleProof}:{}),...(frameProof?{frameProof}:{}),...(headerLayoutProof?{headerLayoutProof}:{}),...(styleProof?{styleProof}:{}),...(bodyParagraphProof?{bodyParagraphProof}:{}),scope:'8 numeric fields, units, orientation, priority, document paths and selected plain text'+(captureFeatures?'; font, paper and document-style columns':'')+(targets?'; per-character range attributes, identity and outside checks':'')+(paragraphTargets?'; paragraph text identity and all attribute slots in every paragraph':'')+(keisenCanvas?'; bounded ruled-line grid and cell probes; '+bodyComparison:'')+(ignoreReadbackLineBreaks?'; readback line breaks ignored for newline-free request':'')+(bodyParagraphs?'; long body: joined lines, line partition and paragraph walk':'')}};
+      if(!bodyMatches)differences.push({phase:'body',field:'text',expected:keisenCanvas?(leadingText+tableText+followingText||'blank canvas (whitespace only)'):expectedText,actual:body});
+      return {source,resultBytes,...parsed,body,launch,durationMs:Date.now()-started,...(this.suspendedMs?{suspendedMs:this.suspendedMs}:{}),verification:{method:'macro-getter',passed:differences.length===0&&!paragraphProof?.reviewRequired,reopened:true,bodyMatches,bodyComparison,...(bodyComparisonDetails?{bodyComparisonDetails}:{}),differences,...(footnoteProof?{footnoteProof}:{}),...(rangeProof?{rangeProof}:{}),...(keisenProof?{keisenProof}:{}),...(paragraphProof?{paragraphProof}:{}),...(columnProof?{columnProof}:{}),...(trailingProof?{trailingProof}:{}),...(headerProof?{headerProof}:{}),...(namedStyleProof?{namedStyleProof}:{}),...(frameProof?{frameProof}:{}),...(headerLayoutProof?{headerLayoutProof}:{}),...(pageStyleProof?{pageStyleProof}:{}),...(sheetProof?{sheetProof}:{}),...(styleProof?{styleProof}:{}),...(bodyParagraphProof?{bodyParagraphProof}:{}),...(layoutProof?{layoutProof}:{}),scope:'8 numeric fields, units, orientation, priority, document paths and selected plain text'+(captureFeatures?'; font, paper and document-style columns':'')+(targets?'; per-character range attributes, identity and outside checks':'')+(paragraphTargets?'; paragraph text identity and all attribute slots in every paragraph':'')+(keisenCanvas?'; bounded ruled-line grid and cell probes; '+bodyComparison:'')+(ignoreReadbackLineBreaks?'; readback line breaks ignored for newline-free request':'')+(bodyParagraphs?'; long body: joined lines, line partition and paragraph walk':'')}};
     }catch(error){if(dispatched&&!completed)this.uncertain=true;if(lock&&this.uncertain)await this.markLockUncertain(error);throw error;}
     finally{this.busy=false;if(lock&&!this.uncertain)await fs.unlink(this.lockPath);}
   }

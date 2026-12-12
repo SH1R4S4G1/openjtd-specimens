@@ -1,4 +1,5 @@
 import { validateHeaderPages, headerPageSnapshot, verifyHeaderPages } from './header-pages.mjs';
+import { wrappedParagraphLines } from './paragraphs.mjs';
 // Public APIs: HeaderFooterEach t26m85k8, GetHeaderFooterEach t26m6pt4,
 // JumpHeaderFooter t26m49f6, GetCursorArea t26m5rxd, GetPosition t26m9j1q.
 export const HEADER_FIELDS=['headerSteps','headerPosition','headerPages'];
@@ -31,7 +32,9 @@ export function headerMacro({text,steps,q,position=1,pages=1}){
 // ignoreEmptyLines / ignoreSpaces: GetString artefacts of columns (empty section
 // lines) and frames (an extra space). Only passed when that element's own proof
 // reads every body character with GetCharacter.
-export function verifyHeader(meta,{text,steps,position=1,pages=1,body=text,ignoreEmptyLines=false,ignoreSpaces=false}){
+// wrappedParagraphs (CR-022): with paragraph formats, whose proof checks every character,
+// body lines that wrap may group into the requested paragraphs (wrappedParagraphLines).
+export function verifyHeader(meta,{text,steps,position=1,pages=1,body=text,ignoreEmptyLines=false,ignoreSpaces=false,wrappedParagraphs=false}){
  const normalize=value=>{let v=value;if(ignoreSpaces)v=v.replaceAll(' ','');if(ignoreEmptyLines)v=v.split('\n').filter(Boolean).join('\n');return v;};
  pages=validateHeaderPages(pages);position=validateHeaderPosition(position);steps=validateHeaderSteps(steps,text);const differences=[],snapshots={};
  const read=key=>{if(typeof meta[key]!=='string')throw Error('Missing header readback: '+key);return meta[key];};
@@ -45,7 +48,7 @@ export function verifyHeader(meta,{text,steps,position=1,pages=1,body=text,ignor
   eq(stage,'distribution',state.global['振り分け'],'0');eq(stage,'oddEven',state.global['奇数偶数で別'],'0');
   if(stage!=='initial'){for(let p=1;p<=4;p++)if(p!==position)for(const key of EACH)eq(stage,p+'.'+key,state.positions[p][key],snapshots.initial.positions[p][key]);for(const key of GLOBAL)eq(stage,'global.'+key,state.global[key],snapshots.initial.global[key]);}
   if(value){state.area=read(base+'area');state.page=read(base+'page');state.x=read(base+'x');state.y=read(base+'y');state.text=lines(base,'text.','lines');eq(stage,'area',state.area,String(position+3));eq(stage,'page',state.page,'1');eq(stage,'text',state.text,value);for(const key of ['x','y'])if(!/^-?\d+(?:\.\d+)?$/.test(state[key]))throw Error('Invalid header coordinate');}
-  state.bodyArea=read(base+'bodyArea');state.body=lines(base,'body.','bodyLines');eq(stage,'bodyArea',state.bodyArea,'1');eq(stage,'body',normalize(state.body),normalize(body.replace(/\r\n|\r/g,'\n')));if(pages===3)state.pages=verifyHeaderPages({read,eq,base,stage,value,position,text});snapshots[stage]=state;
+  state.bodyArea=read(base+'bodyArea');state.body=lines(base,'body.','bodyLines');eq(stage,'bodyArea',state.bodyArea,'1');{const readBody=normalize(state.body),expectedBody=normalize(body.replace(/\r\n|\r/g,'\n'));eq(stage,'body',wrappedParagraphs&&readBody!==expectedBody&&wrappedParagraphLines(readBody,expectedBody)?expectedBody:readBody,expectedBody);}if(pages===3)state.pages=verifyHeaderPages({read,eq,base,stage,value,position,text});snapshots[stage]=state;
  }
  return {snapshots,differences,proof:{version:3,position,pages,steps,checks:[],passed:!differences.length,reopened:!differences.some(d=>d.phase==='reopened'),scope:'Header/footer position '+position+' across '+pages+' page(s): exact string, enabled flag, 20mm margin, area and page; body and other header settings preserved',limitations:['Upper/lower left slot only, short horizontal one/three-page trial; no fields or odd/even distribution','Enabled flag is observed in T36 getter but omitted from public help return-key list','Coordinates recorded, not a visual geometry measurement; font inheritance is not verified','Three-page mode checks each body character page and final document page after explicit page breaks','Initial target header/footer and distribution settings explicitly normalized; other three positions guarded']}};
 }

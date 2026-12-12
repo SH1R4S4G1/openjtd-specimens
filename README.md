@@ -53,7 +53,7 @@ node bin/ichitaro-request.mjs examples/agent/01-minimal.json tmp/01-minimal runs
 node bin/ichitaro-package.mjs tmp/01-minimal output/01-minimal
 ```
 
-`examples/agent/` の Sample Catalog はどれでも手順は同じです（`01-minimal.json` は本文だけの試料 1 件、ほかはフォント・ルビ・罫線表などの例。`33-pdf-from-jtd.json` だけは PDF Catalog で、後述の `ichitaro-pdf` で処理します）。`tmp/01-minimal` と `output/01-minimal` には、**まだ存在しない新しいディレクトリ**を指定します（名前は Catalog に合わせて付け替えます。既に存在する場合はエラーになります）。親ディレクトリの `tmp/` と `output/` はあらかじめ作成しておいてください（いずれも Git の追跡対象外です）。
+`examples/agent/` の Sample Catalog はどれでも手順は同じです（`01-minimal.json` は本文だけの試料 1 件、ほかはフォント・ルビ・罫線表などの例。`33-pdf-from-jtd.json` は PDF Catalog、`37-resave-jtd.json` と `46-resave-edits.json` は Resave Catalog で、後述の `ichitaro-pdf`・`ichitaro-resave` で処理します。この 3 つの入力の JTD は同梱していないので、手元の JTD の名前と SHA-256 に書き換えて使います）。`tmp/01-minimal` と `output/01-minimal` には、**まだ存在しない新しいディレクトリ**を指定します（名前は Catalog に合わせて付け替えます。既に存在する場合はエラーになります）。親ディレクトリの `tmp/` と `output/` はあらかじめ作成しておいてください（いずれも Git の追跡対象外です）。
 
 * **`validate`**: JSON Schema・対応機能・意味的制約を検査します。一太郎は起動しません。
 
@@ -61,7 +61,7 @@ node bin/ichitaro-package.mjs tmp/01-minimal output/01-minimal
 
 * **`ichitaro-package`**: 生成された run を再検証し、JTD・PDF・各種記録を 1 つのフォルダにまとめてコピーしたうえで `package-manifest.json` を作成します。このフォルダが OpenJTD 側へ受け渡すパッケージ単位になります。
 
-本ツール以外で作成された既存の JTD ファイルを PDF に変換する場合は、PDF Catalog を用いて `node bin/ichitaro-pdf.mjs <pdf-catalog.json> <input-directory> <new-output-directory>` を実行します（詳細は[実行ガイド](docs/execution-agent-guide.md)を参照）。
+本ツール以外で作成された既存の JTD ファイルを PDF に変換する場合は、PDF Catalog を用いて `node bin/ichitaro-pdf.mjs <pdf-catalog.json> <input-directory> <new-output-directory>` を実行します（詳細は[実行ガイド](docs/execution-agent-guide.md)を参照）。既存の JTD を何も変えずに別名で保存し直す（無変更の再保存）場合は、Resave Catalog を用いて `node bin/ichitaro-resave.mjs <resave-catalog.json> <input-directory> <new-output-directory>` を実行します。どちらも結果は同じ `ichitaro-package` でまとめます。
 
 各 run の `samples/<sample-id>/` には、一太郎が保存した `document.jtd`、要求値・観測値・検証結果・ハッシュ値を記録した `manifest.json`、およびマクロのソースコードと一太郎からの返却値を収めた `evidence/` が保存されます。また、run 直下の `index.html` にレポートが出力されます。記録の整合性は以下のコマンドで再検査できます。
 ```powershell
@@ -83,7 +83,7 @@ node bin/ichitaro.mjs report "runs/<run-id>"
 
 ## 内部形式と観測
 
-Sample Catalog は内部形式の Execution Recipe にコンパイルされてから実行されます。Recipe を直接実行する `ichitaro-macro`、パラメータ値の一覧から Recipe を生成する `ichitaro-coverage`、JTD のバイト差分を観測する `ichitaro-observe`、およびマクロ台帳を扱う `ichitaro-catalog` は開発用コマンドであり、互換性は保証されません。Sample Catalog には公開していない内部専用パラメータ（本文罫線や罫線表の構造操作、段落飾り、文書の組版設定など。[公開対応表](docs/generated/parameter-exposure.md)の `internal-only` 項目）も Recipe で扱います。詳細は[開発者ガイド](docs/developer-guide.md)の「内部形式」と資料一覧を参照してください。
+Sample Catalog は内部形式の Execution Recipe にコンパイルされてから実行されます。Recipe を直接実行する `ichitaro-macro`、パラメータ値の一覧から Recipe を生成する `ichitaro-coverage`、JTD のバイト差分を観測する `ichitaro-observe`、およびマクロ台帳を扱う `ichitaro-catalog` は開発用コマンドであり、互換性は保証されません。Sample Catalog には公開していない内部専用パラメータ（罫線表の構造操作の履歴、段落飾り、文書の組版設定の一部など。[公開対応表](docs/generated/parameter-exposure.md)の `internal-only` 項目）も Recipe で扱います。詳細は[開発者ガイド](docs/developer-guide.md)の「内部形式」と資料一覧を参照してください。
 
 ## 開発確認
 ```powershell

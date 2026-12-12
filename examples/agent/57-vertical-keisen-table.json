@@ -1,0 +1,229 @@
+{
+  "schemaVersion": 1,
+  "id": "vertical-keisen-table",
+  "samples": [
+    {
+      "id": "vertical-table-rows",
+      "title": "縦書きの罫線表（字の行 1・2・3 行）",
+      "purpose": "縦書きの文書の罫線表で、行の帯の幅と罫線の位置を読む",
+      "feature": "keisen-table",
+      "expected": [
+        {
+          "property": "table.rows",
+          "value": 3
+        }
+      ],
+      "layoutReadback": "lines",
+      "document": {
+        "kind": "keisen-table",
+        "writingMode": "vertical",
+        "rows": 3,
+        "columns": 2,
+        "lineType": 1,
+        "color": "R0G0B0",
+        "rowHeights": [
+          2,
+          3,
+          4
+        ],
+        "columnWidths": [
+          10,
+          10
+        ],
+        "cells": [
+          {
+            "row": 1,
+            "column": 1,
+            "text": "一"
+          },
+          {
+            "row": 2,
+            "column": 2,
+            "text": "二行の行"
+          },
+          {
+            "row": 3,
+            "column": 1,
+            "text": "三"
+          }
+        ]
+      },
+      "variants": {
+        "idPattern": "vertical-table-rows-{height}",
+        "axes": [
+          {
+            "name": "height",
+            "path": "document.rowHeights[1]",
+            "values": [
+              2,
+              3,
+              5
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "vertical-table-rule-lines",
+      "title": "縦書きの罫線表（行の間の罫線の行の改行幅 1/2・広く）",
+      "purpose": "行の間の罫線の行（4 行目）の改行幅で、上の行の字の後ろと下の行の字の前の空き（罫線の行の半分）が変わるか、罫線が罫線の行の真ん中に残るかを読む",
+      "feature": "keisen-table",
+      "expected": [
+        {
+          "property": "table.rows",
+          "value": 2
+        }
+      ],
+      "layoutReadback": "lines",
+      "document": {
+        "kind": "keisen-table",
+        "writingMode": "vertical",
+        "rows": 2,
+        "columns": 2,
+        "lineType": 1,
+        "color": "R0G0B0",
+        "rowHeights": [
+          2,
+          2
+        ],
+        "columnWidths": [
+          10,
+          10
+        ],
+        "cells": [
+          {
+            "row": 1,
+            "column": 1,
+            "text": "一"
+          },
+          {
+            "row": 2,
+            "column": 1,
+            "text": "二"
+          }
+        ],
+        "lineSpacing": [
+          {
+            "line": 4,
+            "type": "1/2"
+          }
+        ]
+      },
+      "variants": {
+        "idPattern": "vertical-table-rule-lines-{type}",
+        "axes": [
+          {
+            "name": "type",
+            "path": "document.lineSpacing[0].type",
+            "values": [
+              "1/2",
+              "wider"
+            ],
+            "labels": [
+              "half",
+              "wider"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "vertical-table-large-chars",
+      "title": "縦書きの罫線表のセルの大きな字",
+      "purpose": "1 行目のセルの字を 14・17 ポにし、行の帯の幅が字の大きさで広がるかを読む",
+      "feature": "keisen-table",
+      "expected": [
+        {
+          "property": "table.cells[0].sizePt",
+          "value": 14
+        }
+      ],
+      "layoutReadback": "lines",
+      "document": {
+        "kind": "keisen-table",
+        "writingMode": "vertical",
+        "rows": 2,
+        "columns": 2,
+        "lineType": 1,
+        "color": "R0G0B0",
+        "rowHeights": [
+          2,
+          2
+        ],
+        "columnWidths": [
+          10,
+          10
+        ],
+        "cells": [
+          {
+            "row": 1,
+            "column": 1,
+            "text": "大",
+            "sizePt": 14
+          },
+          {
+            "row": 2,
+            "column": 1,
+            "text": "小"
+          }
+        ]
+      },
+      "variants": {
+        "idPattern": "vertical-table-large-chars-{size}",
+        "axes": [
+          {
+            "name": "size",
+            "path": "document.cells[0].sizePt",
+            "values": [
+              14,
+              17
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "vertical-table-pages",
+      "title": "縦書きの罫線表がページの左端をまたぐ",
+      "purpose": "空の行 35 で表を押し下げ、行の高さ 4・4 の縦書きの表が 2 ページ目へ続く形を読む（CR-029 の縦書き版）",
+      "feature": "keisen-table",
+      "expected": [
+        {
+          "property": "table.rows",
+          "value": 2
+        }
+      ],
+      "layoutReadback": "lines",
+      "document": {
+        "kind": "keisen-table",
+        "writingMode": "vertical",
+        "rows": 2,
+        "columns": 2,
+        "lineType": 1,
+        "color": "R0G0B0",
+        "rowHeights": [
+          4,
+          4
+        ],
+        "columnWidths": [
+          10,
+          10
+        ],
+        "allowPageBreak": true,
+        "blankLinesBefore": 35,
+        "cells": [
+          {
+            "row": 1,
+            "column": 1,
+            "text": "一"
+          },
+          {
+            "row": 2,
+            "column": 2,
+            "text": "二"
+          }
+        ]
+      }
+    }
+  ]
+}

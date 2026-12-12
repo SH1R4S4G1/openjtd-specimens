@@ -1,0 +1,290 @@
+{
+  "schemaVersion": 1,
+  "id": "two-annotations-same-range",
+  "samples": [
+    {
+      "id": "spacing-underline-full-spaces",
+      "title": "下線の付いた全角の空白を含む範囲の字間 25％",
+      "purpose": "字間と下線を同じ範囲に付け、下線の付いた空白に範囲の字間が付くかを測る",
+      "feature": "character-spacing",
+      "layoutReadback": "characters",
+      "expected": [
+        {
+          "property": "range[3:20].underline",
+          "value": 1
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "番号　(1)　　　　(2)　　　　(3)\n後ろの段落です。",
+        "style": {
+          "layoutPriority": "counts",
+          "chars": 40,
+          "lines": 40,
+          "marginTop": 30,
+          "marginBottom": 30,
+          "marginLeft": 30,
+          "marginRight": 30
+        },
+        "annotations": [
+          {
+            "capability": "character-spacing",
+            "range": {
+              "start": 3,
+              "end": 20,
+              "text": "(1)　　　　(2)　　　　(3)"
+            },
+            "parameters": {
+              "value": 25,
+              "unit": "percent"
+            }
+          },
+          {
+            "capability": "character-decoration",
+            "range": {
+              "start": 3,
+              "end": 20,
+              "text": "(1)　　　　(2)　　　　(3)"
+            },
+            "parameters": {
+              "underline": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "spacing-underline-half-spaces",
+      "title": "全角の空白 1 つを半角の空白 2 つにした組",
+      "purpose": "上の例の 2 つ目の全角の空白を、半角の空白 2 つにする",
+      "feature": "character-spacing",
+      "layoutReadback": "characters",
+      "expected": [
+        {
+          "property": "range[3:21].underline",
+          "value": 1
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "番号　(1)　  　　(2)　　　　(3)\n後ろの段落です。",
+        "style": {
+          "layoutPriority": "counts",
+          "chars": 40,
+          "lines": 40,
+          "marginTop": 30,
+          "marginBottom": 30,
+          "marginLeft": 30,
+          "marginRight": 30
+        },
+        "annotations": [
+          {
+            "capability": "character-spacing",
+            "range": {
+              "start": 3,
+              "end": 21,
+              "text": "(1)　  　　(2)　　　　(3)"
+            },
+            "parameters": {
+              "value": 25,
+              "unit": "percent"
+            }
+          },
+          {
+            "capability": "character-decoration",
+            "range": {
+              "start": 3,
+              "end": 21,
+              "text": "(1)　  　　(2)　　　　(3)"
+            },
+            "parameters": {
+              "underline": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "spacing-underline-mm",
+      "title": "字間 1mm",
+      "purpose": "上の例の字間を 1mm にする",
+      "feature": "character-spacing",
+      "layoutReadback": "characters",
+      "expected": [
+        {
+          "property": "range[3:20].underline",
+          "value": 1
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "番号　(1)　　　　(2)　　　　(3)\n後ろの段落です。",
+        "style": {
+          "layoutPriority": "counts",
+          "chars": 40,
+          "lines": 40,
+          "marginTop": 30,
+          "marginBottom": 30,
+          "marginLeft": 30,
+          "marginRight": 30
+        },
+        "annotations": [
+          {
+            "capability": "character-spacing",
+            "range": {
+              "start": 3,
+              "end": 20,
+              "text": "(1)　　　　(2)　　　　(3)"
+            },
+            "parameters": {
+              "value": 1,
+              "unit": "mm"
+            }
+          },
+          {
+            "capability": "character-decoration",
+            "range": {
+              "start": 3,
+              "end": 20,
+              "text": "(1)　　　　(2)　　　　(3)"
+            },
+            "parameters": {
+              "underline": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "spacing-underline-spacing-doc",
+      "title": "字間を優先する文書",
+      "purpose": "字間を優先する文書（字間 10、行間 60）で同じ範囲",
+      "feature": "character-spacing",
+      "layoutReadback": "characters",
+      "expected": [
+        {
+          "property": "range[3:20].underline",
+          "value": 1
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "番号　(1)　　　　(2)　　　　(3)\n後ろの段落です。",
+        "style": {
+          "layoutPriority": "spacing",
+          "characterSpacing": 10,
+          "lineSpacing": 60,
+          "marginTop": 30,
+          "marginBottom": 30,
+          "marginLeft": 30,
+          "marginRight": 30
+        },
+        "annotations": [
+          {
+            "capability": "character-spacing",
+            "range": {
+              "start": 3,
+              "end": 20,
+              "text": "(1)　　　　(2)　　　　(3)"
+            },
+            "parameters": {
+              "value": 25,
+              "unit": "percent"
+            }
+          },
+          {
+            "capability": "character-decoration",
+            "range": {
+              "start": 3,
+              "end": 20,
+              "text": "(1)　　　　(2)　　　　(3)"
+            },
+            "parameters": {
+              "underline": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "size14-emphasis",
+      "title": "14pt と傍点（｀）",
+      "purpose": "初めの 7 字に 14pt と傍点（種類 1）を同じ範囲で付け、点の大きさと位置を参照 PDF で測る",
+      "feature": "emphasis-mark",
+      "expected": [
+        {
+          "property": "range[0:7].asideDot",
+          "value": 1
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "大きな字の傍点の試料です。",
+        "annotations": [
+          {
+            "capability": "character-size",
+            "range": {
+              "start": 0,
+              "end": 7,
+              "text": "大きな字の傍点"
+            },
+            "parameters": {
+              "points": 14
+            }
+          },
+          {
+            "capability": "emphasis-mark",
+            "range": {
+              "start": 0,
+              "end": 7,
+              "text": "大きな字の傍点"
+            },
+            "parameters": {
+              "kind": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "size24-emphasis",
+      "title": "24pt と傍点（・）",
+      "purpose": "初めの 7 字に 24pt と傍点（種類 2）を同じ範囲で付け、点の大きさと位置を参照 PDF で測る",
+      "feature": "emphasis-mark",
+      "expected": [
+        {
+          "property": "range[0:7].asideDot",
+          "value": 2
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "大きな字の傍点の試料です。",
+        "annotations": [
+          {
+            "capability": "character-size",
+            "range": {
+              "start": 0,
+              "end": 7,
+              "text": "大きな字の傍点"
+            },
+            "parameters": {
+              "points": 24
+            }
+          },
+          {
+            "capability": "emphasis-mark",
+            "range": {
+              "start": 0,
+              "end": 7,
+              "text": "大きな字の傍点"
+            },
+            "parameters": {
+              "kind": 2
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

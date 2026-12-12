@@ -167,9 +167,13 @@ test('rejects malformed sample and sweep structures, including duplicate values'
   }
 });
 
-test('accepts decimal character counts but requires integral line counts', () => {
+test('accepts character counts in steps of 0.5 but requires integral line counts', () => {
   const plan = expandExperiment(source({ samples: [{ id: 'half-character', settings: { chars: 40.5 } }] }));
   assert.equal(plan.samples[1].settings.chars, 40.5);
+  // Ichitaro's DocumentStyleLayout refuses other fractions (probed 2026-11-08).
+  for (const chars of [40.25, 39.75, 39.9, 39.01]) {
+    invalid(source({ samples: [{ id: 'quarter-character', settings: { chars } }] }), new RegExp(`settings\\.chars.*steps of 0\\.5.*\\(got ${chars}\\)`));
+  }
   invalid(source({ samples: [{ id: 'half-line', settings: { lines: 40.5 } }] }), /settings.lines/);
 });
 

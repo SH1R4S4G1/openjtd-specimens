@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "id": "ruby-color-font",
+  "samples": [
+    {
+      "id": "ruby-plain",
+      "title": "色・書体なし",
+      "purpose": "色・書体を指定しない対照",
+      "feature": "ruby",
+      "expected": [
+        {
+          "property": "range[2:4].ruby.reading",
+          "value": "たいしょう"
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "甲乙対象丙丁",
+        "annotations": [
+          {
+            "capability": "ruby",
+            "range": {
+              "start": 2,
+              "end": 4,
+              "text": "対象"
+            },
+            "parameters": {
+              "reading": "たいしょう",
+              "sizeMm": 3
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "ruby-color",
+      "title": "色だけ",
+      "purpose": "ふりがなの色だけを赤にする",
+      "feature": "ruby",
+      "expected": [
+        {
+          "property": "range[2:4].ruby.color",
+          "value": "R255G0B0"
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "甲乙対象丙丁",
+        "annotations": [
+          {
+            "capability": "ruby",
+            "range": {
+              "start": 2,
+              "end": 4,
+              "text": "対象"
+            },
+            "parameters": {
+              "reading": "たいしょう",
+              "sizeMm": 3,
+              "color": "R255G0B0"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "ruby-font",
+      "title": "書体だけ",
+      "purpose": "ふりがなの書体だけをＭＳ ゴシックにする",
+      "feature": "ruby",
+      "expected": [
+        {
+          "property": "range[2:4].ruby.fontName",
+          "value": "ＭＳ ゴシック"
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "甲乙対象丙丁",
+        "annotations": [
+          {
+            "capability": "ruby",
+            "range": {
+              "start": 2,
+              "end": 4,
+              "text": "対象"
+            },
+            "parameters": {
+              "reading": "たいしょう",
+              "sizeMm": 3,
+              "fontName": "ＭＳ ゴシック"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "ruby-color-font",
+      "title": "色と書体",
+      "purpose": "ふりがなの色と書体の両方を指定する",
+      "feature": "ruby",
+      "expected": [
+        {
+          "property": "range[2:4].ruby.color",
+          "value": "R255G0B0"
+        },
+        {
+          "property": "range[2:4].ruby.fontName",
+          "value": "ＭＳ ゴシック"
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "甲乙対象丙丁",
+        "annotations": [
+          {
+            "capability": "ruby",
+            "range": {
+              "start": 2,
+              "end": 4,
+              "text": "対象"
+            },
+            "parameters": {
+              "reading": "たいしょう",
+              "sizeMm": 3,
+              "fontName": "ＭＳ ゴシック",
+              "color": "R255G0B0"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -14,6 +14,7 @@ import { APPLICATION_VERSION } from './sample-schema.mjs';
 import { pdfPageCount } from './pdf-pages.mjs';
 import { failedSheetPdfs, sheetPdfRecords } from './adapters/macro.mjs';
 import { readFileRetry, isSharingViolation } from './file-retry.mjs';
+import { normalizeReferences } from './references.mjs';
 
 // What Ichitaro was seen to open without a dialog (2026-10-17): an OLE compound
 // file (JTD, and the Ver7, template and compressed saves) or the older Ichitaro
@@ -41,6 +42,7 @@ export const PDF_CATALOG_CAPABILITY = Object.freeze({
     'A stopped catalog can be resumed (since 0.17.1): documents with an outcome from an earlier attempt are carried over unchanged, and only the stopped document and those not reached are run again.',
     'The default PDF (document.pdf) holds one sheet: the sheet that was current when the JTD was last saved, not necessarily the main sheet. Since 0.17.0 a document with two or more sheets (GetSheetCount) also gets one PDF per sheet (sheet-<i>.pdf, i counted from the left), saved in the same macro run after the default PDF by ChangeCurrentSheet(i) and the same SaveDocument call; the sheet kind (1 main, 2 Ichitaro sheet, 10 OLE sheet), tab caption and count of text characters (GetString(1) after SelectAll(1); figures and images are not counted, null when it could not be read) are recorded. Since 0.17.2 every sheet is tried even when an earlier one fails; a sheet without a PDF has path null, a reason (EMPTY_SHEET_NOT_SAVED, SAVE_FAILED, SHEET_FAILED, PDF_NOT_WRITTEN, NOT_REACHED) and the message. A save that fails on a sheet with no text characters (EMPTY_SHEET_NOT_SAVED) leaves the document PDF_SAVED; any other sheet without a PDF makes it SHEET_PDF_FAILED (reasonCode MACRO_ERROR, the batch continues), keeping document.pdf and every sheet PDF that was written. OLE sheets were not tried on the real machine.',
     'The PDF page count is counted from the uncompressed page objects; font substitution and the rendered appearance are not verified.',
+    'documents[].references (0.30.0, CR-023): after a saved PDF, Ichitaro\'s own exports of the copy in one more macro run (word: MS-Word形式, RTF in a .doc file; odt; rtf; html; text in five code sets; page images; the older Ichitaro formats Ver7..Ver4). The copy is opened again for each export and closed without saving; its SHA-256 is compared before and after (JTD_CHANGED). A refused export is REFERENCE_FAILED (reasonCode MACRO_ERROR) with Ichitaro\'s message, the other exports are kept and the batch continues; a timeout stops the batch. Files go to references/<id>/<kind>/ and are packaged as documents/<id>/references/<kind>/.',
   ],
 });
 
@@ -54,6 +56,7 @@ export const PDF_OUTCOMES = Object.freeze({
   PDF_FAILED: 'MACRO_ERROR',
   CLOSE_FAILED: 'MACRO_ERROR',
   SHEET_PDF_FAILED: 'MACRO_ERROR',
+  REFERENCE_FAILED: 'MACRO_ERROR',
   JTD_CHANGED: 'NOT_VERIFIED',
   FILE_BUSY: 'NOT_VERIFIED',
   TIMEOUT_UNKNOWN_OUTCOME: 'TIMEOUT_UNKNOWN_OUTCOME',
@@ -63,7 +66,7 @@ export const PDF_OUTCOMES = Object.freeze({
 // The two unknown outcomes, and an unexpected error. A resumed run runs these documents again.
 export const STOPPING_OUTCOMES = new Set(['TIMEOUT_UNKNOWN_OUTCOME', 'ICHITARO_STILL_RUNNING', 'EXECUTION_ERROR']);
 // MacroAdapter.exportPdf arguments, for the parameter exposure audit.
-export const PDF_EXPORT_FIELDS = Object.freeze(['jtd', 'pdf', 'workDir', 'existing', 'sheetPdfPrefix']);
+export const PDF_EXPORT_FIELDS = Object.freeze(['jtd', 'pdf', 'workDir', 'existing', 'sheetPdfPrefix', 'layoutReadback', 'headerFooterReadback', 'typesettingReadback', 'timeoutMs']);
 
 const fail = (location, message) => { throw Object.assign(new Error(`${location}: ${message}`), { code: 'ERR_SAMPLE_SEMANTIC', path: location }); };
 const reserved = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
@@ -80,6 +83,7 @@ export function validatePdfCatalog(input) {
   for (const [i, document] of input.documents.entries()) {
     if (reserved.test(document.id) || ids.has(document.id)) fail(`documents[${i}]`, `duplicate or reserved document id ${document.id}`);
     if (files.has(document.file.toLowerCase())) fail(`documents[${i}]`, `duplicate file ${document.file} (case is ignored)`);
+    if (document.references) normalizeReferences(document.references, (where, message) => fail(`documents[${i}].${where}`, message));
     ids.add(document.id); files.add(document.file.toLowerCase());
   }
   return { ok: true, schemaVersion: input.schemaVersion, kind: input.kind, catalogId: input.id, documentCount: input.documents.length, capabilities: [PDF_CATALOG_KIND] };
@@ -117,14 +121,89 @@ async function pdfOutcome(error, pdfPath, sheetPdfPrefix) {
   return { outcome: phase === 'open' ? 'OPEN_FAILED' : phase === 'close' ? 'CLOSE_FAILED' : sheet ? 'SHEET_PDF_FAILED' : 'PDF_FAILED', pdf, sheetPdfs, ...counts, ...base };
 }
 
+const sheetRecord = ({ sheet, kind, caption, path: file, sha256: hash, bytes, pages, characters = null, charactersError, reason = null, message = null }) =>
+  ({ sheet, kind, caption, path: file, characters, ...(charactersError !== undefined ? { charactersError } : {}), ...(file ? { sha256: hash, bytes, pages: pages ?? null } : { reason, message }) });
+const pdfRecord = pdf => ({ path: pdf.path, sha256: pdf.sha256, bytes: pdf.bytes, pages: pdf.pages ?? null, pagesMethod: pdf.pagesMethod ?? null });
+
+// A submitted JTD read from the input directory and checked before Ichitaro is
+// started: present, with the catalog's SHA-256, and starting with an Ichitaro
+// signature. outcome is null when it may be opened; otherwise the outcome and the
+// error to record (a Resave Catalog, CR-014, checks its inputs the same way).
+export async function readSubmitted(inputs, document) {
+  let bytes = null;
+  try { bytes = await readFileRetry(path.join(inputs, ...document.file.split('/'))); }
+  catch (error) {
+    if (isSharingViolation(error)) return { outcome: 'FILE_BUSY', error: { code: error.code, phase: 'copy', message: `${document.file} stayed held by another process for ${error.retriedMs}ms: ${error.message}` } };
+    if (error.code !== 'ENOENT') throw error;
+  }
+  if (!bytes) return { outcome: 'INPUT_MISMATCH', error: { code: 'ENOENT', phase: 'copy', message: `${document.file} is missing in the input directory.` } };
+  const hash = sha256(bytes);
+  if (hash !== document.sha256) return { bytes, sha256: hash, outcome: 'INPUT_MISMATCH', error: { code: 'HASH_MISMATCH', phase: 'copy', message: `${document.file} has SHA-256 ${hash}, not the catalog's.` } };
+  if (!ICHITARO_SIGNATURES.some(signature => bytes.subarray(0, 8).equals(signature))) return { bytes, sha256: hash, outcome: 'NOT_ICHITARO_FORMAT', error: { code: 'NOT_ICHITARO_FORMAT', phase: 'copy', message: `${document.file} starts with ${bytes.subarray(0, 8).toString('hex')}, neither an OLE compound file nor the older Ichitaro format; Ichitaro was not started.` } };
+  return { bytes, sha256: hash, outcome: null };
+}
+
+// One PDF of a JTD on disk (the copy of a submitted JTD, or a resaved one, CR-014)
+// in its own macro run, with one PDF per sheet: the recorded fields outcome (a key
+// of PDF_OUTCOMES), pdf, sheetPdfs, sheets, documentMacros, macroMs, the JTD's
+// hash after closing, the macro files, and error and windows when it did not save.
+export async function savePdf({ adapter, jtd, pdfPath, workDir, sheetPdfPrefix, context, windows = () => null, layoutReadback = null, headerFooterReadback = false, typesettingReadback = false }) {
+  const fields = { pdf: null, sheetPdfs: [], sheets: null, documentMacros: null, macroMs: null, jtdSha256AfterClose: null };
+  try {
+    // CR-019: a layout readback walks up to 30000 characters (about 3ms each), so it gets the longest time.
+    const pdf = await adapter.exportPdf({ jtd, pdf: pdfPath, workDir, existing: true, sheetPdfPrefix, context, ...(layoutReadback ? { layoutReadback, timeoutMs: 300000 } : {}), ...(headerFooterReadback ? { headerFooterReadback: true } : {}), ...(typesettingReadback ? { typesettingReadback: true } : {}) });
+    const { macro, sheets = null, documentMacros = null, durationMs, jtdSha256AfterClose, sheetPdfs = [], exitWaitMs = null, layout = null, layoutSummary = null, layoutError = null, headerFooter = null, typesetting = null, ...kept } = pdf;
+    if (headerFooter) fields.headerFooter = headerFooter; // CR-037
+    if (typesetting) fields.typesetting = typesetting; // CR-041
+    if (layout) fields.layoutData = { layout, summary: layoutSummary };
+    if (layoutError !== null) fields.layoutError = layoutError;
+    Object.assign(fields, { outcome: 'PDF_SAVED', pdf: pdfRecord(kept), sheetPdfs: sheetPdfs.map(sheetRecord), sheets, documentMacros, macroMs: durationMs ?? null, exitWaitMs, jtdSha256AfterClose: jtdSha256AfterClose ?? null });
+    // The macro tried every sheet (0.17.2); a sheet without a PDF, other than an empty one, fails the document.
+    const failed = failedSheetPdfs(sheetPdfs);
+    if (failed.length) Object.assign(fields, { outcome: 'SHEET_PDF_FAILED', error: { code: 'ERR_SHEET_PDF_NOT_SAVED', phase: `sheet ${failed[0].sheet}`, message: failed.map(item => `sheet ${item.sheet} ${item.reason}: ${item.message}`).join('; ') } });
+  } catch (error) {
+    const result = await pdfOutcome(error, pdfPath, sheetPdfPrefix);
+    const { jtdSha256AfterClose, pdf, sheetPdfs = [], sheets = null, documentMacros = null, ...rest } = result;
+    Object.assign(fields, rest, { sheetPdfs: sheetPdfs.map(sheetRecord), sheets, documentMacros, jtdSha256AfterClose: jtdSha256AfterClose ?? null });
+    if (pdf) fields.pdf = pdfRecord(pdf);
+    if (pdf?.sheets !== undefined) Object.assign(fields, { sheets: pdf.sheets, documentMacros: pdf.documentMacros });
+    if (result.outcome === 'TIMEOUT_UNKNOWN_OUTCOME' || result.outcome === 'ICHITARO_STILL_RUNNING') fields.windows = windows();
+  }
+  fields.macro = (await Promise.all([fileRecord('macro-source', path.join(workDir, 'runner.txt')), fileRecord('macro-result', path.join(workDir, 'result.txt'))])).filter(Boolean);
+  return fields;
+}
+
+// CR-023: the references of one document in their own macro run, as the recorded
+// fields: references (the adapter's record, or its error), and outcome when they
+// change it. A refused export is REFERENCE_FAILED (the batch continues); a changed
+// JTD is JTD_CHANGED; an unknown outcome stops the batch as for the PDF.
+export async function saveReferences({ adapter, jtd, references, destination, documentId, context, windows = () => null }) {
+  await fs.mkdir(path.join(destination, 'references'), { recursive: true });
+  const directory = path.join(destination, 'references', documentId), workDir = path.join(destination, 'references', `${documentId}.macro`);
+  try {
+    const record = await adapter.exportReferences({ jtd, directory, references, workDir, context });
+    const failed = record.items.filter(item => item.status !== 'saved');
+    return { references: record, ...(failed.length ? { outcome: 'REFERENCE_FAILED', error: { code: 'ERR_REFERENCE_NOT_SAVED', phase: `reference ${failed[0].kind}`, message: failed.map(item => `${item.kind}: ${item.message}`).join('; ') } } : {}) };
+  } catch (error) {
+    const fields = { references: { error: { code: error.code ?? null, message: error.message }, ...(error.jtdSha256AfterClose ? { jtdSha256AfterClose: error.jtdSha256AfterClose } : {}), ...(error.references ? { directory: error.references.directory, items: error.references.items } : {}) } };
+    if (error.code === 'ERR_MACRO_TIMEOUT') return { ...fields, outcome: 'TIMEOUT_UNKNOWN_OUTCOME', error: { code: error.code, phase: 'references', message: error.message }, windows: windows() };
+    if (error.code === 'ERR_ICHITARO_STILL_RUNNING') return { ...fields, outcome: 'ICHITARO_STILL_RUNNING', error: { code: error.code, phase: 'references', message: error.message }, windows: windows() };
+    if (error.code === 'ERR_REFERENCES_JTD_CHANGED') return { ...fields, outcome: 'JTD_CHANGED', error: { code: error.code, phase: 'references', message: error.message } };
+    if (error.code === 'ERR_MACRO_EXECUTION' || isSharingViolation(error)) return { ...fields, outcome: 'REFERENCE_FAILED', error: { code: error.code, phase: 'references', message: error.message } };
+    return { ...fields, outcome: 'EXECUTION_ERROR', error: { code: error.code ?? null, phase: 'references', message: error.message } };
+  }
+}
+
 // Documents of an earlier attempt that keep their result when a stopped catalog is
-// resumed: every one with an outcome other than a stop. Their records (paths and
-// hashes) are carried over as they are; the caller makes the paths readable.
+// resumed: every one whose outcomes (outcome, and pdfOutcome of a Resave Catalog)
+// are not a stop. Their records (paths and hashes) are carried over as they are;
+// the caller makes the paths readable.
 export function carriedDocuments(catalog, previous) {
   if (!previous) return new Map();
-  if (previous.kind !== PDF_CATALOG_KIND || previous.catalogId !== catalog.id) throw Object.assign(new Error(`The results to resume are for ${previous.kind} ${previous.catalogId}, not this PDF Catalog ${catalog.id}.`), { code: 'ERR_RESUME_MISMATCH' });
+  const name = catalog.kind === PDF_CATALOG_KIND ? 'PDF Catalog' : 'Resave Catalog';
+  if (previous.kind !== catalog.kind || previous.catalogId !== catalog.id) throw Object.assign(new Error(`The results to resume are for ${previous.kind} ${previous.catalogId}, not this ${name} ${catalog.id}.`), { code: 'ERR_RESUME_MISMATCH' });
   const ids = new Set(catalog.documents.map(document => document.id));
-  return new Map(previous.results.filter(result => ids.has(result.documentId) && result.outcome && !STOPPING_OUTCOMES.has(result.outcome)).map(result => [result.documentId, result]));
+  return new Map(previous.results.filter(result => ids.has(result.documentId) && result.outcome && !STOPPING_OUTCOMES.has(result.outcome) && !STOPPING_OUTCOMES.has(result.pdfOutcome)).map(result => [result.documentId, result]));
 }
 
 /**
@@ -161,42 +240,27 @@ export async function runPdfCatalog(catalog, inputDirectory, outputDirectory, { 
     const record = { documentId: document.id, file: document.file, reasonCode: null, outcome: null,
       jtd: { submittedSha256: document.sha256, bytes: null, sha256BeforeOpen: null, sha256AfterClose: null, unchanged: null }, pdf: null, sheetPdfs: [], sheets: null, documentMacros: null, durationMs: null, macroMs: null };
     const sheetPdfPrefix = path.join(destination, 'pdf', `${document.id}.sheet-`);
-    const sheetRecord = ({ sheet, kind, caption, path: file, sha256: hash, bytes, pages, characters = null, charactersError, reason = null, message = null }) =>
-      ({ sheet, kind, caption, path: file, characters, ...(charactersError !== undefined ? { charactersError } : {}), ...(file ? { sha256: hash, bytes, pages: pages ?? null } : { reason, message }) });
     try {
-      let bytes = null;
-      let busy = null;
-      try { bytes = await readFileRetry(path.join(inputs, ...document.file.split('/'))); }
-      catch (error) { if (isSharingViolation(error)) busy = error; else if (error.code !== 'ENOENT') throw error; }
-      if (busy) Object.assign(record, { outcome: 'FILE_BUSY', error: { code: busy.code, phase: 'copy', message: `${document.file} stayed held by another process for ${busy.retriedMs}ms: ${busy.message}` } });
-      else if (!bytes) Object.assign(record, { outcome: 'INPUT_MISMATCH', error: { code: 'ENOENT', phase: 'copy', message: `${document.file} is missing in the input directory.` } });
+      const { bytes, sha256: hash, outcome, error } = await readSubmitted(inputs, document);
+      if (bytes) Object.assign(record.jtd, { bytes: bytes.length, sha256BeforeOpen: hash });
+      if (outcome) Object.assign(record, { outcome, error });
       else {
-        record.jtd.bytes = bytes.length;
-        record.jtd.sha256BeforeOpen = sha256(bytes);
-        if (record.jtd.sha256BeforeOpen !== document.sha256) Object.assign(record, { outcome: 'INPUT_MISMATCH', error: { code: 'HASH_MISMATCH', phase: 'copy', message: `${document.file} has SHA-256 ${record.jtd.sha256BeforeOpen}, not the catalog's.` } });
-        else if (!ICHITARO_SIGNATURES.some(signature => bytes.subarray(0, 8).equals(signature))) Object.assign(record, { outcome: 'NOT_ICHITARO_FORMAT', error: { code: 'NOT_ICHITARO_FORMAT', phase: 'copy', message: `${document.file} starts with ${bytes.subarray(0, 8).toString('hex')}, neither an OLE compound file nor the older Ichitaro format; Ichitaro was not started.` } });
-      }
-      if (!record.outcome) {
         await fs.writeFile(copy, bytes, { flag: 'wx' });
-        try {
-          const pdf = await adapter.exportPdf({ jtd: copy, pdf: pdfPath, workDir, existing: true, sheetPdfPrefix, context: { catalogId: catalog.id, documentId: document.id } });
-          const { macro, sheets = null, documentMacros = null, durationMs, jtdSha256AfterClose, sheetPdfs = [], exitWaitMs = null, ...kept } = pdf;
-          Object.assign(record, { outcome: 'PDF_SAVED', pdf: { path: kept.path, sha256: kept.sha256, bytes: kept.bytes, pages: kept.pages ?? null, pagesMethod: kept.pagesMethod ?? null }, sheetPdfs: sheetPdfs.map(sheetRecord), sheets, documentMacros, macroMs: durationMs ?? null, exitWaitMs });
-          // The macro tried every sheet (0.17.2); a sheet without a PDF, other than an empty one, fails the document.
-          const failed = failedSheetPdfs(sheetPdfs);
-          if (failed.length) Object.assign(record, { outcome: 'SHEET_PDF_FAILED', error: { code: 'ERR_SHEET_PDF_NOT_SAVED', phase: `sheet ${failed[0].sheet}`, message: failed.map(item => `sheet ${item.sheet} ${item.reason}: ${item.message}`).join('; ') } });
-          record.jtd.sha256AfterClose = jtdSha256AfterClose ?? null;
-        } catch (error) {
-          const result = await pdfOutcome(error, pdfPath, sheetPdfPrefix);
-          const { jtdSha256AfterClose, pdf, sheetPdfs = [], sheets = null, documentMacros = null, ...rest } = result;
-          Object.assign(record, rest, { sheetPdfs: sheetPdfs.map(sheetRecord), sheets, documentMacros });
-          if (pdf) record.pdf = { path: pdf.path, sha256: pdf.sha256, bytes: pdf.bytes, pages: pdf.pages ?? null, pagesMethod: pdf.pagesMethod ?? null };
-          if (pdf?.sheets !== undefined) Object.assign(record, { sheets: pdf.sheets, documentMacros: pdf.documentMacros });
-          record.jtd.sha256AfterClose = jtdSha256AfterClose ?? null;
-          if (result.outcome === 'TIMEOUT_UNKNOWN_OUTCOME' || result.outcome === 'ICHITARO_STILL_RUNNING') record.windows = windows();
+        const { jtdSha256AfterClose, layoutData, ...fields } = await savePdf({ adapter, jtd: copy, pdfPath, workDir, sheetPdfPrefix, context: { catalogId: catalog.id, documentId: document.id }, windows, layoutReadback: document.layoutReadback ?? null, headerFooterReadback: document.headerFooterReadback === true, typesettingReadback: document.typesettingReadback === true });
+        Object.assign(record, fields);
+        // CR-019: the layout beside the PDF (packaged as documents/<id>/layout.json).
+        if (layoutData) {
+          await fs.mkdir(path.join(destination, 'layout'), { recursive: true });
+          const file = path.join(destination, 'layout', `${document.id}.json`), bytes = Buffer.from(JSON.stringify(layoutData.layout, null, 1) + '\n');
+          await fs.writeFile(file, bytes, { flag: 'wx' });
+          record.layout = { path: file, sha256: sha256(bytes), bytes: bytes.length, ...layoutData.summary };
         }
-        record.macro = (await Promise.all([fileRecord('macro-source', path.join(workDir, 'runner.txt')), fileRecord('macro-result', path.join(workDir, 'result.txt'))])).filter(Boolean);
+        record.jtd.sha256AfterClose = jtdSha256AfterClose;
         if (record.jtd.sha256AfterClose) record.jtd.unchanged = record.jtd.sha256AfterClose === record.jtd.sha256BeforeOpen;
+        // CR-023: Ichitaro's own exports of the copy, after a saved PDF (packaged as documents/<id>/references/).
+        if (document.references && record.outcome === 'PDF_SAVED') Object.assign(record, await saveReferences({ adapter, jtd: copy, references: document.references, destination, documentId: document.id, context: { catalogId: catalog.id, documentId: document.id }, windows }));
+        // The JTD was opened again for the references: its hash after that run is the last one.
+        if (record.references?.jtdSha256AfterClose) Object.assign(record.jtd, { sha256AfterClose: record.references.jtdSha256AfterClose, unchanged: record.references.jtdSha256AfterClose === record.jtd.sha256BeforeOpen });
       }
     } catch (error) {
       Object.assign(record, { outcome: 'EXECUTION_ERROR', error: { code: error.code ?? null, phase: null, message: error.message } });

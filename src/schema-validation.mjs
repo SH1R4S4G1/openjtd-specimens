@@ -4,11 +4,18 @@
 const keywords = new Set(['$schema', '$id', '$defs', '$ref', 'title', 'description',
   'type', 'const', 'enum', 'oneOf', 'properties', 'required', 'additionalProperties',
   'minProperties', 'items', 'minItems', 'maxItems', 'uniqueItems', 'minLength',
-  'maxLength', 'pattern', 'minimum', 'maximum']);
+  'maxLength', 'pattern', 'minimum', 'maximum', 'multipleOf']);
+// multipleOf is evaluated as value / step, which is exact only for a step that is
+// a positive integer or 1/2^n (0.5, 0.25, ...); other steps (0.1) are refused.
+const exactStep = step => typeof step === 'number' && Number.isFinite(step) && step > 0
+  && (Number.isInteger(step) || Number.isInteger(Math.log2(1 / step)));
 
 export function assertSupportedSchema(schema) {
   for (const key of Object.keys(schema)) {
     if (!keywords.has(key)) throw new Error(`Unsupported schema keyword: ${key}`);
+  }
+  if (Object.hasOwn(schema, 'multipleOf') && !exactStep(schema.multipleOf)) {
+    throw new Error(`Unsupported multipleOf ${JSON.stringify(schema.multipleOf)}: only a positive integer or 1/2^n is exact.`);
   }
   for (const map of [schema.$defs, schema.properties]) {
     for (const child of Object.values(map ?? {})) assertSupportedSchema(child);
@@ -61,10 +68,23 @@ export function oneOfDiscriminator(branches, root) {
   return undefined;
 }
 
+// A oneOf split by JSON type instead (CR-023 references): string enums and one
+// object branch. Returns the object branch, or undefined for any other oneOf.
+export function oneOfTypeSplit(branches, root) {
+  const targets = branches.map(branch => branch.$ref ? refTarget(branch.$ref, root) ?? {} : branch);
+  const objects = targets.filter(target => target.type === 'object');
+  const enums = targets.filter(target => Array.isArray(target.enum) && target.enum.every(item => typeof item === 'string'));
+  return objects.length === 1 && enums.length && objects.length + enums.length === targets.length ? { object: objects[0], values: enums.flatMap(target => target.enum) } : undefined;
+}
+
 // No branch matched. With a discriminator, report the error of the branch the
-// value names, or list the supported values; otherwise the caller keeps the
+// value names, or list the supported values; a oneOf split by type reports the
+// supported strings or the object branch's error; otherwise the caller keeps the
 // general message.
 function explainNoMatch(value, branches, root, location) {
+  const split = oneOfTypeSplit(branches, root);
+  if (split && typeof value === 'string') throw schemaError(location, `unknown value ${JSON.stringify(value)}; supported: ${split.values.join(', ')}`);
+  if (split && value !== null && typeof value === 'object' && !Array.isArray(value)) { validateSchema(value, split.object, root, location); return; }
   const key = oneOfDiscriminator(branches, root);
   if (!key || value === null || typeof value !== 'object' || Array.isArray(value) || !Object.hasOwn(value, key.name)) return;
   const index = key.values.findIndex(item => same(item, value[key.name]));
@@ -106,6 +126,10 @@ export function validateSchema(value, schema, root = schema, location = '$') {
   if (typeof value === 'number' && (value < (schema.minimum ?? -Infinity) || value > (schema.maximum ?? Infinity))) {
     const {minimum: min, maximum: max} = schema;
     fail(`${min !== undefined && max !== undefined ? `must be between ${min} and ${max}` : min !== undefined ? `must be at least ${min}` : `must be at most ${max}`} (got ${value})`);
+  }
+  // The description's first sentence gives the reason, as for a pattern.
+  if (typeof value === 'number' && schema.multipleOf !== undefined && !Number.isInteger(value / schema.multipleOf)) {
+    fail(`must be a multiple of ${schema.multipleOf}${schema.description ? `: ${firstSentence(schema.description)}` : ''} (got ${value})`);
   }
   if (Array.isArray(value)) {
     if (value.length < (schema.minItems ?? 0) || value.length > (schema.maxItems ?? Infinity)) fail(`array length ${lengthRange(value.length, schema.minItems, schema.maxItems)}`);

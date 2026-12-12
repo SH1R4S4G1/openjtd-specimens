@@ -1,0 +1,353 @@
+{
+  "schemaVersion": 1,
+  "id": "keisen-line-cursors",
+  "samples": [
+    {
+      "id": "cr048-mixed",
+      "title": "cr048-mixed",
+      "purpose": "罫線表 1×2（列の幅 半角 16・43、leftOffset 0）。左右の線は全角、内側の線は半角で引く（手作業で引いた表の形）",
+      "feature": "keisen-table",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "table.rows",
+          "value": 1
+        },
+        {
+          "property": "table.columns",
+          "value": 2
+        }
+      ],
+      "document": {
+        "kind": "keisen-table",
+        "columnLineCursors": [
+          "full-width",
+          "half-width",
+          "full-width"
+        ],
+        "rows": 1,
+        "columns": 2,
+        "lineType": 1,
+        "color": "R0G0B0",
+        "columnWidths": [
+          16,
+          43
+        ],
+        "leftOffset": 0,
+        "leadingParagraphs": [
+          {
+            "text": "表の前の行です。"
+          }
+        ],
+        "cells": [
+          {
+            "row": 1,
+            "column": 2,
+            "text": "項目の名前",
+            "annotations": [
+              {
+                "capability": "evenly-spacing",
+                "range": {
+                  "start": 0,
+                  "end": 5,
+                  "text": "項目の名前"
+                },
+                "parameters": {
+                  "width": 16,
+                  "unit": "character"
+                }
+              }
+            ]
+          }
+        ],
+        "trailingParagraphs": [
+          {
+            "text": "表の後の行です。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cr048-all-full",
+      "title": "cr048-all-full",
+      "purpose": "cr048-mixed と同じ表を、線をすべて全角で引く（対照、cursorColumn \"full-width\"）",
+      "feature": "keisen-table",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "table.rows",
+          "value": 1
+        },
+        {
+          "property": "table.columns",
+          "value": 2
+        }
+      ],
+      "document": {
+        "kind": "keisen-table",
+        "cursorColumn": "full-width",
+        "rows": 1,
+        "columns": 2,
+        "lineType": 1,
+        "color": "R0G0B0",
+        "columnWidths": [
+          16,
+          43
+        ],
+        "leftOffset": 0,
+        "leadingParagraphs": [
+          {
+            "text": "表の前の行です。"
+          }
+        ],
+        "cells": [
+          {
+            "row": 1,
+            "column": 2,
+            "text": "項目の名前",
+            "annotations": [
+              {
+                "capability": "evenly-spacing",
+                "range": {
+                  "start": 0,
+                  "end": 5,
+                  "text": "項目の名前"
+                },
+                "parameters": {
+                  "width": 16,
+                  "unit": "character"
+                }
+              }
+            ]
+          }
+        ],
+        "trailingParagraphs": [
+          {
+            "text": "表の後の行です。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cr048-reverse",
+      "title": "cr048-reverse",
+      "purpose": "cr048-mixed と同じ表で、左右の線は半角、内側の線は全角で引く（逆の組み合わせ）",
+      "feature": "keisen-table",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "table.rows",
+          "value": 1
+        },
+        {
+          "property": "table.columns",
+          "value": 2
+        }
+      ],
+      "document": {
+        "kind": "keisen-table",
+        "columnLineCursors": [
+          "half-width",
+          "full-width",
+          "half-width"
+        ],
+        "rows": 1,
+        "columns": 2,
+        "lineType": 1,
+        "color": "R0G0B0",
+        "columnWidths": [
+          16,
+          43
+        ],
+        "leftOffset": 0,
+        "leadingParagraphs": [
+          {
+            "text": "表の前の行です。"
+          }
+        ],
+        "cells": [
+          {
+            "row": 1,
+            "column": 2,
+            "text": "項目の名前",
+            "annotations": [
+              {
+                "capability": "evenly-spacing",
+                "range": {
+                  "start": 0,
+                  "end": 5,
+                  "text": "項目の名前"
+                },
+                "parameters": {
+                  "width": 16,
+                  "unit": "character"
+                }
+              }
+            ]
+          }
+        ],
+        "trailingParagraphs": [
+          {
+            "text": "表の後の行です。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cr048-merge",
+      "title": "cr048-merge",
+      "purpose": "罫線表 2×3（列の幅 半角 8・8・8、leftOffset 0）。線は左から半角・全角・半角・全角。(1,1)-(1,2) と (1,3)-(2,3) を結合する（全角の縦の線と、半角から全角への横の線を消す）",
+      "feature": "keisen-table",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "table.rows",
+          "value": 2
+        },
+        {
+          "property": "table.columns",
+          "value": 3
+        }
+      ],
+      "document": {
+        "kind": "keisen-table",
+        "columnLineCursors": [
+          "half-width",
+          "full-width",
+          "half-width",
+          "full-width"
+        ],
+        "rows": 2,
+        "columns": 3,
+        "lineType": 1,
+        "color": "R0G0B0",
+        "columnWidths": [
+          8,
+          8,
+          8
+        ],
+        "leftOffset": 0,
+        "merges": [
+          {
+            "from": {
+              "row": 1,
+              "column": 1
+            },
+            "to": {
+              "row": 1,
+              "column": 2
+            }
+          },
+          {
+            "from": {
+              "row": 1,
+              "column": 3
+            },
+            "to": {
+              "row": 2,
+              "column": 3
+            }
+          }
+        ],
+        "leadingParagraphs": [
+          {
+            "text": "表の前の行です。"
+          }
+        ],
+        "cells": [
+          {
+            "row": 1,
+            "column": 1,
+            "text": "結合"
+          },
+          {
+            "row": 1,
+            "column": 3,
+            "text": "縦"
+          },
+          {
+            "row": 2,
+            "column": 1,
+            "text": "左"
+          },
+          {
+            "row": 2,
+            "column": 2,
+            "text": "中"
+          }
+        ],
+        "trailingParagraphs": [
+          {
+            "text": "表の後の行です。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cr048-rows",
+      "title": "cr048-rows",
+      "purpose": "cr048-mixed と同じ表を、カーソル位置の行を「行間」にして引く",
+      "feature": "keisen-table",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "table.rows",
+          "value": 1
+        },
+        {
+          "property": "table.columns",
+          "value": 2
+        }
+      ],
+      "document": {
+        "kind": "keisen-table",
+        "columnLineCursors": [
+          "full-width",
+          "half-width",
+          "full-width"
+        ],
+        "cursorRow": "between-lines",
+        "rows": 1,
+        "columns": 2,
+        "lineType": 1,
+        "color": "R0G0B0",
+        "columnWidths": [
+          16,
+          43
+        ],
+        "leftOffset": 0,
+        "leadingParagraphs": [
+          {
+            "text": "表の前の行です。"
+          }
+        ],
+        "cells": [
+          {
+            "row": 1,
+            "column": 2,
+            "text": "項目の名前",
+            "annotations": [
+              {
+                "capability": "evenly-spacing",
+                "range": {
+                  "start": 0,
+                  "end": 5,
+                  "text": "項目の名前"
+                },
+                "parameters": {
+                  "width": 16,
+                  "unit": "character"
+                }
+              }
+            ]
+          }
+        ],
+        "trailingParagraphs": [
+          {
+            "text": "表の後の行です。"
+          }
+        ]
+      }
+    }
+  ]
+}

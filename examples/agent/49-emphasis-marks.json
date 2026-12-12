@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "id": "emphasis-marks",
+  "samples": [
+    {
+      "id": "emphasis-01",
+      "title": "傍点の種類 1",
+      "purpose": "「見本文字」に傍点の種類 1（｀）を付ける（CR-031）",
+      "feature": "emphasis-mark",
+      "expected": [
+        {
+          "property": "range[1:5].emphasis",
+          "value": 1
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "１見本文字です。",
+        "annotations": [
+          {
+            "capability": "emphasis-mark",
+            "range": {
+              "start": 1,
+              "end": 5,
+              "text": "見本文字"
+            },
+            "parameters": {
+              "kind": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "emphasis-02",
+      "title": "傍点の種類 2",
+      "purpose": "「見本文字」に傍点の種類 2（・）を付ける",
+      "feature": "emphasis-mark",
+      "expected": [
+        {
+          "property": "range[1:5].emphasis",
+          "value": 2
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "２見本文字です。",
+        "annotations": [
+          {
+            "capability": "emphasis-mark",
+            "range": {
+              "start": 1,
+              "end": 5,
+              "text": "見本文字"
+            },
+            "parameters": {
+              "kind": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "emphasis-02-red",
+      "title": "傍点の種類 2 と赤",
+      "purpose": "「見本文字」を赤い字にして傍点の種類 2 を付ける（点も赤で描かれる）",
+      "feature": "emphasis-mark",
+      "expected": [
+        {
+          "property": "range[1:5].emphasis",
+          "value": 2
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "３見本文字です。",
+        "annotations": [
+          {
+            "capability": "emphasis-mark",
+            "range": {
+              "start": 1,
+              "end": 5,
+              "text": "見本文字"
+            },
+            "parameters": {
+              "kind": 2,
+              "color": "R255G0B0"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

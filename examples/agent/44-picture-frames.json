@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "id": "picture-frames",
+  "samples": [
+    {
+      "id": "both-picture-3",
+      "title": "both-picture-3",
+      "purpose": "行基準・両側の画像を本文の左端から 3 字、行の上から 2.96 mm の位置に置く",
+      "feature": "picture-frame",
+      "expected": [
+        {
+          "property": "pictures[0].placement.horizontal.distanceChars",
+          "value": 3
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "甲いうえおかきくけこさしすせそたちつてと\n乙いうえおかきくけこさしすせそたちつてと\n丙いうえおかきくけこさしすせそたちつてと\n丁いうえおかきくけこさしすせそたちつてと\n戊いうえおかきくけこさしすせそたちつてと\n己いうえおかきくけこさしすせそたちつてと\n庚いうえおかきくけこさしすせそたちつてと\n辛いうえおかきくけこさしすせそたちつてと",
+        "pictures": [
+          {
+            "name": "pic-a",
+            "image": {
+              "generate": {
+                "widthPx": 300,
+                "heightPx": 250,
+                "color": "R200G200B200",
+                "grid": true
+              }
+            },
+            "placement": {
+              "anchor": "line",
+              "paragraph": 3,
+              "horizontal": {
+                "align": "left",
+                "distanceChars": 3
+              },
+              "vertical": {
+                "align": "top",
+                "distanceMm": 2.96
+              }
+            },
+            "width": 30,
+            "height": 25,
+            "wrap": {
+              "mode": "both",
+              "gapMm": 2,
+              "pattern": "none"
+            },
+            "layer": "front"
+          }
+        ]
+      },
+      "variants": {
+        "idPattern": "picture-wrap-{mode}",
+        "axes": [
+          {
+            "name": "mode",
+            "path": "document.pictures[0].wrap.mode",
+            "values": ["widest", "both", "left", "right", "overlap", "none"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "picture-fixed-circle",
+      "title": "picture-fixed-circle",
+      "purpose": "用紙の左 60 mm・上 50 mm に固定した 40 × 30 mm の画像（PNG）で、文字よけパターンを円にする",
+      "feature": "picture-frame",
+      "expected": [
+        {
+          "property": "pictures[0].wrap.pattern",
+          "value": "circle"
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "甲いうえおかきくけこさしすせそたちつてと\n乙いうえおかきくけこさしすせそたちつてと\n丙いうえおかきくけこさしすせそたちつてと\n丁いうえおかきくけこさしすせそたちつてと\n戊いうえおかきくけこさしすせそたちつてと\n己いうえおかきくけこさしすせそたちつてと",
+        "pictures": [
+          {
+            "name": "pic-circle",
+            "image": {
+              "generate": {
+                "color": "R180G210B240",
+                "format": "png"
+              }
+            },
+            "left": 60,
+            "top": 50,
+            "width": 40,
+            "height": 30,
+            "wrap": {
+              "mode": "both",
+              "gapMm": 1,
+              "pattern": "circle",
+              "avoidPattern": true
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

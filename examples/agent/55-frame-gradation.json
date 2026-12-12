@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "id": "frame-gradation",
+  "samples": [
+    {
+      "id": "gradation-down",
+      "title": "上が白・下が青のグラデーションの背景",
+      "purpose": "枠の背景を、線状（角度 90、中心は上の辺）のグラデーションにし、上の白から下の青へ変わる形を作る",
+      "feature": "layout-frame",
+      "expected": [
+        { "property": "frames[0].decoration.background.gradation.angle", "value": 90 }
+      ],
+      "references": [{ "kind": "page-images", "scalePercent": 200, "format": "png" }],
+      "document": {
+        "kind": "paragraphs",
+        "text": "甲の段落の本文です\n乙の段落の本文です\n丙の段落の本文です",
+        "frames": [
+          {
+            "name": "frame-a", "left": 60, "top": 60, "width": 40, "height": 30, "text": "枠",
+            "decoration": { "background": { "gradation": { "kind": "linear", "centerXPercent": 50, "centerYPercent": 0, "angle": 90, "centerColor": "R255G255B255", "endColor": "R0G0B255" } } }
+          }
+        ]
+      }
+    },
+    {
+      "id": "gradation-angle",
+      "title": "線状のグラデーションの角度",
+      "purpose": "中心を枠の真ん中に置いた線状のグラデーションで、角度だけを 0・45・90・135 と変える（中心の白から両側の青へ）",
+      "feature": "layout-frame",
+      "expected": [
+        { "property": "frames[0].decoration.background.gradation.kind", "value": "linear" }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "甲の段落の本文です\n乙の段落の本文です\n丙の段落の本文です",
+        "frames": [
+          {
+            "name": "frame-a", "left": 60, "top": 60, "width": 40, "height": 30, "text": "枠",
+            "decoration": { "background": { "gradation": { "kind": "linear", "centerXPercent": 50, "centerYPercent": 50, "angle": 0, "centerColor": "R255G255B255", "endColor": "R0G0B255" } } }
+          }
+        ]
+      },
+      "variants": {
+        "idPattern": "gradation-angle-{angle}",
+        "axes": [{ "name": "angle", "path": "document.frames[0].decoration.background.gradation.angle", "values": [0, 45, 90, 135] }]
+      }
+    },
+    {
+      "id": "gradation-kind",
+      "title": "グラデーションの種類",
+      "purpose": "中心を左から 30%・上から 70% に置き、種類だけを放射状・箱状・楕円・長方形と変える",
+      "feature": "layout-frame",
+      "expected": [
+        { "property": "frames[0].decoration.background.gradation.centerXPercent", "value": 30 }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "甲の段落の本文です\n乙の段落の本文です\n丙の段落の本文です",
+        "frames": [
+          {
+            "name": "frame-a", "left": 60, "top": 60, "width": 40, "height": 30, "text": "枠",
+            "decoration": { "background": { "gradation": { "kind": "radial", "centerXPercent": 30, "centerYPercent": 70, "angle": 0, "centerColor": "R255G255B255", "endColor": "R0G0B255" } } }
+          }
+        ]
+      },
+      "variants": {
+        "idPattern": "gradation-kind-{kind}",
+        "axes": [{ "name": "kind", "path": "document.frames[0].decoration.background.gradation.kind", "values": ["radial", "box", "ellipse", "rectangle"] }]
+      }
+    },
+    {
+      "id": "gradation-stops",
+      "title": "途中の色を足したグラデーション",
+      "purpose": "線状のグラデーションの中心から 25・50・75% に、赤・緑・黄を足す",
+      "feature": "layout-frame",
+      "expected": [
+        { "property": "frames[0].decoration.background.gradation.stops.length", "value": 3 }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "甲の段落の本文です\n乙の段落の本文です\n丙の段落の本文です",
+        "frames": [
+          {
+            "name": "frame-a", "left": 60, "top": 60, "width": 40, "height": 30, "text": "枠",
+            "decoration": { "background": { "gradation": { "kind": "linear", "centerXPercent": 50, "centerYPercent": 50, "angle": 0, "centerColor": "R255G255B255", "endColor": "R0G0B255",
+              "stops": [{ "positionPercent": 25, "color": "R255G0B0" }, { "positionPercent": 50, "color": "R0G255B0" }, { "positionPercent": 75, "color": "R255G255B0" }] } } }
+          }
+        ]
+      }
+    }
+  ]
+}

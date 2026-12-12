@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "kind": "resave-jtd",
+  "id": "existing-jtd-edits",
+  "title": "既存の文書に編集を 1 つ当てて保存する",
+  "purpose": "既存の JTD の枠 1 つの文字よけだけを左側に変え、別名の JTD と PDF に保存する（CR-024）。2 件目は 3 段落目の改行幅を 1/2 にする。JTD は inputs/ に置き、ハッシュで指す",
+  "documents": [
+    {
+      "id": "frame1-left",
+      "file": "inputs/f-wrap-both.jtd",
+      "sha256": "ced9159812783a3d418b47a85472f2acbab6fa1581de124c84ddf268ee1b25b8",
+      "edits": [
+        {
+          "select": {
+            "frameId": 1
+          },
+          "set": {
+            "wrap": {
+              "mode": "left"
+            }
+          }
+        }
+      ],
+      "pdf": true
+    },
+    {
+      "id": "paragraph2-half",
+      "file": "inputs/f-line-p3-d7p5.jtd",
+      "sha256": "b6cd6af1ffbc316cefa8b3e5e1e3cde14556b7a080ff697a3173f751e30683f6",
+      "edits": [
+        {
+          "select": {
+            "paragraph": 2
+          },
+          "set": {
+            "lineSpacing": {
+              "type": "1/2"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

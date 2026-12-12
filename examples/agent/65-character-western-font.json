@@ -1,0 +1,966 @@
+{
+  "schemaVersion": 1,
+  "id": "character-western-font",
+  "samples": [
+    {
+      "id": "font-west-10-jfha1-run-none",
+      "title": "欧文フォント 和文フォント、和文フォント半角英数字あり、「123」に書体を付けない",
+      "purpose": "半角英数字が組まれる書体と、和欧文間スペースの空きの関係を、字の位置で読む（CR-045）",
+      "feature": "document-typesetting",
+      "expected": [
+        {
+          "property": "font.westernName",
+          "value": 10
+        },
+        {
+          "property": "typesetting.japaneseFontHalfAlnum",
+          "value": true
+        }
+      ],
+      "layoutReadback": "characters",
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 100,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "和文ABC和文\n数字123と和文\n和文 abc 和文\n（ABC）と「123」、ABC。\n全角ＡＢＣと和文\n和文とABCの間、数字123の前後、wordsとwordsの並び、全角ＡＢＣと半角abcの混在。和文とABCの間、数字123の前後。",
+        "style": {
+          "layoutPriority": "counts",
+          "chars": 40,
+          "lines": 40,
+          "marginTop": 30,
+          "marginBottom": 30,
+          "marginLeft": 30,
+          "marginRight": 30
+        },
+        "typesetting": {
+          "westernSpace": true,
+          "japaneseFontHalfAlnum": true
+        },
+        "font": {
+          "name": "ＭＳ 明朝",
+          "sizePt": 10.5,
+          "westernName": 10
+        }
+      }
+    },
+    {
+      "id": "font-west-10-jfha1-run-jp-gothic",
+      "title": "欧文フォント 和文フォント、和文フォント半角英数字あり、「123」に和文 ＭＳ ゴシック（欧文は和文フォント）",
+      "purpose": "半角英数字が組まれる書体と、和欧文間スペースの空きの関係を、字の位置で読む（CR-045）",
+      "feature": "character-font",
+      "expected": [
+        {
+          "property": "font.westernName",
+          "value": 10
+        },
+        {
+          "property": "typesetting.japaneseFontHalfAlnum",
+          "value": true
+        },
+        {
+          "property": "range[10:13].font.name",
+          "value": "ＭＳ ゴシック"
+        },
+        {
+          "property": "range[10:13].font.westernName",
+          "value": 10
+        }
+      ],
+      "layoutReadback": "characters",
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 100,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "和文ABC和文\n数字123と和文\n和文 abc 和文\n（ABC）と「123」、ABC。\n全角ＡＢＣと和文\n和文とABCの間、数字123の前後、wordsとwordsの並び、全角ＡＢＣと半角abcの混在。和文とABCの間、数字123の前後。",
+        "style": {
+          "layoutPriority": "counts",
+          "chars": 40,
+          "lines": 40,
+          "marginTop": 30,
+          "marginBottom": 30,
+          "marginLeft": 30,
+          "marginRight": 30
+        },
+        "typesetting": {
+          "westernSpace": true,
+          "japaneseFontHalfAlnum": true
+        },
+        "font": {
+          "name": "ＭＳ 明朝",
+          "sizePt": 10.5,
+          "westernName": 10
+        },
+        "annotations": [
+          {
+            "capability": "character-font",
+            "range": {
+              "start": 10,
+              "end": 13,
+              "text": "123"
+            },
+            "parameters": {
+              "name": "ＭＳ ゴシック",
+              "westernName": 10
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "font-west-10-jfha1-run-west-tnr",
+      "title": "欧文フォント 和文フォント、和文フォント半角英数字あり、「123」に欧文 Times New Roman",
+      "purpose": "半角英数字が組まれる書体と、和欧文間スペースの空きの関係を、字の位置で読む（CR-045）",
+      "feature": "character-font",
+      "expected": [
+        {
+          "property": "font.westernName",
+          "value": 10
+        },
+        {
+          "property": "typesetting.japaneseFontHalfAlnum",
+          "value": true
+        },
+        {
+          "property": "range[10:13].font.westernName",
+          "value": "Times New Roman"
+        }
+      ],
+      "layoutReadback": "characters",
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 100,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "和文ABC和文\n数字123と和文\n和文 abc 和文\n（ABC）と「123」、ABC。\n全角ＡＢＣと和文\n和文とABCの間、数字123の前後、wordsとwordsの並び、全角ＡＢＣと半角abcの混在。和文とABCの間、数字123の前後。",
+        "style": {
+          "layoutPriority": "counts",
+          "chars": 40,
+          "lines": 40,
+          "marginTop": 30,
+          "marginBottom": 30,
+          "marginLeft": 30,
+          "marginRight": 30
+        },
+        "typesetting": {
+          "westernSpace": true,
+          "japaneseFontHalfAlnum": true
+        },
+        "font": {
+          "name": "ＭＳ 明朝",
+          "sizePt": 10.5,
+          "westernName": 10
+        },
+        "annotations": [
+          {
+            "capability": "character-font",
+            "range": {
+              "start": 10,
+              "end": 13,
+              "text": "123"
+            },
+            "parameters": {
+              "westernName": "Times New Roman"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "font-west-10-jfha1-run-west-gothic",
+      "title": "欧文フォント 和文フォント、和文フォント半角英数字あり、「123」に欧文 ＭＳ ゴシック",
+      "purpose": "半角英数字が組まれる書体と、和欧文間スペースの空きの関係を、字の位置で読む（CR-045）",
+      "feature": "character-font",
+      "expected": [
+        {
+          "property": "font.westernName",
+          "value": 10
+        },
+        {
+          "property": "typesetting.japaneseFontHalfAlnum",
+          "value": true
+        },
+        {
+          "property": "range[10:13].font.westernName",
+          "value": "ＭＳ ゴシック"
+        }
+      ],
+      "layoutReadback": "characters",
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 100,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "和文ABC和文\n数字123と和文\n和文 abc 和文\n（ABC）と「123」、ABC。\n全角ＡＢＣと和文\n和文とABCの間、数字123の前後、wordsとwordsの並び、全角ＡＢＣと半角abcの混在。和文とABCの間、数字123の前後。",
+        "style": {
+          "layoutPriority": "counts",
+          "chars": 40,
+          "lines": 40,
+          "marginTop": 30,
+          "marginBottom": 30,
+          "marginLeft": 30,
+          "marginRight": 30
+        },
+        "typesetting": {
+          "westernSpace": true,
+          "japaneseFontHalfAlnum": true
+        },
+        "font": {
+          "name": "ＭＳ 明朝",
+          "sizePt": 10.5,
+          "westernName": 10
+        },
+        "annotations": [
+          {
+            "capability": "character-font",
+            "range": {
+              "start": 10,
+              "end": 13,
+              "text": "123"
+            },
+            "parameters": {
+              "westernName": "ＭＳ ゴシック"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "font-west-10-jfha0-run-none",
+      "title": "欧文フォント 和文フォント、和文フォント半角英数字なし、「123」に書体を付けない",
+      "purpose": "半角英数字が組まれる書体と、和欧文間スペースの空きの関係を、字の位置で読む（CR-045）",
+      "feature": "document-typesetting",
+      "expected": [
+        {
+          "property": "font.westernName",
+          "value": 10
+        },
+        {
+          "property": "typesetting.japaneseFontHalfAlnum",
+          "value": false
+        }
+      ],
+      "layoutReadback": "characters",
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 100,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "和文ABC和文\n数字123と和文\n和文 abc 和文\n（ABC）と「123」、ABC。\n全角ＡＢＣと和文\n和文とABCの間、数字123の前後、wordsとwordsの並び、全角ＡＢＣと半角abcの混在。和文とABCの間、数字123の前後。",
+        "style": {
+          "layoutPriority": "counts",
+          "chars": 40,
+          "lines": 40,
+          "marginTop": 30,
+          "marginBottom": 30,
+          "marginLeft": 30,
+          "marginRight": 30
+        },
+        "typesetting": {
+          "westernSpace": true,
+          "japaneseFontHalfAlnum": false
+        },
+        "font": {
+          "name": "ＭＳ 明朝",
+          "sizePt": 10.5,
+          "westernName": 10
+        }
+      }
+    },
+    {
+      "id": "font-west-10-jfha0-run-jp-gothic",
+      "title": "欧文フォント 和文フォント、和文フォント半角英数字なし、「123」に和文 ＭＳ ゴシック（欧文は和文フォント）",
+      "purpose": "半角英数字が組まれる書体と、和欧文間スペースの空きの関係を、字の位置で読む（CR-045）",
+      "feature": "character-font",
+      "expected": [
+        {
+          "property": "font.westernName",
+          "value": 10
+        },
+        {
+          "property": "typesetting.japaneseFontHalfAlnum",
+          "value": false
+        },
+        {
+          "property": "range[10:13].font.name",
+          "value": "ＭＳ ゴシック"
+        },
+        {
+          "property": "range[10:13].font.westernName",
+          "value": 10
+        }
+      ],
+      "layoutReadback": "characters",
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 100,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "和文ABC和文\n数字123と和文\n和文 abc 和文\n（ABC）と「123」、ABC。\n全角ＡＢＣと和文\n和文とABCの間、数字123の前後、wordsとwordsの並び、全角ＡＢＣと半角abcの混在。和文とABCの間、数字123の前後。",
+        "style": {
+          "layoutPriority": "counts",
+          "chars": 40,
+          "lines": 40,
+          "marginTop": 30,
+          "marginBottom": 30,
+          "marginLeft": 30,
+          "marginRight": 30
+        },
+        "typesetting": {
+          "westernSpace": true,
+          "japaneseFontHalfAlnum": false
+        },
+        "font": {
+          "name": "ＭＳ 明朝",
+          "sizePt": 10.5,
+          "westernName": 10
+        },
+        "annotations": [
+          {
+            "capability": "character-font",
+            "range": {
+              "start": 10,
+              "end": 13,
+              "text": "123"
+            },
+            "parameters": {
+              "name": "ＭＳ ゴシック",
+              "westernName": 10
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "font-west-10-jfha0-run-west-tnr",
+      "title": "欧文フォント 和文フォント、和文フォント半角英数字なし、「123」に欧文 Times New Roman",
+      "purpose": "半角英数字が組まれる書体と、和欧文間スペースの空きの関係を、字の位置で読む（CR-045）",
+      "feature": "character-font",
+      "expected": [
+        {
+          "property": "font.westernName",
+          "value": 10
+        },
+        {
+          "property": "typesetting.japaneseFontHalfAlnum",
+          "value": false
+        },
+        {
+          "property": "range[10:13].font.westernName",
+          "value": "Times New Roman"
+        }
+      ],
+      "layoutReadback": "characters",
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 100,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "和文ABC和文\n数字123と和文\n和文 abc 和文\n（ABC）と「123」、ABC。\n全角ＡＢＣと和文\n和文とABCの間、数字123の前後、wordsとwordsの並び、全角ＡＢＣと半角abcの混在。和文とABCの間、数字123の前後。",
+        "style": {
+          "layoutPriority": "counts",
+          "chars": 40,
+          "lines": 40,
+          "marginTop": 30,
+          "marginBottom": 30,
+          "marginLeft": 30,
+          "marginRight": 30
+        },
+        "typesetting": {
+          "westernSpace": true,
+          "japaneseFontHalfAlnum": false
+        },
+        "font": {
+          "name": "ＭＳ 明朝",
+          "sizePt": 10.5,
+          "westernName": 10
+        },
+        "annotations": [
+          {
+            "capability": "character-font",
+            "range": {
+              "start": 10,
+              "end": 13,
+              "text": "123"
+            },
+            "parameters": {
+              "westernName": "Times New Roman"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "font-west-10-jfha0-run-west-gothic",
+      "title": "欧文フォント 和文フォント、和文フォント半角英数字なし、「123」に欧文 ＭＳ ゴシック",
+      "purpose": "半角英数字が組まれる書体と、和欧文間スペースの空きの関係を、字の位置で読む（CR-045）",
+      "feature": "character-font",
+      "expected": [
+        {
+          "property": "font.westernName",
+          "value": 10
+        },
+        {
+          "property": "typesetting.japaneseFontHalfAlnum",
+          "value": false
+        },
+        {
+          "property": "range[10:13].font.westernName",
+          "value": "ＭＳ ゴシック"
+        }
+      ],
+      "layoutReadback": "characters",
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 100,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "和文ABC和文\n数字123と和文\n和文 abc 和文\n（ABC）と「123」、ABC。\n全角ＡＢＣと和文\n和文とABCの間、数字123の前後、wordsとwordsの並び、全角ＡＢＣと半角abcの混在。和文とABCの間、数字123の前後。",
+        "style": {
+          "layoutPriority": "counts",
+          "chars": 40,
+          "lines": 40,
+          "marginTop": 30,
+          "marginBottom": 30,
+          "marginLeft": 30,
+          "marginRight": 30
+        },
+        "typesetting": {
+          "westernSpace": true,
+          "japaneseFontHalfAlnum": false
+        },
+        "font": {
+          "name": "ＭＳ 明朝",
+          "sizePt": 10.5,
+          "westernName": 10
+        },
+        "annotations": [
+          {
+            "capability": "character-font",
+            "range": {
+              "start": 10,
+              "end": 13,
+              "text": "123"
+            },
+            "parameters": {
+              "westernName": "ＭＳ ゴシック"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "font-west-tnr-jfha1-run-none",
+      "title": "欧文フォント Times New Roman、和文フォント半角英数字あり、「123」に書体を付けない",
+      "purpose": "半角英数字が組まれる書体と、和欧文間スペースの空きの関係を、字の位置で読む（CR-045）",
+      "feature": "document-typesetting",
+      "expected": [
+        {
+          "property": "font.westernName",
+          "value": "Times New Roman"
+        },
+        {
+          "property": "typesetting.japaneseFontHalfAlnum",
+          "value": true
+        }
+      ],
+      "layoutReadback": "characters",
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 100,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "和文ABC和文\n数字123と和文\n和文 abc 和文\n（ABC）と「123」、ABC。\n全角ＡＢＣと和文\n和文とABCの間、数字123の前後、wordsとwordsの並び、全角ＡＢＣと半角abcの混在。和文とABCの間、数字123の前後。",
+        "style": {
+          "layoutPriority": "counts",
+          "chars": 40,
+          "lines": 40,
+          "marginTop": 30,
+          "marginBottom": 30,
+          "marginLeft": 30,
+          "marginRight": 30
+        },
+        "typesetting": {
+          "westernSpace": true,
+          "japaneseFontHalfAlnum": true
+        },
+        "font": {
+          "name": "ＭＳ 明朝",
+          "sizePt": 10.5,
+          "westernName": "Times New Roman"
+        }
+      }
+    },
+    {
+      "id": "font-west-tnr-jfha1-run-jp-gothic",
+      "title": "欧文フォント Times New Roman、和文フォント半角英数字あり、「123」に和文 ＭＳ ゴシック（欧文は和文フォント）",
+      "purpose": "半角英数字が組まれる書体と、和欧文間スペースの空きの関係を、字の位置で読む（CR-045）",
+      "feature": "character-font",
+      "expected": [
+        {
+          "property": "font.westernName",
+          "value": "Times New Roman"
+        },
+        {
+          "property": "typesetting.japaneseFontHalfAlnum",
+          "value": true
+        },
+        {
+          "property": "range[10:13].font.name",
+          "value": "ＭＳ ゴシック"
+        },
+        {
+          "property": "range[10:13].font.westernName",
+          "value": 10
+        }
+      ],
+      "layoutReadback": "characters",
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 100,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "和文ABC和文\n数字123と和文\n和文 abc 和文\n（ABC）と「123」、ABC。\n全角ＡＢＣと和文\n和文とABCの間、数字123の前後、wordsとwordsの並び、全角ＡＢＣと半角abcの混在。和文とABCの間、数字123の前後。",
+        "style": {
+          "layoutPriority": "counts",
+          "chars": 40,
+          "lines": 40,
+          "marginTop": 30,
+          "marginBottom": 30,
+          "marginLeft": 30,
+          "marginRight": 30
+        },
+        "typesetting": {
+          "westernSpace": true,
+          "japaneseFontHalfAlnum": true
+        },
+        "font": {
+          "name": "ＭＳ 明朝",
+          "sizePt": 10.5,
+          "westernName": "Times New Roman"
+        },
+        "annotations": [
+          {
+            "capability": "character-font",
+            "range": {
+              "start": 10,
+              "end": 13,
+              "text": "123"
+            },
+            "parameters": {
+              "name": "ＭＳ ゴシック",
+              "westernName": 10
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "font-west-tnr-jfha1-run-west-tnr",
+      "title": "欧文フォント Times New Roman、和文フォント半角英数字あり、「123」に欧文 Times New Roman",
+      "purpose": "半角英数字が組まれる書体と、和欧文間スペースの空きの関係を、字の位置で読む（CR-045）",
+      "feature": "character-font",
+      "expected": [
+        {
+          "property": "font.westernName",
+          "value": "Times New Roman"
+        },
+        {
+          "property": "typesetting.japaneseFontHalfAlnum",
+          "value": true
+        },
+        {
+          "property": "range[10:13].font.westernName",
+          "value": "Times New Roman"
+        }
+      ],
+      "layoutReadback": "characters",
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 100,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "和文ABC和文\n数字123と和文\n和文 abc 和文\n（ABC）と「123」、ABC。\n全角ＡＢＣと和文\n和文とABCの間、数字123の前後、wordsとwordsの並び、全角ＡＢＣと半角abcの混在。和文とABCの間、数字123の前後。",
+        "style": {
+          "layoutPriority": "counts",
+          "chars": 40,
+          "lines": 40,
+          "marginTop": 30,
+          "marginBottom": 30,
+          "marginLeft": 30,
+          "marginRight": 30
+        },
+        "typesetting": {
+          "westernSpace": true,
+          "japaneseFontHalfAlnum": true
+        },
+        "font": {
+          "name": "ＭＳ 明朝",
+          "sizePt": 10.5,
+          "westernName": "Times New Roman"
+        },
+        "annotations": [
+          {
+            "capability": "character-font",
+            "range": {
+              "start": 10,
+              "end": 13,
+              "text": "123"
+            },
+            "parameters": {
+              "westernName": "Times New Roman"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "font-west-tnr-jfha1-run-west-gothic",
+      "title": "欧文フォント Times New Roman、和文フォント半角英数字あり、「123」に欧文 ＭＳ ゴシック",
+      "purpose": "半角英数字が組まれる書体と、和欧文間スペースの空きの関係を、字の位置で読む（CR-045）",
+      "feature": "character-font",
+      "expected": [
+        {
+          "property": "font.westernName",
+          "value": "Times New Roman"
+        },
+        {
+          "property": "typesetting.japaneseFontHalfAlnum",
+          "value": true
+        },
+        {
+          "property": "range[10:13].font.westernName",
+          "value": "ＭＳ ゴシック"
+        }
+      ],
+      "layoutReadback": "characters",
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 100,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "和文ABC和文\n数字123と和文\n和文 abc 和文\n（ABC）と「123」、ABC。\n全角ＡＢＣと和文\n和文とABCの間、数字123の前後、wordsとwordsの並び、全角ＡＢＣと半角abcの混在。和文とABCの間、数字123の前後。",
+        "style": {
+          "layoutPriority": "counts",
+          "chars": 40,
+          "lines": 40,
+          "marginTop": 30,
+          "marginBottom": 30,
+          "marginLeft": 30,
+          "marginRight": 30
+        },
+        "typesetting": {
+          "westernSpace": true,
+          "japaneseFontHalfAlnum": true
+        },
+        "font": {
+          "name": "ＭＳ 明朝",
+          "sizePt": 10.5,
+          "westernName": "Times New Roman"
+        },
+        "annotations": [
+          {
+            "capability": "character-font",
+            "range": {
+              "start": 10,
+              "end": 13,
+              "text": "123"
+            },
+            "parameters": {
+              "westernName": "ＭＳ ゴシック"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "font-west-tnr-jfha0-run-none",
+      "title": "欧文フォント Times New Roman、和文フォント半角英数字なし、「123」に書体を付けない",
+      "purpose": "半角英数字が組まれる書体と、和欧文間スペースの空きの関係を、字の位置で読む（CR-045）",
+      "feature": "document-typesetting",
+      "expected": [
+        {
+          "property": "font.westernName",
+          "value": "Times New Roman"
+        },
+        {
+          "property": "typesetting.japaneseFontHalfAlnum",
+          "value": false
+        }
+      ],
+      "layoutReadback": "characters",
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 100,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "和文ABC和文\n数字123と和文\n和文 abc 和文\n（ABC）と「123」、ABC。\n全角ＡＢＣと和文\n和文とABCの間、数字123の前後、wordsとwordsの並び、全角ＡＢＣと半角abcの混在。和文とABCの間、数字123の前後。",
+        "style": {
+          "layoutPriority": "counts",
+          "chars": 40,
+          "lines": 40,
+          "marginTop": 30,
+          "marginBottom": 30,
+          "marginLeft": 30,
+          "marginRight": 30
+        },
+        "typesetting": {
+          "westernSpace": true,
+          "japaneseFontHalfAlnum": false
+        },
+        "font": {
+          "name": "ＭＳ 明朝",
+          "sizePt": 10.5,
+          "westernName": "Times New Roman"
+        }
+      }
+    },
+    {
+      "id": "font-west-tnr-jfha0-run-jp-gothic",
+      "title": "欧文フォント Times New Roman、和文フォント半角英数字なし、「123」に和文 ＭＳ ゴシック（欧文は和文フォント）",
+      "purpose": "半角英数字が組まれる書体と、和欧文間スペースの空きの関係を、字の位置で読む（CR-045）",
+      "feature": "character-font",
+      "expected": [
+        {
+          "property": "font.westernName",
+          "value": "Times New Roman"
+        },
+        {
+          "property": "typesetting.japaneseFontHalfAlnum",
+          "value": false
+        },
+        {
+          "property": "range[10:13].font.name",
+          "value": "ＭＳ ゴシック"
+        },
+        {
+          "property": "range[10:13].font.westernName",
+          "value": 10
+        }
+      ],
+      "layoutReadback": "characters",
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 100,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "和文ABC和文\n数字123と和文\n和文 abc 和文\n（ABC）と「123」、ABC。\n全角ＡＢＣと和文\n和文とABCの間、数字123の前後、wordsとwordsの並び、全角ＡＢＣと半角abcの混在。和文とABCの間、数字123の前後。",
+        "style": {
+          "layoutPriority": "counts",
+          "chars": 40,
+          "lines": 40,
+          "marginTop": 30,
+          "marginBottom": 30,
+          "marginLeft": 30,
+          "marginRight": 30
+        },
+        "typesetting": {
+          "westernSpace": true,
+          "japaneseFontHalfAlnum": false
+        },
+        "font": {
+          "name": "ＭＳ 明朝",
+          "sizePt": 10.5,
+          "westernName": "Times New Roman"
+        },
+        "annotations": [
+          {
+            "capability": "character-font",
+            "range": {
+              "start": 10,
+              "end": 13,
+              "text": "123"
+            },
+            "parameters": {
+              "name": "ＭＳ ゴシック",
+              "westernName": 10
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "font-west-tnr-jfha0-run-west-tnr",
+      "title": "欧文フォント Times New Roman、和文フォント半角英数字なし、「123」に欧文 Times New Roman",
+      "purpose": "半角英数字が組まれる書体と、和欧文間スペースの空きの関係を、字の位置で読む（CR-045）",
+      "feature": "character-font",
+      "expected": [
+        {
+          "property": "font.westernName",
+          "value": "Times New Roman"
+        },
+        {
+          "property": "typesetting.japaneseFontHalfAlnum",
+          "value": false
+        },
+        {
+          "property": "range[10:13].font.westernName",
+          "value": "Times New Roman"
+        }
+      ],
+      "layoutReadback": "characters",
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 100,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "和文ABC和文\n数字123と和文\n和文 abc 和文\n（ABC）と「123」、ABC。\n全角ＡＢＣと和文\n和文とABCの間、数字123の前後、wordsとwordsの並び、全角ＡＢＣと半角abcの混在。和文とABCの間、数字123の前後。",
+        "style": {
+          "layoutPriority": "counts",
+          "chars": 40,
+          "lines": 40,
+          "marginTop": 30,
+          "marginBottom": 30,
+          "marginLeft": 30,
+          "marginRight": 30
+        },
+        "typesetting": {
+          "westernSpace": true,
+          "japaneseFontHalfAlnum": false
+        },
+        "font": {
+          "name": "ＭＳ 明朝",
+          "sizePt": 10.5,
+          "westernName": "Times New Roman"
+        },
+        "annotations": [
+          {
+            "capability": "character-font",
+            "range": {
+              "start": 10,
+              "end": 13,
+              "text": "123"
+            },
+            "parameters": {
+              "westernName": "Times New Roman"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "font-west-tnr-jfha0-run-west-gothic",
+      "title": "欧文フォント Times New Roman、和文フォント半角英数字なし、「123」に欧文 ＭＳ ゴシック",
+      "purpose": "半角英数字が組まれる書体と、和欧文間スペースの空きの関係を、字の位置で読む（CR-045）",
+      "feature": "character-font",
+      "expected": [
+        {
+          "property": "font.westernName",
+          "value": "Times New Roman"
+        },
+        {
+          "property": "typesetting.japaneseFontHalfAlnum",
+          "value": false
+        },
+        {
+          "property": "range[10:13].font.westernName",
+          "value": "ＭＳ ゴシック"
+        }
+      ],
+      "layoutReadback": "characters",
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 100,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "和文ABC和文\n数字123と和文\n和文 abc 和文\n（ABC）と「123」、ABC。\n全角ＡＢＣと和文\n和文とABCの間、数字123の前後、wordsとwordsの並び、全角ＡＢＣと半角abcの混在。和文とABCの間、数字123の前後。",
+        "style": {
+          "layoutPriority": "counts",
+          "chars": 40,
+          "lines": 40,
+          "marginTop": 30,
+          "marginBottom": 30,
+          "marginLeft": 30,
+          "marginRight": 30
+        },
+        "typesetting": {
+          "westernSpace": true,
+          "japaneseFontHalfAlnum": false
+        },
+        "font": {
+          "name": "ＭＳ 明朝",
+          "sizePt": 10.5,
+          "westernName": "Times New Roman"
+        },
+        "annotations": [
+          {
+            "capability": "character-font",
+            "range": {
+              "start": 10,
+              "end": 13,
+              "text": "123"
+            },
+            "parameters": {
+              "westernName": "ＭＳ ゴシック"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

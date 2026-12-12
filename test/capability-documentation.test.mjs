@@ -9,7 +9,7 @@ import { checkPublicDefinitions, renderCapabilityDocumentation, schemaRoutes, sc
 import { capabilityArtifacts, generateCapabilities, checkCapabilities } from '../scripts/generate-capabilities.mjs';
 
 test('parameter documentation derives kinds, paths, branches and constraints from Schema',()=>{
-  assert.deepEqual(schemaRoutes('ruby'),[{location:'document.annotations[].parameters',kind:'text',selectors:{capability:'ruby'}}]);
+  assert.deepEqual(schemaRoutes('ruby'),[{location:'document.annotations[].parameters',kind:'text',selectors:{capability:'ruby'}},{location:'document.annotations[].parameters',kind:'paragraphs',selectors:{capability:'ruby'}}]);
   assert.equal(schemaRoutes('tableDocument')[0].kind,'keisen-table');
   assert.equal(schemaRoutes('font')[0].location,'document.font');
   const table=schemaTable(SAMPLE_SCHEMA.$defs.spacing);

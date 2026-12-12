@@ -72,10 +72,34 @@
           "maxLength": 120,
           "pattern": "^[^\\u0000-\\u001f\\u007f\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]+$(?![\\s\\S])"
         },
+        "westernName": {
+          "type": [
+            "string",
+            "integer"
+          ],
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[^\\u0000-\\u001f\\u007f\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]+$(?![\\s\\S])",
+          "minimum": 10,
+          "maximum": 10,
+          "description": "Since 0.54.0 (CR-045): the western font of the document style (DocumentStyleFont 欧文フォント名), a font name as Ichitaro reports it (Times New Roman) or 10 (the Japanese font, the default of a new document); read back by GetDocumentStyleFont before save and after reopen. A name is 1..120 BMP characters without U+0000..U+001F or U+007F."
+        },
         "sizePt": {
           "type": "number",
           "minimum": 5,
           "maximum": 50
+        },
+        "scaleXPercent": {
+          "type": "integer",
+          "minimum": 50,
+          "maximum": 200,
+          "description": "Since 0.53.0 (CR-044): the horizontal scale of the document characters (横拡大率, %), set by DocumentStyleFont and read back by GetDocumentStyleFont before save and after reopen."
+        },
+        "scaleYPercent": {
+          "type": "integer",
+          "minimum": 50,
+          "maximum": 200,
+          "description": "Since 0.53.0 (CR-044): the vertical scale of the document characters (縦拡大率, %), set by DocumentStyleFont and read back by GetDocumentStyleFont before save and after reopen."
         }
       },
       "required": [],
@@ -213,6 +237,17 @@
           "type": "number",
           "minimum": 0,
           "maximum": 10
+        },
+        "fontName": {
+          "type": "string",
+          "description": "Furigana font name (Ruby's font argument), read back by GetRubyDecoration. A Japanese font installed on the Windows machine, written as Ichitaro reports it (ＭＳ ゴシック, not MS Gothic). Ichitaro refuses a font it does not have, or a font that is not Japanese, and the sample stops as MACRO_ERROR. Omitted: left out of the call (標準). 1..64 BMP characters without U+0000..U+001F or U+007F",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[^\\u0000-\\u001f\\u007f\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]+$(?![\\s\\S])"
+        },
+        "color": {
+          "$ref": "#/$defs/rgb",
+          "description": "Furigana colour (Ruby's colour argument), read back by GetRubyDecoration as the same R..G..B.. string. Omitted: left out of the call (標準, read back empty)"
         }
       },
       "required": [
@@ -264,6 +299,31 @@
         "lineType"
       ]
     },
+    "tateChuYoko": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "縦中横 (CR-035, since 0.44.0): the range (1..8 characters, vertical text only) becomes one upright group. No values.",
+      "properties": {},
+      "required": []
+    },
+    "emphasisMark": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "傍点 (CR-031): kind 1 (｀) or 2 (・). color is the text colour of the range (the dots are drawn in it); it is not the shared decoration colour.",
+      "properties": {
+        "kind": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "color": {
+          "$ref": "#/$defs/rgb"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
     "fontStyle": {
       "type": "object",
       "additionalProperties": false,
@@ -297,19 +357,29 @@
     "fontName": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Japanese font name of the range. Must be installed; otherwise Ichitaro does not apply it and the readback fails.",
+      "minProperties": 1,
+      "description": "Font of the range. name is the Japanese font (Font's first argument); since 0.54.0 (CR-045) westernName is the western font (the third argument), a font name or 10 (the Japanese font). A font must be installed; otherwise Ichitaro does not apply it and the readback fails. A Japanese font does not reach half-width characters, so name alone needs a range without characters U+0020..U+007E. westernName needs a range of those characters only; give name beside it only with westernName 10, which sets the half-width characters in that Japanese font. GetCharacterAttribute reads a western font as (Japanese 変更しない, western the font) and a Japanese font given as the western font, or name with westernName 10, as (Japanese the font, western 和文フォント); both are accepted as read.",
       "properties": {
         "name": {
           "type": "string",
-          "description": "Font name: 1..64 characters without U+0000..U+001F or U+007F",
           "minLength": 1,
           "maxLength": 64,
-          "pattern": "^[^\\u0000-\\u001f\\u007f]+$(?![\\s\\S])"
+          "pattern": "^[^\\u0000-\\u001f\\u007f]+$(?![\\s\\S])",
+          "description": "Japanese font name: 1..64 characters without U+0000..U+001F or U+007F"
+        },
+        "westernName": {
+          "type": [
+            "string",
+            "integer"
+          ],
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]+$(?![\\s\\S])",
+          "minimum": 10,
+          "maximum": 10,
+          "description": "Since 0.54.0 (CR-045): the western font of a range of half-width characters, a font name as Ichitaro reports it (Times New Roman) or 10 (the Japanese font, only beside name). A name is 1..64 characters without U+0000..U+001F or U+007F."
         }
-      },
-      "required": [
-        "name"
-      ]
+      }
     },
     "annotation": {
       "oneOf": [
@@ -365,6 +435,26 @@
             },
             "parameters": {
               "$ref": "#/$defs/spacing"
+            }
+          },
+          "required": [
+            "capability",
+            "range",
+            "parameters"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "capability": {
+              "const": "character-base-shift"
+            },
+            "range": {
+              "$ref": "#/$defs/range"
+            },
+            "parameters": {
+              "$ref": "#/$defs/baseShift"
             }
           },
           "required": [
@@ -478,6 +568,46 @@
           "additionalProperties": false,
           "properties": {
             "capability": {
+              "const": "emphasis-mark"
+            },
+            "range": {
+              "$ref": "#/$defs/range"
+            },
+            "parameters": {
+              "$ref": "#/$defs/emphasisMark"
+            }
+          },
+          "required": [
+            "capability",
+            "range",
+            "parameters"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "capability": {
+              "const": "tate-chu-yoko"
+            },
+            "range": {
+              "$ref": "#/$defs/range"
+            },
+            "parameters": {
+              "$ref": "#/$defs/tateChuYoko"
+            }
+          },
+          "required": [
+            "capability",
+            "range",
+            "parameters"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "capability": {
               "const": "character-font-style"
             },
             "range": {
@@ -549,6 +679,12 @@
           "pattern": "^[^\\u0000-\\u0009\\u000b-\\u001f\\u007f\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}\\p{M}]+$(?![\\s\\S])",
           "description": "1..60000 BMP characters without U+0000..U+0009, U+000B..U+001F, U+007F or combining marks (LF, U+000A, is allowed). LF separates nonempty paragraphs; range offsets count the LF as one character and a range stays inside one paragraph. Up to 2000 characters, multi-paragraph text is read back character by character (horizontal writing only). Over 2000 characters (CR-003) the text is horizontal with at most 1000 paragraphs; annotations are read back character by character only in the paragraphs that hold them (at most 2000 characters in total), and the whole text is checked by the joined GetString lines, the line split at every paragraph end and a paragraph walk (first and last character and end of each paragraph), not character by character."
         },
+        "trailingBlankLines": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5,
+          "description": "Since 0.49.0 (CR-039): empty paragraphs after the last paragraph of the text (at most 2000 characters). Their pages and the document end (the page count) are read back."
+        },
         "font": {
           "$ref": "#/$defs/font"
         },
@@ -602,7 +738,7 @@
         "columns": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 4
+          "maximum": 10
         },
         "lineType": {
           "type": "integer",
@@ -617,20 +753,54 @@
           "items": {
             "type": "integer",
             "minimum": 2,
-            "maximum": 4
+            "maximum": 8
           },
           "minItems": 1,
-          "maxItems": 4
+          "maxItems": 4,
+          "description": "Lines per row, 2..8 (CR-029); 24 lines in all (since 0.43.0, CR-034; before, 9 without allowPageBreak)."
         },
         "columnWidths": {
           "type": "array",
           "items": {
             "type": "integer",
-            "minimum": 4,
-            "maximum": 10
+            "minimum": 2,
+            "maximum": 199
           },
           "minItems": 1,
-          "maxItems": 4
+          "maxItems": 10,
+          "description": "Half-width columns per column, 2..199 (CR-010; up to 40 before 0.57.0); odd widths since 0.57.0 (CR-048), even before. The left line + total width stays on the line (characters x 2), which is the real limit. A cell holds width - 1 half-width columns of text, one less after a full-width left line, two per character (width/2 - 1 for even widths); an evenly spacing stays within the same area."
+        },
+        "leftOffset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 198,
+          "description": "The half-width column of the table's left line, counted from 0 at the body's left edge (CR-010). The line sits at the centre of that column, (2 x leftOffset + 1)/4 of a character from the edge. Omitted: 2, as before."
+        },
+        "cursorColumn": {
+          "enum": [
+            "half-width",
+            "full-width"
+          ],
+          "description": "The ruled-line cursor position across the line (CR-047; Ichitaro's カーソル位置 半角／全角, KeisenMode's first argument 2／1). Positions (leftOffset, columnWidths, ruleGaps, body rule columns) are still counted in half-width columns. half-width (default): a vertical line at the centre of half-width column x, (2x - 1)/4 of a character from the body's left edge. full-width: on the right edge of column x, 2x/4 of a character (half a half-width column further right); cell text starts one whole half-width column further right, and a rule gap moves with the lines. The full-width cursor cannot reach the line's last half-width column (Jump there lands on the one before), so a full-width table's right line must stay at most at the column before it (79 at 40 characters). Not yet tried with allowPageBreak or lineSpacing. Not with columnLineCursors, which sets every line."
+        },
+        "cursorRow": {
+          "enum": [
+            "normal",
+            "between-lines"
+          ],
+          "description": "The ruled-line cursor position down the page (CR-047; Ichitaro's カーソル位置 通常／行間, KeisenMode's second argument 1／2). normal (default): a horizontal line through the middle of its page line. between-lines: half a line pitch lower, between that line and the next; a cell then holds the lines below its top rule down to the line of its bottom rule. Not yet tried with allowPageBreak, lineSpacing or ruleGaps."
+        },
+        "columnLineCursors": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "half-width",
+              "full-width"
+            ]
+          },
+          "minItems": 2,
+          "maxItems": 11,
+          "description": "The ruled-line cursor position across the line for each vertical line of the table, left to right, one per line (columns + 1) (CR-048, since 0.57.0; KeisenMode's first argument 2 / 1 per line). Each line is counted as with cursorColumn: half-width at the centre of half-width column x, (2x - 1)/4 of a character from the body's left edge; full-width on its right edge, 2x/4. The horizontal rules end exactly on the lines: a run between two lines of the same cursor is drawn with it, a run between a full-width and a half-width line full-width from the full-width line and one half-width unit at the half-width line, and Ichitaro draws the corners on the lines. A cell's text starts after its left line (one more column after a full-width one). Omitted: cursorColumn for every line. Not with cursorColumn; cursorRow applies to every rule. A full-width line cannot be at the line's last half-width column (80 at 40 characters). Not yet tried with ruleGaps, allowPageBreak or lineSpacing."
         },
         "merges": {
           "type": "array",
@@ -648,6 +818,24 @@
           "minItems": 1,
           "maxItems": 16
         },
+        "ruleGaps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/tableRuleGap"
+          },
+          "minItems": 1,
+          "maxItems": 8,
+          "description": "Parts of horizontal rules to erase (CR-027), after everything else is drawn."
+        },
+        "lineSpacing": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/tableLineSpacing"
+          },
+          "minItems": 1,
+          "maxItems": 8,
+          "description": "改行幅 on single body lines (CR-027): table lines or paragraphs outside the table."
+        },
         "leadingParagraphs": {
           "type": "array",
           "items": {
@@ -656,6 +844,35 @@
           "minItems": 1,
           "maxItems": 8,
           "description": "Body paragraphs before the table (CR-009), one page line each; the table follows them."
+        },
+        "blankLinesBefore": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60,
+          "description": "Blank lines before the table (CR-029), after the leading paragraphs: empty paragraphs that push the table down the page."
+        },
+        "blankLinesAfter": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5,
+          "description": "Since 0.49.0 (CR-039): empty paragraphs after the table's last line (the document end paragraph is counted apart). Their pages and the document end (the page count) are read back. Needs the structured path (explicit lineType and color)."
+        },
+        "trailingParagraphs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/trailingParagraph"
+          },
+          "minItems": 1,
+          "maxItems": 8,
+          "description": "Since 0.55.0 (CR-046): body paragraphs with text right after the table, typed with the body before the table is drawn, and read back character by character before save and after reopen (the last one ends at the document end). They must stay on the first page. The table must be on the structured path; not with blankLinesAfter or allowPageBreak."
+        },
+        "allowPageBreak": {
+          "const": true,
+          "description": "The table may continue onto page 2 (CR-029); it must start on page 1. Every table line is then reached as a paragraph and its page and row are recorded, with each cell's; with lineSpacing, a line is a paragraph number."
+        },
+        "writingMode": {
+          "$ref": "#/$defs/writingMode",
+          "description": "Since 0.43.0 (CR-034): a vertical table. Rows, columns, sizes, merges, cells and rules are described in document order as for a horizontal table; Ichitaro lays the rows out as bands from right to left and the cell text runs down."
         },
         "font": {
           "$ref": "#/$defs/font"
@@ -671,6 +888,167 @@
         "columns"
       ]
     },
+    "bodyRulesDocument": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Body rules (本文罫線, CR-032) on a blank page of the default 40-character document.",
+      "properties": {
+        "kind": {
+          "const": "body-rules"
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/bodyRule"
+          },
+          "minItems": 1,
+          "maxItems": 8,
+          "description": "Drawn in this order; a later rule over an earlier one replaces its type and colour."
+        },
+        "cursorColumn": {
+          "enum": [
+            "half-width",
+            "full-width"
+          ],
+          "description": "The ruled-line cursor position across the line (CR-047; Ichitaro's カーソル位置 半角／全角, KeisenMode's first argument 2／1). Positions (leftOffset, columnWidths, ruleGaps, body rule columns) are still counted in half-width columns. half-width (default): a vertical line at the centre of half-width column x, (2x - 1)/4 of a character from the body's left edge. full-width: on the right edge of column x, 2x/4 of a character (half a half-width column further right); cell text starts one whole half-width column further right, and a rule gap moves with the lines. The full-width cursor cannot reach the line's last half-width column (Jump there lands on the one before), so a full-width table's right line must stay at most at the column before it (79 at 40 characters). Not yet tried with allowPageBreak or lineSpacing."
+        },
+        "cursorRow": {
+          "enum": [
+            "normal",
+            "between-lines"
+          ],
+          "description": "The ruled-line cursor position down the page (CR-047; Ichitaro's カーソル位置 通常／行間, KeisenMode's second argument 1／2). normal (default): a horizontal line through the middle of its page line. between-lines: half a line pitch lower, between that line and the next; a cell then holds the lines below its top rule down to the line of its bottom rule. Not yet tried with allowPageBreak, lineSpacing or ruleGaps."
+        }
+      },
+      "required": [
+        "kind",
+        "rules"
+      ]
+    },
+    "bodyRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "A horizontal (same row) or vertical (same column) rule between two points.",
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/bodyRulePoint"
+        },
+        "to": {
+          "$ref": "#/$defs/bodyRulePoint"
+        },
+        "lineType": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 15,
+          "description": "The Keisen line type, the same codes as keisen-table rules."
+        },
+        "color": {
+          "$ref": "#/$defs/rgb"
+        }
+      },
+      "required": [
+        "from",
+        "to",
+        "lineType",
+        "color"
+      ]
+    },
+    "bodyRulePoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "row": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 11,
+          "description": "Page line of page 1."
+        },
+        "column": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 79,
+          "description": "Half-width column (the rule runs through its centre)."
+        }
+      },
+      "required": [
+        "row",
+        "column"
+      ]
+    },
+    "tableRuleGap": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Erase a horizontal rule from from to to (CR-027).",
+      "properties": {
+        "rule": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4,
+          "description": "The horizontal rule: 0 is the top, rows the bottom."
+        },
+        "from": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 199,
+          "description": "Half-width columns from the table's left line."
+        },
+        "to": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "description": "Half-width columns from the table's left line; greater than from."
+        }
+      },
+      "required": [
+        "rule",
+        "from",
+        "to"
+      ]
+    },
+    "tableLineSpacing": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "改行幅 on one body line (CR-027).",
+      "properties": {
+        "line": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "The body line on page 1, counted from the top of the document (leading paragraphs, then the table's canvas: the line above the table, the rule lines and the lines between them)."
+        },
+        "type": {
+          "enum": [
+            "wider",
+            "narrower",
+            "3/4",
+            "2/3",
+            "1/2",
+            "1/3",
+            "1/4",
+            "0",
+            "ruby",
+            "free"
+          ],
+          "description": "wider / narrower: ［改行幅］の「広く」「せまく」 (110% / 90%). The others as in CR-022."
+        },
+        "unit": {
+          "enum": [
+            "mm",
+            "percent"
+          ]
+        },
+        "amount": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200,
+          "description": "For free: 0..100 mm or 0..200 percent."
+        }
+      },
+      "required": [
+        "line",
+        "type"
+      ]
+    },
     "document": {
       "oneOf": [
         {
@@ -678,6 +1056,9 @@
         },
         {
           "$ref": "#/$defs/tableDocument"
+        },
+        {
+          "$ref": "#/$defs/bodyRulesDocument"
         },
         {
           "$ref": "#/$defs/footnoteDocument"
@@ -736,6 +1117,7 @@
             "character-scaleX",
             "character-size",
             "character-spacing",
+            "character-base-shift",
             "closely-spacing",
             "evenly-spacing",
             "ruby",
@@ -744,6 +1126,8 @@
             "character-font",
             "character-decoration",
             "character-border",
+            "emphasis-mark",
+            "tate-chu-yoko",
             "document-header",
             "header-layout",
             "document-columns-body",
@@ -757,7 +1141,11 @@
             "layout-frame",
             "paragraph-tabs",
             "named-styles",
-            "keisen-table"
+            "body-keisen",
+            "keisen-table",
+            "picture-frame",
+            "page-style",
+            "document-sheets"
           ]
         },
         "testIntent": {
@@ -819,6 +1207,19 @@
         "control": {
           "type": "boolean",
           "description": "Also save a control: the same baseline JTD reopened and saved unchanged under a new name, for measuring save-to-save variation."
+        },
+        "variants": {
+          "$ref": "#/$defs/variants"
+        },
+        "layoutReadback": {
+          "enum": [
+            "lines",
+            "characters"
+          ],
+          "description": "CR-019 (0.29.0): after reopening, walk every body character and read where Ichitaro laid it out (GetPage, GetRow, GetColumn and GetPosition top and bottom, mm from the paper top-left), and the box of every frame (SelectFrameID, GetFramePosition). lines records each line of each paragraph and its segments (a line split by a frame); characters also records every character. Written beside the results as layout/<sample>.json and packaged as samples/<id>/layout.json. text and paragraphs documents (without tabs), up to 30000 characters; a character read that is not the requested one is a READBACK_MISMATCH. About 3ms per character."
+        },
+        "references": {
+          "$ref": "#/$defs/references"
         }
       },
       "required": [
@@ -886,7 +1287,7 @@
         "column": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 4
+          "maximum": 10
         },
         "attributes": {
           "$ref": "#/$defs/cellAttributes"
@@ -894,7 +1295,40 @@
         "text": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 4
+          "maxLength": 49,
+          "description": "The cell text, one line: at most width/2-1 characters for a cell of width half-width columns (since 0.55.0, CR-046; before, also at most 4). The compiler checks the capacity of the final (merged) cell."
+        },
+        "sizePt": {
+          "type": "number",
+          "minimum": 6,
+          "maximum": 36,
+          "description": "Since 0.45.0 (CR-034): the character size of the cell text, set after it is typed and read back for each character."
+        },
+        "annotations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "description": "Since 0.55.0 (CR-046): evenly spacing of part of the cell text, as the text documents' evenly-spacing annotation. range is in the cell text (2 or more characters); width is whole half-width columns (unit \"character\", Ichitaro's カラム). The spaced range with the characters before and after it must stay inside the cell (Ichitaro stops a wider spacing at the cell's right rule). Applied after every cell text; each character is read back with IsEvenlySpacing and GetCharacterInformation 均等割付 before save and after reopen. The table must be on the structured path; not with sizePt.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "capability": {
+                "const": "evenly-spacing"
+              },
+              "range": {
+                "$ref": "#/$defs/range"
+              },
+              "parameters": {
+                "$ref": "#/$defs/evenly"
+              }
+            },
+            "required": [
+              "capability",
+              "range",
+              "parameters"
+            ]
+          }
         }
       },
       "required": [
@@ -915,7 +1349,7 @@
         "column": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 4
+          "maximum": 10
         }
       },
       "required": [
@@ -947,7 +1381,9 @@
         "chars": {
           "type": "number",
           "minimum": 1,
-          "maximum": 100
+          "maximum": 100,
+          "multipleOf": 0.5,
+          "description": "Ichitaro 2026 takes characters per line only in steps of 0.5. DocumentStyleLayout sets and keeps 39.5, 40.5 or 10.5 after reopening, and refuses 39.25, 39.75, 39.9 or 39.01 with an invalid-argument macro error (引数の値が不適切です), with either layout priority (probed 2026-11-08)."
         },
         "lines": {
           "type": "integer",
@@ -1088,34 +1524,51 @@
     "headerFooter": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Header (upper margin) or footer (lower margin) strings at the left (text), center and right on every page; evenPages gives different strings on even pages. Fixed 20mm margin. Only text (left) combines with other elements; center, right or evenPages make the header/footer the only element.",
+      "description": "Header (upper margin), footer (lower margin) or, since 0.51.0 (CR-042), a side margin (left-margin, right-margin) slot strings on every page: text (left), center and right for a header or footer; top, center and bottom for a side margin. evenPages gives different strings on even pages of a header or footer. The margin is 20mm unless marginMm is given. Only text (left) with the default margin combines with other elements; anything else makes the header/footer the only element. A slot holds one line (a line break cuts a HeaderFooterEach string).",
       "properties": {
         "position": {
           "enum": [
             "header",
-            "footer"
-          ]
+            "footer",
+            "left-margin",
+            "right-margin"
+          ],
+          "description": "header 1, footer 2; since 0.51.0 (CR-042) left-margin 3 and right-margin 4 (HeaderFooterEach positions). A side-margin slot is laid out vertically by Ichitaro."
         },
         "text": {
           "type": "string",
-          "description": "Header or footer string: 1..24 BMP characters without whitespace, combining marks or characters of Unicode category C (control, format, private use, unassigned)",
+          "description": "Left (header/footer) string: 1..24 BMP characters without whitespace, combining marks or characters of Unicode category C (control, format, private use, unassigned). Since 0.51.0 (CR-042) full-width spaces (U+3000) may stand inside the string (not first or last), as in the punch-hole marks「○　…　○」; such a string uses the header layout trial.",
           "minLength": 1,
           "maxLength": 24,
-          "pattern": "^[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]+$(?![\\s\\S])"
+          "pattern": "^(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])(?:(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]|\\u3000){0,22}[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])?$(?![\\s\\S])"
         },
         "center": {
           "type": "string",
-          "description": "Header or footer string: 1..24 BMP characters without whitespace, combining marks or characters of Unicode category C (control, format, private use, unassigned)",
+          "description": "Center string: 1..24 BMP characters without whitespace, combining marks or characters of Unicode category C (control, format, private use, unassigned). Since 0.51.0 (CR-042) full-width spaces (U+3000) may stand inside the string (not first or last), as in the punch-hole marks「○　…　○」; such a string uses the header layout trial.",
           "minLength": 1,
           "maxLength": 24,
-          "pattern": "^[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]+$(?![\\s\\S])"
+          "pattern": "^(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])(?:(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]|\\u3000){0,22}[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])?$(?![\\s\\S])"
         },
         "right": {
           "type": "string",
-          "description": "Header or footer string: 1..24 BMP characters without whitespace, combining marks or characters of Unicode category C (control, format, private use, unassigned)",
+          "description": "Right (header/footer) string: 1..24 BMP characters without whitespace, combining marks or characters of Unicode category C (control, format, private use, unassigned). Since 0.51.0 (CR-042) full-width spaces (U+3000) may stand inside the string (not first or last), as in the punch-hole marks「○　…　○」; such a string uses the header layout trial.",
           "minLength": 1,
           "maxLength": 24,
-          "pattern": "^[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]+$(?![\\s\\S])"
+          "pattern": "^(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])(?:(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]|\\u3000){0,22}[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])?$(?![\\s\\S])"
+        },
+        "top": {
+          "type": "string",
+          "description": "Since 0.51.0 (CR-042): top string of a side margin (HeaderFooterEach string 1): 1..24 BMP characters without whitespace, combining marks or characters of Unicode category C (control, format, private use, unassigned). Since 0.51.0 (CR-042) full-width spaces (U+3000) may stand inside the string (not first or last), as in the punch-hole marks「○　…　○」; such a string uses the header layout trial.",
+          "minLength": 1,
+          "maxLength": 24,
+          "pattern": "^(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])(?:(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]|\\u3000){0,22}[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])?$(?![\\s\\S])"
+        },
+        "bottom": {
+          "type": "string",
+          "description": "Since 0.51.0 (CR-042): bottom string of a side margin (HeaderFooterEach string 3): 1..24 BMP characters without whitespace, combining marks or characters of Unicode category C (control, format, private use, unassigned). Since 0.51.0 (CR-042) full-width spaces (U+3000) may stand inside the string (not first or last), as in the punch-hole marks「○　…　○」; such a string uses the header layout trial.",
+          "minLength": 1,
+          "maxLength": 24,
+          "pattern": "^(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])(?:(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]|\\u3000){0,22}[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])?$(?![\\s\\S])"
         },
         "evenPages": {
           "type": "object",
@@ -1124,28 +1577,45 @@
           "properties": {
             "text": {
               "type": "string",
-              "description": "Header or footer string: 1..24 BMP characters without whitespace, combining marks or characters of Unicode category C (control, format, private use, unassigned)",
+              "description": "text string on even pages: 1..24 BMP characters without whitespace, combining marks or characters of Unicode category C (control, format, private use, unassigned). Since 0.51.0 (CR-042) full-width spaces (U+3000) may stand inside the string (not first or last), as in the punch-hole marks「○　…　○」; such a string uses the header layout trial.",
               "minLength": 1,
               "maxLength": 24,
-              "pattern": "^[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]+$(?![\\s\\S])"
+              "pattern": "^(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])(?:(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]|\\u3000){0,22}[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])?$(?![\\s\\S])"
             },
             "center": {
               "type": "string",
-              "description": "Header or footer string: 1..24 BMP characters without whitespace, combining marks or characters of Unicode category C (control, format, private use, unassigned)",
+              "description": "center string on even pages: 1..24 BMP characters without whitespace, combining marks or characters of Unicode category C (control, format, private use, unassigned). Since 0.51.0 (CR-042) full-width spaces (U+3000) may stand inside the string (not first or last), as in the punch-hole marks「○　…　○」; such a string uses the header layout trial.",
               "minLength": 1,
               "maxLength": 24,
-              "pattern": "^[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]+$(?![\\s\\S])"
+              "pattern": "^(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])(?:(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]|\\u3000){0,22}[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])?$(?![\\s\\S])"
             },
             "right": {
               "type": "string",
-              "description": "Header or footer string: 1..24 BMP characters without whitespace, combining marks or characters of Unicode category C (control, format, private use, unassigned)",
+              "description": "right string on even pages: 1..24 BMP characters without whitespace, combining marks or characters of Unicode category C (control, format, private use, unassigned). Since 0.51.0 (CR-042) full-width spaces (U+3000) may stand inside the string (not first or last), as in the punch-hole marks「○　…　○」; such a string uses the header layout trial.",
               "minLength": 1,
               "maxLength": 24,
-              "pattern": "^[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]+$(?![\\s\\S])"
+              "pattern": "^(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])(?:(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]|\\u3000){0,22}[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])?$(?![\\s\\S])"
             }
           },
           "required": [],
           "minProperties": 1
+        },
+        "print": {
+          "type": "boolean",
+          "description": "Since 0.47.0 (CR-037): false keeps the strings but does not attach the header or footer (HeaderFooterEach 付ける 0), so it is not printed; GetHeaderFooterEach reads 付ける 0 and the strings back. Omitted or true: attached as before."
+        },
+        "marginMm": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50,
+          "description": "Since 0.51.0 (CR-042): the distance of the slot (HeaderFooterEach margin, mm, at most 2 decimals). Omitted: 20. Read back by GetHeaderFooterEach."
+        },
+        "sizePt": {
+          "type": "number",
+          "minimum": 5,
+          "maximum": 50,
+          "multipleOf": 0.5,
+          "description": "Since 0.51.0 (CR-042): the size of the slot characters, set on them after the jump into the slot (SelectAll, CharacterAttribute) and read back from the same selection. HeaderFooterArrangement is not used: Ichitaro keeps its size for later new documents. Not with print false or evenPages."
         }
       },
       "required": [
@@ -1164,8 +1634,12 @@
         "text": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 199,
-          "description": "1..8 nonempty paragraphs separated by LF; each 1..24 non-whitespace BMP characters. headerFooter requires exactly 3 paragraphs; columns and paragraphFormats require 3..8. Compiler validates each paragraph. A tab character (U+0009) may appear only when paragraphFormats is the only element."
+          "maxLength": 4000,
+          "description": "1..8 nonempty paragraphs separated by LF; each 1..24 non-whitespace BMP characters, 199 in all. With only paragraphFormats and/or columns (and annotations), each paragraph may be 1..400 characters and the text 2000 (CR-033). headerFooter requires exactly 3 paragraphs; columns and paragraphFormats require 3..8. Compiler validates each paragraph. A tab character (U+0009) may appear only when paragraphFormats is the only element. Up to 4000 characters for a columns document without paragraph formats and annotations (CR-036); 2000 with paragraph formats or annotations."
+        },
+        "writingMode": {
+          "$ref": "#/$defs/writingMode",
+          "description": "Since 0.44.0 (CR-035): a vertical paragraphs document. It takes paragraphFormats (alignment, indent, spacing, lineSpacing), columns, frames and annotations only."
         },
         "headerFooter": {
           "$ref": "#/$defs/headerFooter"
@@ -1244,8 +1718,72 @@
         "columnRange": {
           "$ref": "#/$defs/columnRange"
         },
+        "breaks": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "description": "Since 0.46.0 (CR-036): breaks at paragraph starts in whole-document columns. column is 改段 (InsertColumns), page is 改ページ (InsertPage). Each adds a paragraph before its paragraph; a column break sends the next paragraph to the next column, a page break to the next page.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "beforeParagraph",
+              "kind"
+            ],
+            "properties": {
+              "beforeParagraph": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 7,
+                "description": "The paragraph (counting from 0) that the break starts."
+              },
+              "kind": {
+                "enum": [
+                  "column",
+                  "page"
+                ]
+              }
+            }
+          }
+        },
         "typesetting": {
           "$ref": "#/$defs/typesetting"
+        },
+        "pictures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/picture"
+          },
+          "minItems": 1,
+          "maxItems": 3
+        },
+        "pageStyles": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/$defs/pageStyle"
+          }
+        },
+        "pageStyleSwitches": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/pageStyleSwitch"
+          }
+        },
+        "sheets": {
+          "$ref": "#/$defs/sheets"
+        },
+        "annotations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/annotation"
+          },
+          "minItems": 1,
+          "maxItems": 8,
+          "description": "Range annotations (CR-033): character-size or character-spacing, beside paragraphFormats and/or columns only. Offsets count the LF-normalized text, as in text documents. Ruby is not available here (its base adds a cursor slot that the paragraph proof cannot walk)."
         }
       },
       "required": [
@@ -1263,7 +1801,7 @@
     "paragraphFormat": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Final paragraph attributes. Specify at least one of alignment, indent, spacing or tabs. Unspecified components of indent/spacing are written as 0.",
+      "description": "Final paragraph attributes. Specify at least one of alignment, indent, spacing, tabs, lineSpacing or basePosition. Unspecified components of indent/spacing are written as 0.",
       "properties": {
         "paragraph": {
           "type": "integer",
@@ -1282,7 +1820,7 @@
         "indent": {
           "type": "object",
           "additionalProperties": false,
-          "description": "Paragraph indent. columns: 0..10, mm: 0..10. firstLineEnd is a nonpositive shift (-10..0).",
+          "description": "Paragraph indent. columns (half-width columns, 2 per full-width character): whole numbers 0..100 since 0.58.0 (CR-049; 0..10 before), mm: 0..10 in steps of 0.1. firstLineEnd is a nonpositive shift (-10..0) that shortens the first line. Over 10 columns, the line must keep room for one full-width character: start + end, and on the first line start + firstLineStart + end + |firstLineEnd|, at most twice the characters per line minus 2 (78 on a 40-character line); style.chars is then required when the document changes the characters per line (paper A5 or B5 except landscape in horizontal writing, a font over 10.5pt or scaled wider, a style that gives the spacing), and columns, frames and pictures are refused. Values Ichitaro would round are refused.",
           "properties": {
             "unit": {
               "enum": [
@@ -1319,7 +1857,7 @@
         "spacing": {
           "type": "object",
           "additionalProperties": false,
-          "description": "Space before/after the paragraph. mm: 0..10, percent: 0..100.",
+          "description": "Space before/after the paragraph. mm: 0..10 in steps of 0.1, percent: whole numbers 0..100 (since 0.58.0 values Ichitaro would round are refused).",
           "properties": {
             "unit": {
               "enum": [
@@ -1346,7 +1884,7 @@
         "tabs": {
           "type": "object",
           "additionalProperties": false,
-          "description": "Tab stop positions from the paragraph start, strictly increasing. mm: up to 60, columns: up to 20. Tab alignment is called as left but cannot be read back and is not verified.",
+          "description": "Tab stop positions from the paragraph start, strictly increasing. mm: up to 60, columns: up to 20, whole numbers in both units (since 0.58.0 others are refused: Ichitaro rounds them). kinds (CR-030) gives each stop its alignment; omitted, every stop is left. The alignment has no getter (GetParagraphAttribute returns nothing for it), so it is written and recorded, not verified; the layout readback shows where the text after each tab lands.",
           "properties": {
             "unit": {
               "enum": [
@@ -1363,11 +1901,88 @@
               },
               "minItems": 1,
               "maxItems": 8
+            },
+            "kinds": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "left",
+                  "center",
+                  "right",
+                  "decimal"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 8,
+              "description": "One per position: left, center, right or decimal (Ichitaro has no other kinds). Tab leaders are not available from macros."
             }
           },
           "required": [
             "unit",
             "positions"
+          ]
+        },
+        "lineSpacing": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "改行幅 of the paragraph (CR-022): the line pitch between the lines of this paragraph. A fixed type (3/4, 2/3, 1/2, 1/3, 1/4, 0 of the document's line pitch, or ruby) takes nothing else. free needs unit and amount: mm 0..100 sets the pitch itself, percent 0..200 is of the document's line pitch. basis total (mm only, 行合計) gives the paragraph's total height instead; Ichitaro turns it into a per-line amount when it is set, which is recorded, not asserted. Omitted basis is per line.",
+          "properties": {
+            "type": {
+              "enum": [
+                "3/4",
+                "2/3",
+                "1/2",
+                "1/3",
+                "1/4",
+                "0",
+                "ruby",
+                "free"
+              ]
+            },
+            "unit": {
+              "enum": [
+                "mm",
+                "percent"
+              ]
+            },
+            "amount": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 200
+            },
+            "basis": {
+              "enum": [
+                "per-line",
+                "total"
+              ]
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        "basePosition": {
+          "enum": [
+            "bottom",
+            "middle",
+            "top"
+          ],
+          "description": "ベース位置 of the paragraph (CR-022): bottom (行下, 1), middle (行中, 2), top (行上, 3)."
+        },
+        "characterSize": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "段落文字サイズ (CR-033): ParagraphAttribute's paragraph character size. Ichitaro draws the paragraph's glyphs at this size but keeps their advance at the document's character pitch; the characters' own size (GetCharacterAttribute) is unchanged, and the line height follows it.",
+          "properties": {
+            "points": {
+              "type": "number",
+              "minimum": 3,
+              "maximum": 72,
+              "description": "3..72pt in steps of 0.1 (the compiler refuses finer values)."
+            }
+          },
+          "required": [
+            "points"
           ]
         }
       },
@@ -1418,7 +2033,7 @@
     "frame": {
       "type": "object",
       "additionalProperties": false,
-      "description": "A named fixed layout frame (レイアウトボックス) on page 1 of an A4 portrait document. Geometry in mm from the paper top-left; Ichitaro snaps edges by up to about 1.25mm and the observed values are recorded.",
+      "description": "A named layout frame (レイアウトボックス) of an A4 portrait document. Geometry in mm from the paper top-left; Ichitaro snaps edges by up to about 1.25mm and the observed values are recorded. Since 0.27.0 (CR-017) a frame may be anchored to a line or a character, aligned, wrapped, layered and decorated, and frames may overlap.",
       "properties": {
         "name": {
           "type": "string",
@@ -1428,12 +2043,14 @@
         "left": {
           "type": "number",
           "minimum": 10,
-          "maximum": 190
+          "maximum": 190,
+          "description": "Fixed frames only (required for them): the left edge where the frame is created."
         },
         "top": {
           "type": "number",
           "minimum": 10,
-          "maximum": 280
+          "maximum": 280,
+          "description": "Fixed frames only (required for them): the top edge where the frame is created."
         },
         "width": {
           "type": "number",
@@ -1457,12 +2074,324 @@
         },
         "border": {
           "type": "boolean"
+        },
+        "placement": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "anchor"
+          ],
+          "description": "CR-017 placement (FrameAlignment). fixed: the frame stays where left/top put it, or is aligned with horizontal/vertical (distances in mm from the paper or, with fromMargin, from the margins; read back exactly), optionally on page 2 or 3. line: anchored to the first line of paragraph (0-based), left aligned at horizontal.distanceMm from the body left. character: anchored to character offset (0-based) of paragraph, with an optional basePosition. Ichitaro places line and character frames; their left and top are recorded. Since 0.28.0 (CR-018) a distance may be given in characters (distanceChars) or lines (distanceLines) of an A4 portrait document with the default 40x40 style or a counts style that gives chars and lines; it is converted to mm (0.01mm) at compile time and the edge positions Ichitaro gives are recorded with their difference from the margins plus that distance.",
+          "properties": {
+            "anchor": {
+              "enum": [
+                "fixed",
+                "line",
+                "character"
+              ]
+            },
+            "page": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "paragraph": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 7
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 23
+            },
+            "horizontal": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "align"
+              ],
+              "properties": {
+                "align": {
+                  "enum": [
+                    "left",
+                    "center",
+                    "right"
+                  ]
+                },
+                "distanceMm": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 200
+                },
+                "distanceChars": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 60,
+                  "description": "CR-018: the distance in characters of the document (the body width divided by the characters per line), instead of distanceMm. Fixed frames need fromMargin; a line frame counts from the body left."
+                }
+              }
+            },
+            "vertical": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "align"
+              ],
+              "properties": {
+                "align": {
+                  "enum": [
+                    "top",
+                    "center",
+                    "bottom"
+                  ]
+                },
+                "distanceMm": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 200
+                },
+                "distanceLines": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 60,
+                  "description": "CR-018: the distance in lines of the document (the body height divided by the lines per page), instead of distanceMm. Needs fromMargin."
+                }
+              }
+            },
+            "fromMargin": {
+              "type": "boolean"
+            },
+            "basePosition": {
+              "enum": [
+                "standard",
+                "top",
+                "middle",
+                "bottom"
+              ]
+            }
+          }
+        },
+        "wrap": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode"
+          ],
+          "description": "CR-017 文字配置 around the frame: widest (広い方), both (両側, the default of a new frame), left (左側), right (右側), overlap (重ねる), none (配置しない), with the gap (枠余白, mm) and whether text avoids the decoration (枠飾りをよける).",
+          "properties": {
+            "mode": {
+              "enum": [
+                "widest",
+                "both",
+                "left",
+                "right",
+                "overlap",
+                "none"
+              ]
+            },
+            "gapMm": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 20
+            },
+            "avoidDecoration": {
+              "type": "boolean"
+            }
+          }
+        },
+        "layer": {
+          "enum": [
+            "front",
+            "back",
+            "front-of-text",
+            "behind-text"
+          ],
+          "description": "CR-017 BringFrame: front (最も前面), back (最も背面), front-of-text (文字の前面), behind-text (文字の背面). Ichitaro has no getter for it: recorded, not verified."
+        },
+        "decoration": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "description": "CR-017 frame decoration (FrameDecoration*), read back by the matching getters. A decoration turns border on; border false with a decoration is refused. shape is Ichitaro's decoration kind number (1..21; this tool does not identify the look). Listed sides and corners are on and the others off.",
+          "properties": {
+            "shape": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 21
+            },
+            "line": {
+              "type": "object",
+              "additionalProperties": false,
+              "minProperties": 1,
+              "properties": {
+                "sides": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "maxItems": 4,
+                  "items": {
+                    "enum": [
+                      "top",
+                      "bottom",
+                      "left",
+                      "right"
+                    ]
+                  }
+                },
+                "type": {
+                  "enum": [
+                    "solid",
+                    "dotted"
+                  ]
+                },
+                "widthMm": {
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 5
+                },
+                "color": {
+                  "$ref": "#/$defs/rgb"
+                }
+              }
+            },
+            "corner": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "style"
+              ],
+              "properties": {
+                "style": {
+                  "enum": [
+                    "none",
+                    "round",
+                    "chamfer"
+                  ]
+                },
+                "corners": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "maxItems": 4,
+                  "items": {
+                    "enum": [
+                      "topLeft",
+                      "topRight",
+                      "bottomLeft",
+                      "bottomRight"
+                    ]
+                  }
+                },
+                "radiusMm": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 50
+                }
+              }
+            },
+            "shadow": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "color": {
+                  "$ref": "#/$defs/rgb"
+                },
+                "offsetYMm": {
+                  "type": "number",
+                  "minimum": -20,
+                  "maximum": 20
+                },
+                "offsetXMm": {
+                  "type": "number",
+                  "minimum": -20,
+                  "maximum": 20
+                }
+              }
+            },
+            "background": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "A flat color (FrameDecorationBackColor) or, since 0.41.0 (CR-040), a gradation (FrameDecorationBackGradation); exactly one of them.",
+              "minProperties": 1,
+              "properties": {
+                "color": {
+                  "$ref": "#/$defs/rgb"
+                },
+                "gradation": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "description": "Ichitaro's gradation: kind, the center in % of the frame from the left and the top, the angle in whole degrees, the center and end colors, and optional stops in % from the center. A linear gradation runs from its center line out to both edges (angle 0: left-right, 90: top-bottom).",
+                  "required": [
+                    "kind",
+                    "centerXPercent",
+                    "centerYPercent",
+                    "angle",
+                    "centerColor",
+                    "endColor"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "linear",
+                        "radial",
+                        "box",
+                        "ellipse",
+                        "rectangle"
+                      ]
+                    },
+                    "centerXPercent": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "centerYPercent": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "angle": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 359
+                    },
+                    "centerColor": {
+                      "$ref": "#/$defs/rgb"
+                    },
+                    "endColor": {
+                      "$ref": "#/$defs/rgb"
+                    },
+                    "stops": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 30,
+                      "description": "Colors added between the center and the end, at strictly increasing positions in % from the center.",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "positionPercent",
+                          "color"
+                        ],
+                        "properties": {
+                          "positionPercent": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 99
+                          },
+                          "color": {
+                            "$ref": "#/$defs/rgb"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       },
       "required": [
         "name",
-        "left",
-        "top",
         "width",
         "height",
         "text"
@@ -1654,6 +2583,18 @@
         "bracketOverlap": {
           "type": "boolean",
           "description": "括弧類の重なり処理. false requires pushIn: false."
+        },
+        "westernSpace": {
+          "type": "boolean",
+          "description": "和欧文間スペース (CR-016): whether Ichitaro leaves a space between full-width characters and a run of half-width alphanumerics. On/off only; the amount is not an argument. The new-document default is true."
+        },
+        "westernTight": {
+          "type": "boolean",
+          "description": "欧文密着 (CR-016). The new-document default is true."
+        },
+        "japaneseFontHalfAlnum": {
+          "type": "boolean",
+          "description": "和文フォント半角英数字 (CR-016): half-width alphanumerics in the Japanese font. The new-document default is true; in a document whose western font is the Japanese font (the default), false also removes the space of westernSpace."
         }
       },
       "required": [],
@@ -1723,6 +2664,644 @@
             "unit"
           ],
           "minProperties": 2
+        }
+      },
+      "required": [
+        "text"
+      ]
+    },
+    "baseShift": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "type": "number",
+              "minimum": -176.4,
+              "maximum": 176.4
+            },
+            "unit": {
+              "const": "mm"
+            }
+          },
+          "required": [
+            "value",
+            "unit"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "type": "integer",
+              "minimum": -200,
+              "maximum": 200
+            },
+            "unit": {
+              "const": "percent"
+            }
+          },
+          "required": [
+            "value",
+            "unit"
+          ]
+        }
+      ],
+      "description": "Base shift of every character of the range (CR-022, BaseShift). Positive moves the characters up. mm: -176.4..176.4; percent of the character size: whole numbers -200..200 (Ichitaro stores a fraction such as -30.5 as -30)."
+    },
+    "variants": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "idPattern",
+        "axes"
+      ],
+      "description": "CR-018 (0.28.0): this sample stands for the combinations of its axes, not for itself. Each combination is the sample with every axis value set at the axis path and the id idPattern with each {name} replaced by the value label; it is then validated as an ordinary sample. An entry variant.<name> is added to expected. control adds one more sample: this sample with paths set or removed (a paragraphs document left without any element becomes a text document with the same body). The expanded samples count towards the 200 of the catalog.",
+      "properties": {
+        "idPattern": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 60,
+          "pattern": "^[a-z][a-z0-9{}-]*$(?![\\s\\S])",
+          "description": "The id of each variant, with {name} for the label of each axis value: numbers keep their digits (0.5 becomes 0p5, -2 becomes m2), booleans become on/off, id-like strings stay; other values need labels"
+        },
+        "axes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "path",
+              "values"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]{0,15}$(?![\\s\\S])",
+                "description": "Axis name, used as {name} in idPattern and in the expected entry variant.<name>"
+              },
+              "path": {
+                "type": "string",
+                "minLength": 9,
+                "maxLength": 200,
+                "pattern": "^document(\\.[A-Za-z][A-Za-z0-9]*|\\[[0-9]{1,2}\\])+$(?![\\s\\S])",
+                "description": "A path under document: keys separated by dots and list entries in brackets, such as document.frames[0].placement.horizontal.distanceChars"
+              },
+              "values": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 50,
+                "items": {
+                  "type": [
+                    "string",
+                    "number",
+                    "boolean",
+                    "object",
+                    "array"
+                  ]
+                }
+              },
+              "labels": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 50,
+                "items": {
+                  "$ref": "#/$defs/id"
+                }
+              }
+            }
+          }
+        },
+        "control": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "set": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "path",
+                  "value"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "minLength": 9,
+                    "maxLength": 200,
+                    "pattern": "^document(\\.[A-Za-z][A-Za-z0-9]*|\\[[0-9]{1,2}\\])+$(?![\\s\\S])",
+                    "description": "A path under document: keys separated by dots and list entries in brackets, such as document.frames[0].placement.horizontal.distanceChars"
+                  },
+                  "value": {
+                    "type": [
+                      "string",
+                      "number",
+                      "boolean",
+                      "object",
+                      "array"
+                    ]
+                  }
+                }
+              }
+            },
+            "remove": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "type": "string",
+                "minLength": 9,
+                "maxLength": 200,
+                "pattern": "^document(\\.[A-Za-z][A-Za-z0-9]*|\\[[0-9]{1,2}\\])+$(?![\\s\\S])",
+                "description": "A path under document: keys separated by dots and list entries in brackets, such as document.frames[0].placement.horizontal.distanceChars"
+              }
+            }
+          }
+        }
+      }
+    },
+    "references": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 14,
+      "uniqueItems": true,
+      "items": {
+        "oneOf": [
+          {
+            "enum": [
+              "word",
+              "odt",
+              "rtf",
+              "html",
+              "text-utf8",
+              "text-sjis",
+              "text-jis",
+              "text-euc",
+              "text-unicode",
+              "page-images",
+              "jtd-ver7",
+              "jtd-ver6",
+              "jtd-ver5",
+              "jtd-ver4"
+            ],
+            "description": "word: MS-Word形式 (SaveDocument format 20; Ichitaro 2026 writes RTF into document.doc, there is no DOCX format in the macros). odt: OpenDocument (22). rtf (15). html: UTF-8 (16). text-utf8, text-sjis, text-jis, text-euc, text-unicode: テキスト形式 (10) in that code set. page-images: SaveAsImageHTML, one PNG per page at 100% (96 dpi). jtd-ver7, jtd-ver6, jtd-ver5, jtd-ver4: the older Ichitaro formats (70, 60, 50, 40; .jfw, .jbw, .jaw, .jsw). Ver4 to Ver6 refuse a document with a fixed frame or with text overflowing a ruled cell."
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "page-images"
+              },
+              "scalePercent": {
+                "type": "integer",
+                "minimum": 25,
+                "maximum": 400,
+                "description": "Image size against the paper (対用紙比率): the image is the paper at 96 dpi × scalePercent / 100. Default 100 (A4: 794 × 1123 px)."
+              },
+              "format": {
+                "enum": [
+                  "png",
+                  "jpeg",
+                  "gif"
+                ],
+                "description": "Image file format (画像ﾌｧｲﾙ形式). Default png."
+              }
+            }
+          }
+        ]
+      },
+      "description": "CR-023 (0.30.0): Ichitaro's own exports of the saved JTD, handed back as references. One separate macro run after the sample is verified: for each reference the JTD is opened again (WarningMode(0)), written, and closed without saving, each in a try of its own; the JTD's SHA-256 must be unchanged. Each reference is a folder <kind>/ (document.<ext>, or page001.png and page001.htm per page); a refused export is recorded with Ichitaro's message (status failed) and makes the run not ok, but the next reference still runs."
+    },
+    "picture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "image",
+        "width",
+        "height"
+      ],
+      "description": "CR-020 (0.31.0): a picture frame (図枠). The tool generates the image (a flat color with grid lines, never a photograph), writes it beside the macro and inserts it with InsertPicture; Ichitaro embeds it in the JTD. A picture comes in at 96 dpi (pixels x 25.4 / 96 mm), so without widthPx and heightPx the image is made at the pixel size of width x height; with them it is zoomed (ZoomFrame, whole percent per axis, 10..400%) to width x height. The frame name, page, size (within 2 mm), anchor, FrameAlignment values, wrap pattern, similar and avoidPattern (GetPicture) and the image file name are read back before save and after reopen. Horizontal documents only.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Picture name (shared with the frame names of the document): 1..32 characters, a lowercase letter a-z first, then a-z, 0-9 or hyphens",
+          "pattern": "^[a-z][a-z0-9-]{0,31}$(?![\\s\\S])"
+        },
+        "image": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "generate"
+          ],
+          "properties": {
+            "generate": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "The generated image: a flat color with darker grid lines every gridPx pixels and a 2-pixel border of the line color.",
+              "properties": {
+                "widthPx": {
+                  "type": "integer",
+                  "minimum": 8,
+                  "maximum": 2000,
+                  "description": "Image width in pixels. Default: the pixels of width at 96 dpi (no zoom). Give widthPx and heightPx together."
+                },
+                "heightPx": {
+                  "type": "integer",
+                  "minimum": 8,
+                  "maximum": 2000,
+                  "description": "Image height in pixels. Default: the pixels of height at 96 dpi."
+                },
+                "color": {
+                  "$ref": "#/$defs/rgb"
+                },
+                "grid": {
+                  "type": "boolean",
+                  "description": "Grid lines (default true)."
+                },
+                "gridPx": {
+                  "type": "integer",
+                  "minimum": 4,
+                  "maximum": 400,
+                  "description": "Grid step in pixels (default 25)."
+                },
+                "format": {
+                  "enum": [
+                    "bmp",
+                    "png"
+                  ],
+                  "description": "File format (default bmp). Ichitaro accepted both on the real machine."
+                }
+              }
+            }
+          }
+        },
+        "left": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 205,
+          "description": "Fixed pictures at left/top only: the left edge (MoveFrame)."
+        },
+        "top": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 292,
+          "description": "Fixed pictures at left/top only: the top edge (MoveFrame)."
+        },
+        "width": {
+          "type": "number",
+          "minimum": 5,
+          "maximum": 150
+        },
+        "height": {
+          "type": "number",
+          "minimum": 5,
+          "maximum": 150
+        },
+        "placement": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "anchor"
+          ],
+          "description": "CR-020 placement of a picture. fixed: at left/top (MoveFrame), or aligned with horizontal/vertical (FrameAlignment; distances in mm from the paper or, with fromMargin, from the margins), page 1 only. line: anchored to the first line of paragraph (0-based); horizontal.align left with distanceMm (or distanceChars) from the body left, or center (行中央, no distance); vertical.align top with distanceMm (or distanceLines) below the line's top. character: anchored to character offset (0-based) of paragraph, with an optional basePosition. Ichitaro places line and character pictures; their left and top are recorded, and the FrameAlignment values are read back exactly.",
+          "properties": {
+            "anchor": {
+              "enum": [
+                "fixed",
+                "line",
+                "character"
+              ]
+            },
+            "page": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1
+            },
+            "paragraph": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 7
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 23
+            },
+            "horizontal": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "align"
+              ],
+              "properties": {
+                "align": {
+                  "enum": [
+                    "left",
+                    "center",
+                    "right"
+                  ]
+                },
+                "distanceMm": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 200
+                },
+                "distanceChars": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 60,
+                  "description": "CR-018: the distance in characters of the document (the body width divided by the characters per line), instead of distanceMm. Fixed frames need fromMargin; a line frame counts from the body left."
+                }
+              }
+            },
+            "vertical": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "align"
+              ],
+              "properties": {
+                "align": {
+                  "enum": [
+                    "top",
+                    "center",
+                    "bottom"
+                  ]
+                },
+                "distanceMm": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 200
+                },
+                "distanceLines": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 60,
+                  "description": "CR-018: the distance in lines of the document (the body height divided by the lines per page), instead of distanceMm. Needs fromMargin."
+                }
+              }
+            },
+            "fromMargin": {
+              "type": "boolean"
+            },
+            "basePosition": {
+              "enum": [
+                "standard",
+                "top",
+                "middle",
+                "bottom"
+              ]
+            }
+          }
+        },
+        "wrap": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode"
+          ],
+          "description": "CR-020 文字配置 (as for frames: widest, both, left, right, overlap, none) with the gap (枠余白, mm), the 文字よけパターン (InsertPicture), whether the pattern is scaled to the picture (similar, 相似形, default true) and whether text avoids the pattern (avoidPattern, 型よけ, default true). Without wrap the picture gets pattern none, similar and avoidPattern on, and the 文字配置 Ichitaro gives (both).",
+          "properties": {
+            "mode": {
+              "enum": [
+                "widest",
+                "both",
+                "left",
+                "right",
+                "overlap",
+                "none"
+              ]
+            },
+            "gapMm": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 20
+            },
+            "pattern": {
+              "enum": [
+                "none",
+                "contour",
+                "triangle",
+                "inverted-triangle",
+                "rectangle",
+                "rounded-rectangle",
+                "circle",
+                "cloud",
+                "star",
+                "moon",
+                "flower",
+                "heart",
+                "diamond",
+                "fish",
+                "explosion",
+                "spiky"
+              ],
+              "description": "文字よけパターン 0..15 (なし・輪郭に沿って・三角形・逆三角形・四角形・角丸四角形・円・雲・星・月・花・ハート・ダイヤ・魚・爆発・いがいが). The pattern also masks the picture (circle draws it as a circle)."
+            },
+            "similar": {
+              "type": "boolean"
+            },
+            "avoidPattern": {
+              "type": "boolean"
+            }
+          }
+        },
+        "layer": {
+          "enum": [
+            "front",
+            "back",
+            "front-of-text",
+            "behind-text"
+          ],
+          "description": "CR-017 BringFrame: front (最も前面), back (最も背面), front-of-text (文字の前面), behind-text (文字の背面). Ichitaro has no getter for it: recorded, not verified."
+        }
+      }
+    },
+    "pageStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "paper",
+        "orientation",
+        "marginsMm"
+      ],
+      "description": "CR-021 (0.32.0): a named page style (ページスタイル), registered with AddPageStyleMode, PageStylePaper, PageStyleMargin, PageStyleLayout and AddPageStyle. Read back at every paragraph it applies to with GetPageStylePaper / Margin / Layout, before save and after reopen.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16,
+          "pattern": "^[^\\s\\p{C}\\p{M}\"]{1,16}$(?![\\s\\S])",
+          "description": "A name of 1..16 characters without spaces, control characters or double quotes."
+        },
+        "paper": {
+          "enum": [
+            "A3",
+            "A4",
+            "A5",
+            "B4",
+            "B5"
+          ]
+        },
+        "orientation": {
+          "enum": [
+            "portrait",
+            "landscape"
+          ]
+        },
+        "marginsMm": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "top",
+            "bottom",
+            "left",
+            "right"
+          ],
+          "properties": {
+            "top": {
+              "type": "number",
+              "minimum": 5,
+              "maximum": 80
+            },
+            "bottom": {
+              "type": "number",
+              "minimum": 5,
+              "maximum": 80
+            },
+            "left": {
+              "type": "number",
+              "minimum": 5,
+              "maximum": 80
+            },
+            "right": {
+              "type": "number",
+              "minimum": 5,
+              "maximum": 80
+            }
+          }
+        },
+        "chars": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 80,
+          "description": "Characters per line (字数); give chars and lines together. Without them the page style keeps the layout Ichitaro gives it."
+        },
+        "lines": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 60,
+          "description": "Lines per page (行数)."
+        }
+      }
+    },
+    "pageStyleSwitch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "paragraph",
+        "style"
+      ],
+      "description": "CR-021: from this paragraph (0-based, at least 1) to the document end, the named page style applies (PageStyle on a paragraph range), or the document style again with style null (CancelPageStyle). The paragraph starts a new page. A later switch overrides from its own paragraph; switches are given in paragraph order and each must change the style.",
+      "properties": {
+        "paragraph": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7
+        },
+        "style": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 16,
+          "description": "A pageStyles name, or null for the document style."
+        }
+      }
+    },
+    "sheet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "caption",
+        "text"
+      ],
+      "properties": {
+        "caption": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16,
+          "pattern": "^[^\\s\\p{C}\\p{M}\"]{1,16}$(?![\\s\\S])",
+          "description": "The sheet tab caption (タブ文字列), unique in the document."
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600,
+          "description": "1..8 lines (LF-separated) of 1..60 characters without tabs or leading and trailing spaces; the sheet is added from a UTF-8 text file with these lines (AddSheet, text format)."
+        }
+      }
+    },
+    "sheets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "added"
+      ],
+      "description": "CR-021 (0.32.0): sheets beside the main sheet (which holds the document text). Each added sheet comes from a text file the tool writes (AddSheet with the text format), gets its caption (CurrentSheetItem), and is read back (GetSheetCount, GetCurrentSheetItem, GetString) before save and after reopen. With --pdf, a document with sheets also gets one PDF per sheet (as a PDF Catalog makes them).",
+      "properties": {
+        "mainCaption": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16,
+          "pattern": "^[^\\s\\p{C}\\p{M}\"]{1,16}$(?![\\s\\S])",
+          "description": "The main sheet's caption (default: Ichitaro's, Sheet1)."
+        },
+        "added": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/$defs/sheet"
+          }
+        },
+        "current": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4,
+          "description": "The sheet current when saving, counted from the left (1 = the main sheet, the default); the reopened document must open on it."
+        }
+      }
+    },
+    "trailingParagraph": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]+$(?![\\s\\S])",
+          "description": "1..200 BMP characters without whitespace, combining marks or characters of Unicode category C. A long paragraph wraps over several lines."
         }
       },
       "required": [

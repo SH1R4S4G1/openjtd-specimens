@@ -1,6 +1,6 @@
 {
   "name": "openjtd-specimens",
-  "version": "0.22.4",
+  "version": "0.58.1",
   "private": true,
   "license": "Apache-2.0",
   "description": "Unofficial tool that makes controlled JTD and PDF specimens with Ichitaro 2026 for OpenJTD, from declarative Sample Catalogs",
@@ -13,7 +13,11 @@
     "ichitaro-macro": "./bin/ichitaro-macro.mjs",
     "ichitaro-coverage": "./bin/ichitaro-coverage.mjs",
     "ichitaro-observe": "./bin/ichitaro-observe.mjs",
-    "ichitaro-catalog": "./bin/ichitaro-catalog.mjs"
+    "ichitaro-catalog": "./bin/ichitaro-catalog.mjs",
+    "ichitaro-request": "./bin/ichitaro-request.mjs",
+    "ichitaro-package": "./bin/ichitaro-package.mjs",
+    "ichitaro-pdf": "./bin/ichitaro-pdf.mjs",
+    "ichitaro-resave": "./bin/ichitaro-resave.mjs"
   },
   "scripts": {
     "generate:capabilities": "node scripts/generate-capabilities.mjs",

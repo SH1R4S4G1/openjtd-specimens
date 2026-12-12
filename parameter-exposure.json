@@ -10,6 +10,14 @@
       "note": "対応する最終属性を指定"
     },
     {
+      "capability": "plain-text",
+      "parameter": "trailingParagraphs",
+      "status": "public",
+      "definition": "textDocument",
+      "field": "trailingBlankLines",
+      "note": "本文の最後の段落の後ろの空の段落（CR-039、0〜5）。罫線表では canvas.trailing と同じ数。その段落と文書の終わりのページを読み戻す"
+    },
+    {
       "capability": "document-footnote",
       "parameter": "trial.text",
       "status": "internal-only",
@@ -165,6 +173,14 @@
       "note": "段組を適用する段落範囲（0始まり、両端を含む）。省略時は文書全体"
     },
     {
+      "capability": "document-columns-body",
+      "parameter": "sample.columnBreaks",
+      "status": "public",
+      "definition": "paragraphsDocument",
+      "field": "breaks",
+      "note": "段落の頭の改段（column→InsertColumns）・改ページ（page→InsertPage）。beforeParagraph は 0 始まりの段落（CR-036）"
+    },
+    {
       "capability": "paragraph-tabs",
       "parameter": "target.id",
       "status": "fixed",
@@ -208,7 +224,7 @@
       "status": "public",
       "definition": "paragraphFormat",
       "field": "tabs",
-      "note": "positions。タブ種類は左揃え固定で未検証"
+      "note": "positions"
     },
     {
       "capability": "paragraph-tabs",
@@ -217,6 +233,26 @@
       "definition": "paragraphFormat",
       "field": "tabs",
       "note": "mm→1、columns→101"
+    },
+    {
+      "capability": "paragraph-tabs",
+      "parameter": "operation.amount",
+      "status": "fixed",
+      "note": "改行幅専用。タブでは使わない"
+    },
+    {
+      "capability": "paragraph-tabs",
+      "parameter": "operation.basis",
+      "status": "fixed",
+      "note": "改行幅専用。タブでは使わない"
+    },
+    {
+      "capability": "paragraph-tabs",
+      "parameter": "operation.kinds",
+      "status": "public",
+      "definition": "paragraphFormat",
+      "field": "tabs",
+      "note": "kinds（CR-030）: left→1、center→2、right→3、decimal→4。省略は左。getter がないので記録だけ"
     },
     {
       "capability": "keisen-table-structure",
@@ -399,6 +435,28 @@
       "note": "mm→1、percent→100"
     },
     {
+      "capability": "character-base-shift",
+      "parameter": "mode",
+      "status": "fixed",
+      "note": "setのみ。変更・解除の操作履歴は外部要求に公開しない"
+    },
+    {
+      "capability": "character-base-shift",
+      "parameter": "value",
+      "status": "public",
+      "definition": "baseShift",
+      "field": "value",
+      "note": "上が正。percentは整数のみ（CR-022）"
+    },
+    {
+      "capability": "character-base-shift",
+      "parameter": "unit",
+      "status": "public",
+      "definition": "baseShift",
+      "field": "unit",
+      "note": "mm→1、percent→100"
+    },
+    {
       "capability": "closely-spacing",
       "parameter": "mode",
       "status": "fixed",
@@ -485,6 +543,22 @@
       "definition": "ruby",
       "field": "placement",
       "note": "above→1、below→2"
+    },
+    {
+      "capability": "ruby",
+      "parameter": "fontName",
+      "status": "public",
+      "definition": "ruby",
+      "field": "fontName",
+      "note": "ふりがなの書体名（Rubyの5番目の引数）。省略時は呼出から省き標準（CR-015）"
+    },
+    {
+      "capability": "ruby",
+      "parameter": "color",
+      "status": "public",
+      "definition": "ruby",
+      "field": "color",
+      "note": "ふりがなの文字色RxxGxxBxx（Rubyの8番目の引数）。省略時は呼出から省き標準（CR-015）"
     },
     {
       "capability": "character-decoration",
@@ -582,17 +656,67 @@
     },
     {
       "capability": "character-font",
-      "parameter": "mode",
+      "parameter": "fontName.mode",
       "status": "fixed",
       "note": "setのみ。変更・解除の操作履歴は外部要求に公開しない"
     },
     {
       "capability": "character-font",
-      "parameter": "value",
+      "parameter": "fontName.value",
       "status": "public",
       "definition": "fontName",
       "field": "name",
       "note": "対応する最終属性を指定"
+    },
+    {
+      "capability": "character-font",
+      "parameter": "westernFont.mode",
+      "status": "fixed",
+      "note": "setのみ。変更・解除の操作履歴は外部要求に公開しない"
+    },
+    {
+      "capability": "character-font",
+      "parameter": "westernFont.value",
+      "status": "public",
+      "definition": "fontName",
+      "field": "westernName",
+      "note": "欧文の書体名、または 10（和文フォント）。半角の字の範囲だけ（CR-045）"
+    },
+    {
+      "capability": "character-font",
+      "parameter": "westernFont.japaneseName",
+      "status": "public",
+      "definition": "fontName",
+      "field": "name",
+      "note": "westernName 10 のときの和文の書体（Font(和文,,10)）（CR-045）"
+    },
+    {
+      "capability": "tate-chu-yoko",
+      "parameter": "mode",
+      "status": "fixed",
+      "note": "setのみ。変更・解除の操作履歴は外部要求に公開しない"
+    },
+    {
+      "capability": "emphasis-mark",
+      "parameter": "mode",
+      "status": "fixed",
+      "note": "setのみ。変更・解除の操作履歴は外部要求に公開しない"
+    },
+    {
+      "capability": "emphasis-mark",
+      "parameter": "value",
+      "status": "public",
+      "definition": "emphasisMark",
+      "field": "kind",
+      "note": "傍点の種類 1（｀）・2（・）"
+    },
+    {
+      "capability": "emphasis-mark",
+      "parameter": "color",
+      "status": "public",
+      "definition": "emphasisMark",
+      "field": "color",
+      "note": "範囲の文字色（傍点はこの色で描かれる。飾り色ではない）"
     },
     {
       "capability": "character-border",
@@ -619,68 +743,139 @@
     {
       "capability": "body-keisen",
       "parameter": "canvas.rows",
-      "status": "internal-only",
-      "note": "独立した本文罫線の外部要求は未公開"
+      "status": "fixed",
+      "note": "空白観測キャンバスの大きさは、いちばん遠い点の後に余白 1 行・1 桁を残してコンパイラが決定"
     },
     {
       "capability": "body-keisen",
       "parameter": "canvas.columns",
-      "status": "internal-only",
-      "note": "独立した本文罫線の外部要求は未公開"
+      "status": "fixed",
+      "note": "空白観測キャンバスの大きさは、いちばん遠い点の後に余白 1 行・1 桁を残してコンパイラが決定"
     },
     {
       "capability": "body-keisen",
       "parameter": "canvas.leading",
       "status": "internal-only",
-      "note": "独立した本文罫線の外部要求は未公開"
+      "note": "本文罫線の文書は表の前の段落と改行幅を持たない"
+    },
+    {
+      "capability": "body-keisen",
+      "parameter": "canvas.lineSpacing",
+      "status": "internal-only",
+      "note": "本文罫線の文書は表の前の段落と改行幅を持たない"
+    },
+    {
+      "capability": "body-keisen",
+      "parameter": "canvas.paged",
+      "status": "internal-only",
+      "note": "本文罫線の文書は表の前の段落と改行幅を持たない"
+    },
+    {
+      "capability": "body-keisen",
+      "parameter": "canvas.trailing",
+      "status": "internal-only",
+      "note": "本文罫線の文書は表の前の段落と改行幅を持たない"
+    },
+    {
+      "capability": "body-keisen",
+      "parameter": "canvas.following",
+      "status": "internal-only",
+      "note": "本文罫線の文書は表の前の段落と改行幅を持たない"
+    },
+    {
+      "capability": "body-keisen",
+      "parameter": "canvas.cursor",
+      "status": "public",
+      "definition": "bodyRulesDocument",
+      "field": [
+        "cursorColumn",
+        "cursorRow"
+      ],
+      "note": "罫線モードのカーソル位置（CR-047）。半角・通常（既定）のときは付けない。位置は全角でも半角の桁と本文の行で数える"
     },
     {
       "capability": "body-keisen",
       "parameter": "line.type",
-      "status": "internal-only",
-      "note": "独立した本文罫線の外部要求は未公開"
+      "status": "public",
+      "definition": "bodyRulesDocument",
+      "field": "rules",
+      "note": "規則ごとに 1 つの line 操作へ変換"
     },
     {
       "capability": "body-keisen",
       "parameter": "line.mode",
-      "status": "internal-only",
-      "note": "独立した本文罫線の外部要求は未公開"
+      "status": "fixed",
+      "note": "draw（最終状態。変更・消去の履歴は内部 Recipe のみ）"
     },
     {
       "capability": "body-keisen",
       "parameter": "line.from",
-      "status": "internal-only",
-      "note": "独立した本文罫線の外部要求は未公開"
+      "status": "public",
+      "definition": "bodyRule",
+      "field": "from",
+      "note": "線の端（ページ 1 の行と半角の桁）"
     },
     {
       "capability": "body-keisen",
       "parameter": "line.to",
-      "status": "internal-only",
-      "note": "独立した本文罫線の外部要求は未公開"
+      "status": "public",
+      "definition": "bodyRule",
+      "field": "to",
+      "note": "線の端（from と同じ行か同じ桁）"
     },
     {
       "capability": "body-keisen",
       "parameter": "line.lineType",
-      "status": "internal-only",
-      "note": "独立した本文罫線の外部要求は未公開"
+      "status": "public",
+      "definition": "bodyRule",
+      "field": "lineType",
+      "note": "罫線表と同じ Keisen の線種 1..15"
     },
     {
       "capability": "body-keisen",
       "parameter": "line.color",
-      "status": "internal-only",
-      "note": "独立した本文罫線の外部要求は未公開"
+      "status": "public",
+      "definition": "bodyRule",
+      "field": "color",
+      "note": "対応する最終属性を指定"
     },
     {
       "capability": "body-keisen",
       "parameter": "point.row",
-      "status": "internal-only",
-      "note": "独立した本文罫線の外部要求は未公開"
+      "status": "public",
+      "definition": "bodyRulePoint",
+      "field": "row",
+      "note": "対応する最終属性を指定"
     },
     {
       "capability": "body-keisen",
       "parameter": "point.column",
+      "status": "public",
+      "definition": "bodyRulePoint",
+      "field": "column",
+      "note": "対応する最終属性を指定"
+    },
+    {
+      "capability": "body-keisen",
+      "parameter": "cursor.column",
+      "status": "public",
+      "definition": "bodyRulesDocument",
+      "field": "cursorColumn",
+      "note": "half-width→2、full-width→1（KeisenMode の 1 つ目の引数）。全角では縦の線が半角の桁の右の端に来る"
+    },
+    {
+      "capability": "body-keisen",
+      "parameter": "cursor.row",
+      "status": "public",
+      "definition": "bodyRulesDocument",
+      "field": "cursorRow",
+      "note": "normal→1、between-lines→2（KeisenMode の 2 つ目の引数）。行間では横の線が行の間に来る。3 つ目（引き方）はいつも 1（自由）"
+    },
+    {
+      "capability": "body-keisen",
+      "parameter": "cursor.columnLines",
       "status": "internal-only",
-      "note": "独立した本文罫線の外部要求は未公開"
+      "note": "縦の線ごとのカーソル位置（CR-048）は罫線表だけ。本文罫線は文書全体の 1 つの位置で引く"
     },
     {
       "capability": "keisen-table",
@@ -699,8 +894,55 @@
       "parameter": "canvas.leading",
       "status": "public",
       "definition": "tableDocument",
-      "field": "leadingParagraphs",
-      "note": "表の前の本文の段落（CR-009）。表と座標を、段落が占める行の分（折り返しを含む。実行時に読む）だけ下へずらす"
+      "field": [
+        "leadingParagraphs",
+        "blankLinesBefore"
+      ],
+      "note": "blankLinesBefore（CR-029）は空の段落として後ろに足す。表の前の本文の段落（CR-009）。表と座標を、段落が占める行の分（折り返しを含む。実行時に読む）だけ下へずらす"
+    },
+    {
+      "capability": "keisen-table",
+      "parameter": "canvas.lineSpacing",
+      "status": "public",
+      "definition": "tableDocument",
+      "field": "lineSpacing",
+      "note": "本文の行ごとの改行幅（CR-027）。表の行・表の外の段落のどちらにも付く"
+    },
+    {
+      "capability": "keisen-table",
+      "parameter": "canvas.paged",
+      "status": "public",
+      "definition": "tableDocument",
+      "field": "allowPageBreak",
+      "note": "表が 2 ページ目へ続いてよい（CR-029）。表の行を段落としてたどる"
+    },
+    {
+      "capability": "keisen-table",
+      "parameter": "canvas.trailing",
+      "status": "public",
+      "definition": "tableDocument",
+      "field": "blankLinesAfter",
+      "note": "表の最後の行（文書の終わり）の後ろの空の段落（CR-039、0〜5）。その段落と文書の終わりのページを読み戻す"
+    },
+    {
+      "capability": "keisen-table",
+      "parameter": "canvas.following",
+      "status": "public",
+      "definition": "tableDocument",
+      "field": "trailingParagraphs",
+      "note": "表の後ろの字のある本文の段落（CR-046）。本文と一緒に表より先に入れ、字ごとと文書の終わりを読み戻す。内部の trailingParagraphs（CR-039 の空の段落）とは別"
+    },
+    {
+      "capability": "keisen-table",
+      "parameter": "canvas.cursor",
+      "status": "public",
+      "definition": "tableDocument",
+      "field": [
+        "cursorColumn",
+        "cursorRow",
+        "columnLineCursors"
+      ],
+      "note": "罫線モードのカーソル位置（CR-047）。半角・通常（既定）のときは付けない。位置は全角でも半角の桁と本文の行で数える。columnLineCursors（CR-048）があれば、いつも付ける"
     },
     {
       "capability": "keisen-table",
@@ -728,6 +970,78 @@
     },
     {
       "capability": "keisen-table",
+      "parameter": "lineSpacing.line",
+      "status": "public",
+      "definition": "tableLineSpacing",
+      "field": "line",
+      "note": "ページ1の本文の行の番号（文書の頭から。行を含む段落に付く）"
+    },
+    {
+      "capability": "keisen-table",
+      "parameter": "lineSpacing.value",
+      "status": "public",
+      "definition": "tableLineSpacing",
+      "field": "type",
+      "note": "CR-022 の改行幅種類（1〜7、free は 100）"
+    },
+    {
+      "capability": "keisen-table",
+      "parameter": "lineSpacing.amount",
+      "status": "public",
+      "definition": "tableLineSpacing",
+      "field": "amount",
+      "note": "対応する最終属性を指定"
+    },
+    {
+      "capability": "keisen-table",
+      "parameter": "lineSpacing.unit",
+      "status": "public",
+      "definition": "tableLineSpacing",
+      "field": "unit",
+      "note": "mm は 1、percent は 100"
+    },
+    {
+      "capability": "keisen-table",
+      "parameter": "lineSpacing.control",
+      "status": "public",
+      "definition": "tableLineSpacing",
+      "field": "type",
+      "note": "wider・narrower は LineSpacingControl の 1・2（［改行幅］の「広く」「せまく」）"
+    },
+    {
+      "capability": "keisen-table",
+      "parameter": "ruleGap.type",
+      "status": "public",
+      "definition": "tableDocument",
+      "field": "ruleGaps",
+      "note": "横の線の一部を消す（CR-027）。ほかの操作の後に罫線モードの消去で"
+    },
+    {
+      "capability": "keisen-table",
+      "parameter": "ruleGap.row",
+      "status": "public",
+      "definition": "tableRuleGap",
+      "field": "rule",
+      "note": "横の線の番号（0 が上）から境界の行へ"
+    },
+    {
+      "capability": "keisen-table",
+      "parameter": "ruleGap.from",
+      "status": "public",
+      "definition": "tableRuleGap",
+      "field": "from",
+      "note": "表の左の線からの半角の桁"
+    },
+    {
+      "capability": "keisen-table",
+      "parameter": "ruleGap.to",
+      "status": "public",
+      "definition": "tableRuleGap",
+      "field": "to",
+      "note": "表の左の線からの半角の桁"
+    },
+    {
+      "capability": "keisen-table",
       "parameter": "table.type",
       "status": "fixed",
       "note": "table"
@@ -750,9 +1064,10 @@
       "definition": "tableDocument",
       "field": [
         "columns",
-        "columnWidths"
+        "columnWidths",
+        "leftOffset"
       ],
-      "note": "列数と列幅（半角単位・偶数）から罫線境界列へ変換"
+      "note": "列数と列幅（半角単位・偶数）と左の線の半角の桁（CR-010、省略は今の桁 2）から罫線境界列へ変換"
     },
     {
       "capability": "keisen-table",
@@ -847,6 +1162,92 @@
       "definition": "tableCell",
       "field": "text",
       "note": "最終状態のセル文字。結合後のセル幅から決まる文字数上限を検査。置換・消去の履歴は内部Recipeのみ"
+    },
+    {
+      "capability": "keisen-table",
+      "parameter": "tableText.size",
+      "status": "public",
+      "definition": "tableCell",
+      "field": "sizePt",
+      "note": "セル文字の文字サイズ（CR-034、6〜36pt）。打った後に範囲を選んで CharacterAttribute で付け、字ごとに読み戻す"
+    },
+    {
+      "capability": "keisen-table",
+      "parameter": "tableEvenly.type",
+      "status": "fixed",
+      "note": "tableEvenly"
+    },
+    {
+      "capability": "keisen-table",
+      "parameter": "tableEvenly.cell",
+      "status": "public",
+      "definition": "tableCell",
+      "field": "annotations",
+      "note": "均等割付を付けるセル（CR-046）。セルの字を入れた後に付ける"
+    },
+    {
+      "capability": "keisen-table",
+      "parameter": "tableEvenly.start",
+      "status": "public",
+      "definition": "range",
+      "field": "start",
+      "note": "セルの字の中の位置"
+    },
+    {
+      "capability": "keisen-table",
+      "parameter": "tableEvenly.end",
+      "status": "public",
+      "definition": "range",
+      "field": "end",
+      "note": "セルの字の中の位置"
+    },
+    {
+      "capability": "keisen-table",
+      "parameter": "tableEvenly.width",
+      "status": "public",
+      "definition": "evenly",
+      "field": "width",
+      "note": "半角の桁の整数。範囲の前後の字と合わせてセルの中に収まること"
+    },
+    {
+      "capability": "keisen-table",
+      "parameter": "tableEvenly.unit",
+      "status": "public",
+      "definition": "evenly",
+      "field": "unit",
+      "note": "character→101（カラム）だけ"
+    },
+    {
+      "capability": "keisen-table",
+      "parameter": "following.text",
+      "status": "public",
+      "definition": "trailingParagraph",
+      "field": "text",
+      "note": "対応する最終属性を指定"
+    },
+    {
+      "capability": "keisen-table",
+      "parameter": "cursor.column",
+      "status": "public",
+      "definition": "tableDocument",
+      "field": "cursorColumn",
+      "note": "half-width→2、full-width→1（KeisenMode の 1 つ目の引数）。全角では縦の線が半角の桁の右の端に来る"
+    },
+    {
+      "capability": "keisen-table",
+      "parameter": "cursor.row",
+      "status": "public",
+      "definition": "tableDocument",
+      "field": "cursorRow",
+      "note": "normal→1、between-lines→2（KeisenMode の 2 つ目の引数）。行間では横の線が行の間に来る。3 つ目（引き方）はいつも 1（自由）"
+    },
+    {
+      "capability": "keisen-table",
+      "parameter": "cursor.columnLines",
+      "status": "public",
+      "definition": "tableDocument",
+      "field": "columnLineCursors",
+      "note": "縦の線ごとの列位置（CR-048）。左から順に列の数 + 1 個、half-width→2、full-width→1（線ごとの KeisenMode の 1 つ目の引数）。column の代わり。横の線は両端の線のちょうど上で終わるように引く（両端が違えば 2 つに分ける）"
     },
     {
       "capability": "keisen-table",
@@ -1002,7 +1403,7 @@
       "capability": "paragraph-attribute",
       "parameter": "operation.attribute",
       "status": "fixed",
-      "note": "alignment／indent／spacingの指定からalignment・indent・paragraphSpacingを構成。単成分の内部属性は履歴試験用"
+      "note": "alignment／indent／spacing／lineSpacing／basePositionの指定からalignment・indent・paragraphSpacing・lineSpacing・basePositionを構成。単成分の内部属性は履歴試験用"
     },
     {
       "capability": "paragraph-attribute",
@@ -1018,9 +1419,12 @@
       "field": [
         "alignment",
         "indent",
-        "spacing"
+        "spacing",
+        "lineSpacing",
+        "basePosition",
+        "characterSize"
       ],
-      "note": "left→1、center→2、right→3、distributed→10。indent・spacingの各成分も同じ値へ対応"
+      "note": "characterSize.points は段落文字サイズ（CR-033）。left→1、center→2、right→3、distributed→10。indent・spacingの各成分も同じ値へ対応。lineSpacing.type: 3/4→1、2/3→2、1/2→3、1/3→4、1/4→5、0→6、ruby→7、free→100（CR-022）。basePosition: bottom→1、middle→2、top→3（CR-022）"
     },
     {
       "capability": "paragraph-attribute",
@@ -1029,9 +1433,32 @@
       "definition": "paragraphFormat",
       "field": [
         "indent",
-        "spacing"
+        "spacing",
+        "lineSpacing"
       ],
-      "note": "indent: mm→1、columns→101／spacing: mm→1、percent→100"
+      "note": "indent: mm→1、columns→101／spacing・lineSpacing: mm→1、percent→100"
+    },
+    {
+      "capability": "paragraph-attribute",
+      "parameter": "operation.amount",
+      "status": "public",
+      "definition": "paragraphFormat",
+      "field": "lineSpacing",
+      "note": "lineSpacing.amount（freeのときの改行幅、CR-022）"
+    },
+    {
+      "capability": "paragraph-attribute",
+      "parameter": "operation.basis",
+      "status": "public",
+      "definition": "paragraphFormat",
+      "field": "lineSpacing",
+      "note": "lineSpacing.basis: total→2（行合計、mmのみ。LineSpacing(8,<mm>,2)）。per-lineと省略は1行（引数なし）"
+    },
+    {
+      "capability": "paragraph-attribute",
+      "parameter": "operation.kinds",
+      "status": "fixed",
+      "note": "タブ専用。段落の属性では使わない"
     },
     {
       "capability": "paragraph-decoration",
@@ -1078,6 +1505,24 @@
     {
       "capability": "paragraph-decoration",
       "parameter": "operation.unit",
+      "status": "internal-only",
+      "note": "段落飾りの線種・線色・塗り濃度／パターンを単属性の内部Recipeで試作。getterがなくsaved・要画面確認のまま保持し、検証済みにはしない。外部非公開"
+    },
+    {
+      "capability": "paragraph-decoration",
+      "parameter": "operation.amount",
+      "status": "internal-only",
+      "note": "段落飾りの線種・線色・塗り濃度／パターンを単属性の内部Recipeで試作。getterがなくsaved・要画面確認のまま保持し、検証済みにはしない。外部非公開"
+    },
+    {
+      "capability": "paragraph-decoration",
+      "parameter": "operation.basis",
+      "status": "internal-only",
+      "note": "段落飾りの線種・線色・塗り濃度／パターンを単属性の内部Recipeで試作。getterがなくsaved・要画面確認のまま保持し、検証済みにはしない。外部非公開"
+    },
+    {
+      "capability": "paragraph-decoration",
+      "parameter": "operation.kinds",
       "status": "internal-only",
       "note": "段落飾りの線種・線色・塗り濃度／パターンを単属性の内部Recipeで試作。getterがなくsaved・要画面確認のまま保持し、検証済みにはしない。外部非公開"
     },
@@ -1143,7 +1588,187 @@
       "status": "public",
       "definition": "frame",
       "field": "border",
-      "note": "true→1、false/省略→0"
+      "note": "true→1、false/省略→0。decorationがあれば1"
+    },
+    {
+      "capability": "layout-frame",
+      "parameter": "frame.placement",
+      "status": "public",
+      "definition": "frame",
+      "field": "placement",
+      "note": "anchor fixed→1、line→2、character→3。horizontal/vertical align left/top→1、center→2、right/bottom→3、distanceMm→distance。fromMargin→0/1。basePosition standard→0、top→1、middle→2、bottom→3（CR-017）"
+    },
+    {
+      "capability": "layout-frame",
+      "parameter": "frame.wrap",
+      "status": "public",
+      "definition": "frame",
+      "field": "wrap",
+      "note": "mode widest→1、both→2、left→3、right→4、overlap→5、none→6。gapMm→gap、avoidDecoration→avoid（CR-017）"
+    },
+    {
+      "capability": "layout-frame",
+      "parameter": "frame.layer",
+      "status": "public",
+      "definition": "frame",
+      "field": "layer",
+      "note": "front→1、back→2、front-of-text→5、behind-text→6（BringFrame。getterなし、記録のみ。CR-017）"
+    },
+    {
+      "capability": "layout-frame",
+      "parameter": "frame.decoration",
+      "status": "public",
+      "definition": "frame",
+      "field": "decoration",
+      "note": "shape、line（sides→線位置、solid→1・dotted→2、widthMm、color）、corner（none→0・round→1・chamfer→2、corners、radiusMm）、shadow（color、offsetYMm、offsetXMm）、background（color（CR-017）か gradation（CR-040: kind linear→1・radial→2・box→3・ellipse→4・rectangle→5、centerXPercent、centerYPercent、angle、centerColor、endColor、stops の positionPercent・color））"
+    },
+    {
+      "capability": "layout-frame",
+      "parameter": "frame.kind",
+      "status": "fixed",
+      "note": "レイアウト枠では使わない。pictures から作る図枠の印（kind picture、CR-020）"
+    },
+    {
+      "capability": "layout-frame",
+      "parameter": "frame.image",
+      "status": "fixed",
+      "note": "レイアウト枠では使わない。図枠の画像（pictures[].image、CR-020）"
+    },
+    {
+      "capability": "layout-readback",
+      "parameter": "sample.layoutReadback",
+      "status": "public",
+      "definition": "sample",
+      "field": "layoutReadback",
+      "note": "lines→lines、characters→characters。再読込後の本文の各字と枠の位置を layout.json に（CR-019）"
+    },
+    {
+      "capability": "picture-frame",
+      "parameter": "picture.kind",
+      "status": "fixed",
+      "note": "pictures の要素から構成（kind picture）。frames と同じ並びで後ろに置く（CR-020）"
+    },
+    {
+      "capability": "picture-frame",
+      "parameter": "picture.name",
+      "status": "public",
+      "definition": "picture",
+      "field": "name",
+      "note": "対応する最終属性を指定"
+    },
+    {
+      "capability": "picture-frame",
+      "parameter": "picture.image",
+      "status": "public",
+      "definition": "picture",
+      "field": "image",
+      "note": "generate の widthPx・heightPx（省略時は幅・高さの 96dpi の画素、指定時は ZoomFrame の整数％）、color、grid（true→1）、gridPx、format（bmp・png）。ツールが画像を作って InsertPicture"
+    },
+    {
+      "capability": "picture-frame",
+      "parameter": "picture.left",
+      "status": "public",
+      "definition": "picture",
+      "field": "left",
+      "note": "固定でleft・topのときMoveFrame(1,left,top)"
+    },
+    {
+      "capability": "picture-frame",
+      "parameter": "picture.top",
+      "status": "public",
+      "definition": "picture",
+      "field": "top",
+      "note": "固定でleft・topのときMoveFrame(1,left,top)"
+    },
+    {
+      "capability": "picture-frame",
+      "parameter": "picture.width",
+      "status": "public",
+      "definition": "picture",
+      "field": "width",
+      "note": "対応する最終属性を指定"
+    },
+    {
+      "capability": "picture-frame",
+      "parameter": "picture.height",
+      "status": "public",
+      "definition": "picture",
+      "field": "height",
+      "note": "対応する最終属性を指定"
+    },
+    {
+      "capability": "picture-frame",
+      "parameter": "picture.placement",
+      "status": "public",
+      "definition": "picture",
+      "field": "placement",
+      "note": "anchor fixed→1、line→2、character→3（InsertPicture の基準位置）。line の horizontal center→行中央 1、left と distanceMm→FrameAlignment(2,1,距離)、vertical の distanceMm→上下距離。fixed は FrameAlignment または MoveFrame。basePosition は枠と同じ"
+    },
+    {
+      "capability": "picture-frame",
+      "parameter": "picture.wrap",
+      "status": "public",
+      "definition": "picture",
+      "field": "wrap",
+      "note": "mode は枠と同じ（widest→1 … none→6）、gapMm→枠余白、pattern none→0、contour→1 … spiky→15（InsertPicture のパターン）、similar→相似形、avoidPattern→型よけ（true→1）"
+    },
+    {
+      "capability": "picture-frame",
+      "parameter": "picture.layer",
+      "status": "public",
+      "definition": "picture",
+      "field": "layer",
+      "note": "front→1、back→2、front-of-text→5、behind-text→6（BringFrame。getterなし、記録のみ）"
+    },
+    {
+      "capability": "page-style",
+      "parameter": "trial.definitions",
+      "status": "public",
+      "definition": "pageStyle",
+      "field": [
+        "name",
+        "paper",
+        "orientation",
+        "marginsMm",
+        "chars",
+        "lines"
+      ],
+      "note": "name→AddPageStyleMode、paper と orientation→PageStylePaper(\"<paper> 単票・縦方向／横方向\")、marginsMm→PageStyleMargin(上,下,左,右,1)、chars と lines→PageStyleLayout(字数,行数,,,,1,1)、その後 AddPageStyle（CR-021）"
+    },
+    {
+      "capability": "page-style",
+      "parameter": "trial.switches",
+      "status": "public",
+      "definition": "pageStyleSwitch",
+      "field": [
+        "paragraph",
+        "style"
+      ],
+      "note": "paragraph（0始まり）から文書の終わりまでを段落の範囲にして、style の名前→PageStyle、null→CancelPageStyle"
+    },
+    {
+      "capability": "document-sheets",
+      "parameter": "trial.mainCaption",
+      "status": "public",
+      "definition": "sheets",
+      "field": "mainCaption",
+      "note": "メインシートで CurrentSheetItem(キャプション)"
+    },
+    {
+      "capability": "document-sheets",
+      "parameter": "trial.items",
+      "status": "public",
+      "definition": "sheets",
+      "field": "added",
+      "note": "text を UTF-8 のテキストファイルに書き AddSheet(<file>,\"\",10,\"Auto\")、caption→CurrentSheetItem"
+    },
+    {
+      "capability": "document-sheets",
+      "parameter": "trial.current",
+      "status": "public",
+      "definition": "sheets",
+      "field": "current",
+      "note": "保存の直前に ChangeCurrentSheet(current)。既定は 1（メインシート）"
     },
     {
       "capability": "header-layout",
@@ -1151,7 +1776,7 @@
       "status": "public",
       "definition": "headerFooter",
       "field": "position",
-      "note": "header→1、footer→2"
+      "note": "header→1、footer→2、left-margin→3、right-margin→4（CR-042）"
     },
     {
       "capability": "header-layout",
@@ -1161,9 +1786,11 @@
       "field": [
         "text",
         "center",
-        "right"
+        "right",
+        "top",
+        "bottom"
       ],
-      "note": "text→左、center→中央、right→右（全ページまたは奇数ページ）"
+      "note": "text→左、center→中央、right→右（全ページまたは奇数ページ）。左右の余白では top→上、center→中央、bottom→下（CR-042）"
     },
     {
       "capability": "header-layout",
@@ -1172,6 +1799,132 @@
       "definition": "headerFooter",
       "field": "evenPages",
       "note": "偶数ページの文字列。2段落（各ページ1段落）が必要"
+    },
+    {
+      "capability": "header-layout",
+      "parameter": "layout.enabled",
+      "status": "public",
+      "definition": "headerFooter",
+      "field": "print",
+      "note": "print false→0（HeaderFooterEach の付けるを外し、文字列は残す。CR-037）。省略・true→1"
+    },
+    {
+      "capability": "header-layout",
+      "parameter": "layout.margin",
+      "status": "public",
+      "definition": "headerFooter",
+      "field": "marginMm",
+      "note": "HeaderFooterEach のマージン（mm）。省略→20（CR-042）"
+    },
+    {
+      "capability": "header-layout",
+      "parameter": "layout.size",
+      "status": "public",
+      "definition": "headerFooter",
+      "field": "sizePt",
+      "note": "欄に移って字を選び CharacterAttribute で付ける大きさ（ポ）。HeaderFooterArrangement は使わない（CR-042）"
+    },
+    {
+      "capability": "resave-jtd",
+      "parameter": "resave.jtd",
+      "status": "fixed",
+      "note": "Resave Catalogのdocuments[].fileの写し（出力先のjtd/<document-id>.jtd、提出したファイルの更新日時のまま）。写しのSHA-256はdocuments[].sha256と一致が必要"
+    },
+    {
+      "capability": "resave-jtd",
+      "parameter": "resave.output",
+      "status": "fixed",
+      "note": "出力先のresave/<document-id>.jtdに固定。SaveDocumentの保存形式0（通常）で、見出しとパスワードは省いて文書のものを保つ"
+    },
+    {
+      "capability": "resave-jtd",
+      "parameter": "resave.workDir",
+      "status": "fixed",
+      "note": "出力先のresave/<document-id>.macroに固定"
+    },
+    {
+      "capability": "resave-jtd",
+      "parameter": "resave.edits",
+      "status": "fixed",
+      "note": "Resave Catalogのdocuments[].edits（schemas/resave-catalog.schema.json、CR-024）の内部コード。枠はSelectFrameID・SelectFrameName、段落はNextParagraphで選び、FrameAlignment・MoveFrame・ResizeFrame・BringFrame・ParagraphAttributeで変える"
+    },
+    {
+      "capability": "resave-jtd",
+      "parameter": "export.jtd",
+      "status": "fixed",
+      "note": "再保存したresave/<document-id>.jtd。documents[].pdfがtrueのときだけ"
+    },
+    {
+      "capability": "resave-jtd",
+      "parameter": "export.pdf",
+      "status": "fixed",
+      "note": "出力先のpdf/<document-id>.pdfに固定"
+    },
+    {
+      "capability": "resave-jtd",
+      "parameter": "export.workDir",
+      "status": "fixed",
+      "note": "出力先のpdf/<document-id>.macroに固定"
+    },
+    {
+      "capability": "resave-jtd",
+      "parameter": "export.existing",
+      "status": "fixed",
+      "note": "常にtrue（PDF Catalogと同じ）"
+    },
+    {
+      "capability": "resave-jtd",
+      "parameter": "export.sheetPdfPrefix",
+      "status": "fixed",
+      "note": "出力先のpdf/<document-id>.sheet-に固定（PDF Catalogと同じ）"
+    },
+    {
+      "capability": "resave-jtd",
+      "parameter": "export.layoutReadback",
+      "status": "internal-only",
+      "note": "Resave CatalogではPDFの組版の読み戻しを公開していない（CR-019はPDF Catalogだけ）"
+    },
+    {
+      "capability": "resave-jtd",
+      "parameter": "export.headerFooterReadback",
+      "status": "internal-only",
+      "note": "Resave Catalog ではヘッダー・フッターの読み戻しを公開していない（CR-037 は PDF Catalog だけ）"
+    },
+    {
+      "capability": "resave-jtd",
+      "parameter": "export.typesettingReadback",
+      "status": "internal-only",
+      "note": "Resave Catalog では体裁の設定の読み戻しを公開していない（CR-041 は PDF Catalog だけ）"
+    },
+    {
+      "capability": "resave-jtd",
+      "parameter": "export.timeoutMs",
+      "status": "fixed",
+      "note": "既定"
+    },
+    {
+      "capability": "reference-exports",
+      "parameter": "reference.kind",
+      "status": "public",
+      "definition": "sample",
+      "field": "references",
+      "note": "文字列の種類→SaveDocumentの保存形式（word→20、odt→22、rtf→15、html→16、text-*→10とテキストコードセット、jtd-ver7/6/5/4→70/60/50/40）またはpage-images→SaveAsImageHTML。PDF Catalogのdocuments[].referencesも同じ（CR-023）"
+    },
+    {
+      "capability": "reference-exports",
+      "parameter": "reference.scalePercent",
+      "status": "public",
+      "definition": "sample",
+      "field": "references",
+      "note": "page-imagesのscalePercent→SaveAsImageHTMLの対用紙比率（25..400、既定100）"
+    },
+    {
+      "capability": "reference-exports",
+      "parameter": "reference.format",
+      "status": "public",
+      "definition": "sample",
+      "field": "references",
+      "note": "page-imagesのformat png→3、jpeg→2、gif→1（画像ﾌｧｲﾙ形式、既定png）"
     },
     {
       "capability": "pdf-from-jtd",
@@ -1204,6 +1957,30 @@
       "note": "出力先のpdf/<document-id>.sheet-に固定。2シート以上の文書だけ、シートごとに<prefix><i>.pdfを保存（0.17.0）"
     },
     {
+      "capability": "pdf-from-jtd",
+      "parameter": "export.layoutReadback",
+      "status": "fixed",
+      "note": "PDF Catalogのdocuments[].layoutReadback（lines・characters、schemas/pdf-catalog.schema.json）のとおり。PDFの後に本文の各字と枠の位置を読み、layout/<document-id>.json（CR-019）"
+    },
+    {
+      "capability": "pdf-from-jtd",
+      "parameter": "export.headerFooterReadback",
+      "status": "fixed",
+      "note": "PDF Catalogのdocuments[].headerFooterReadback（true、schemas/pdf-catalog.schema.json）のとおり。開いた文書のヘッダー・フッターの設定（GetHeaderFooterEach(1..12)、GetHeaderFooterArrangement、ページスタイルの一覧、1〜3 ページの JumpHeaderFooter の先）を保存せずに読む（CR-037）"
+    },
+    {
+      "capability": "pdf-from-jtd",
+      "parameter": "export.typesettingReadback",
+      "status": "fixed",
+      "note": "PDF Catalogのdocuments[].typesettingReadback（true、schemas/pdf-catalog.schema.json）のとおり。開いた文書の体裁・書体・余白の設定（文書スタイル、ページスタイルごと、各ページの頭、枠ごと）と、文書スタイルのページ番号の設定（0.52.0、CR-043）を保存せずに読む（CR-041）"
+    },
+    {
+      "capability": "pdf-from-jtd",
+      "parameter": "export.timeoutMs",
+      "status": "fixed",
+      "note": "layoutReadbackのときだけ300000ms（最長）、ほかは既定"
+    },
+    {
       "capability": "document-font",
       "parameter": "japaneseName",
       "status": "public",
@@ -1220,8 +1997,10 @@
     {
       "capability": "document-font",
       "parameter": "westernName",
-      "status": "internal-only",
-      "note": "文書フォントのこの属性は未公開"
+      "status": "public",
+      "definition": "font",
+      "field": "westernName",
+      "note": "欧文フォント名（書体名、または 10＝和文フォント。CR-045）"
     },
     {
       "capability": "document-font",
@@ -1252,14 +2031,18 @@
     {
       "capability": "document-font",
       "parameter": "scaleY",
-      "status": "internal-only",
-      "note": "文書フォントのこの属性は未公開"
+      "status": "public",
+      "definition": "font",
+      "field": "scaleYPercent",
+      "note": "縦拡大率（%、50〜200。CR-044）"
     },
     {
       "capability": "document-font",
       "parameter": "scaleX",
-      "status": "internal-only",
-      "note": "文書フォントのこの属性は未公開"
+      "status": "public",
+      "definition": "font",
+      "field": "scaleXPercent",
+      "note": "横拡大率（%、50〜200。CR-044）"
     },
     {
       "capability": "document-paper",
@@ -1366,7 +2149,7 @@
       "status": "public",
       "definition": "textDocument",
       "field": "writingMode",
-      "note": "horizontal→1、vertical→2。範囲注釈は横書きのみ"
+      "note": "horizontal→1、vertical→2。0.42.0 から縦書きでも複数段落と範囲注釈（CR-035、2000 字まで）、0.43.0 から罫線表も縦書きに（CR-034、keisen-table の writingMode）"
     },
     {
       "capability": "document-page",
@@ -1430,43 +2213,47 @@
       "capability": "document-typesetting",
       "parameter": "wordWrap",
       "status": "internal-only",
-      "note": "欧文・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較）"
+      "note": "ワードラップ・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較）"
     },
     {
       "capability": "document-typesetting",
       "parameter": "hyphenation",
       "status": "internal-only",
-      "note": "欧文・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較）"
+      "note": "ワードラップ・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較）"
     },
     {
       "capability": "document-typesetting",
       "parameter": "separatorMargin",
       "status": "internal-only",
-      "note": "欧文・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較）"
+      "note": "ワードラップ・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較）"
     },
     {
       "capability": "document-typesetting",
       "parameter": "separatorMarginUnit",
       "status": "internal-only",
-      "note": "欧文・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較）"
+      "note": "ワードラップ・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較）"
     },
     {
       "capability": "document-typesetting",
       "parameter": "westernTight",
-      "status": "internal-only",
-      "note": "欧文・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較）"
+      "status": "public",
+      "definition": "typesetting",
+      "field": "westernTight",
+      "note": "欧文密着。true→1、false→0（CR-016）"
     },
     {
       "capability": "document-typesetting",
       "parameter": "westernSpace",
-      "status": "internal-only",
-      "note": "欧文・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較）"
+      "status": "public",
+      "definition": "typesetting",
+      "field": "westernSpace",
+      "note": "和欧文間スペース。true→1、false→0。全角と半角英数字の連なりの間の空きの有無で、量は指定できない（CR-016）"
     },
     {
       "capability": "document-typesetting",
       "parameter": "halfBracketsJapanese",
       "status": "internal-only",
-      "note": "欧文・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較）"
+      "note": "ワードラップ・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較）"
     },
     {
       "capability": "document-typesetting",
@@ -1520,19 +2307,19 @@
       "capability": "document-typesetting",
       "parameter": "basePosition",
       "status": "internal-only",
-      "note": "欧文・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較）"
+      "note": "ワードラップ・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較）"
     },
     {
       "capability": "document-typesetting",
       "parameter": "lineStartShift",
       "status": "internal-only",
-      "note": "欧文・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較）"
+      "note": "ワードラップ・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較）"
     },
     {
       "capability": "document-typesetting",
       "parameter": "keisenLineStretch",
       "status": "internal-only",
-      "note": "欧文・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較）"
+      "note": "ワードラップ・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較）"
     },
     {
       "capability": "document-typesetting",
@@ -1543,14 +2330,16 @@
     {
       "capability": "document-typesetting",
       "parameter": "japaneseFontHalfAlnum",
-      "status": "internal-only",
-      "note": "欧文・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較）"
+      "status": "public",
+      "definition": "typesetting",
+      "field": "japaneseFontHalfAlnum",
+      "note": "和文フォント半角英数字。true→1、false→0。欧文フォントが和文フォントのままの文書では空きにも効く（CR-016）"
     },
     {
       "capability": "document-typesetting",
       "parameter": "wordRuleApprox",
       "status": "internal-only",
-      "note": "欧文・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較）"
+      "note": "ワードラップ・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較）"
     },
     {
       "capability": "document-style-source",

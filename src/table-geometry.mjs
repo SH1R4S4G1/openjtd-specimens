@@ -5,12 +5,15 @@ const clone=state=>structuredClone(state);
 const overlaps=(a,b)=>a.top<b.bottom&&b.top<a.bottom&&a.left<b.right&&b.left<a.right;
 export function validateTableGeometry(state){
  for(const [name,gap] of [['rows',1],['columns',2]])check(Array.isArray(state[name])&&state[name].length>=2&&state[name].every((v,i)=>Number.isInteger(v)&&v>0&&(!i||v-state[name][i-1]>=gap)),'ordered axes required');
- check(state.columns.every(v=>v%2===1),'columns must align with full-width boundaries');
+ // Columns stayed on one parity until 0.57.0. CR-048: a cell's text starts right after its left line whatever the
+ // line's parity (tmp/cr048-probe-r1/-r2, widths 16 and 43), so odd widths are allowed; cellSplit and bands keep their
+ // own parity rules.
  const ids=new Set();
  for(const c of state.cells){
   check(typeof c.id==='string'&&!ids.has(c.id),'unique cell IDs required');ids.add(c.id);
   check(['top','bottom','left','right'].every(k=>Number.isInteger(c[k]))&&c.top>=0&&c.left>=0&&c.bottom>c.top&&c.right>c.left&&c.bottom<state.rows.length&&c.right<state.columns.length,'invalid cell rectangle');
-  check(state.rows[c.bottom]-state.rows[c.top]>=2&&state.columns[c.right]-state.columns[c.left]>=4,'cell interior too small');
+  // A column may be 2 half-width columns wide (CR-010; no text fits, rules and attributes do).
+  check(state.rows[c.bottom]-state.rows[c.top]>=2&&state.columns[c.right]-state.columns[c.left]>=2,'cell interior too small');
  }
  for(let row=0;row<state.rows.length-1;row++)for(let col=0;col<state.columns.length-1;col++)check(state.cells.filter(c=>c.top<=row&&c.bottom>row&&c.left<=col&&c.right>col).length===1,'cells must tile the table without overlaps or gaps');
  check(Number.isInteger(state.nextId)&&state.nextId>=0,'nextId required');return state;

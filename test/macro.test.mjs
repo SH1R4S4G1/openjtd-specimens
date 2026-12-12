@@ -120,6 +120,14 @@ test('sample compiler rejects malformed or injected settings, nonce, paths, and 
   assert.throws(() => compileSample(command({ text: 'x'.repeat(100001) })), /100000/);
 });
 
+test('sample compiler takes chars in steps of 0.5, as DocumentStyleLayout does', () => {
+  // A refused fraction would leave the document style pending in Ichitaro (probed 2026-11-08).
+  assert.ok(compileSample(command({ settings: { chars: 39.5, lines: 40 }, layoutPriority: 'counts' })).includes('DocumentStyleLayout(39.5,40,,,,,1)'));
+  for (const chars of [39.25, 39.75, 39.9, 39.01]) {
+    assert.throws(() => compileSample(command({ settings: { chars }, layoutPriority: 'counts' })), /Invalid numeric style setting: chars/);
+  }
+});
+
 test('layout priority is explicit and never inferred from a spacing request', () => {
   assert.ok(compileSample(command({settings:{characterSpacing:2}})).includes('DocumentStyleLayout(,,2,)'));
   assert.ok(compileSample(command({settings:{characterSpacing:2},layoutPriority:'spacing'})).includes('DocumentStyleLayout(,,2,,,,0)'));
@@ -348,4 +356,13 @@ test('0.21.0: an Ichitaro already running is not started into unless allowed, an
   assert.equal((await allowed.createSample(h)).verification.passed, true);
   const byEnvironment = new MacroAdapter({ exe: h.exe, lockPath: h.lockPath, allowRunning: allowRunningIchitaro(undefined, { ICHITARO_ALLOW_RUNNING: '1' }), processRunning: async () => true, launch: fakeLaunch() });
   assert.equal(byEnvironment.allowRunning, true);
+});
+
+test('CR-022: wrapped physical lines must group into exactly the requested paragraphs',async()=>{
+  const {wrappedParagraphLines}=await import('../src/adapters/macro.mjs');
+  const expected='第一段落の本文で改行幅の\n第二段落の本文\n第三段落の本文で後ろ';
+  assert.deepEqual(wrappedParagraphLines('第一段落の本文で\n改行幅の\n第二段落の本文\n第三段落の本文で\n後ろ',expected),[2,1,2]);
+  assert.deepEqual(wrappedParagraphLines(expected,expected),[1,1,1]);
+  for(const body of ['第一段落の本文で改行幅の第二段落の本文\n第三段落の本文で後ろ','第一段落の本文で改行\n幅の第二段落の本文\n第三段落の本文で後ろ','第一段落の本文で\n改行幅の\n第二段落の本文\n第三段落の本文で\n後ろ\n余り','第一段落の本文で\n改行幅の\n第二段落の本文\n第三段落の本文で','第一段落の本文で\n改行幅を\n第二段落の本文\n第三段落の本文で後ろ'])
+    assert.equal(wrappedParagraphLines(body,expected),null,body);
 });

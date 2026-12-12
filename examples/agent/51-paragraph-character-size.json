@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "paragraph-character-size",
+  "samples": [
+    {
+      "id": "psize-8",
+      "title": "段落文字サイズ 8pt",
+      "purpose": "2 段落目の段落文字サイズを 8pt にし、行の位置を読み戻す（CR-033）",
+      "feature": "paragraph-attribute",
+      "expected": [
+        {
+          "property": "paragraph[1].characterSize",
+          "value": 8
+        }
+      ],
+      "layoutReadback": "lines",
+      "document": {
+        "kind": "paragraphs",
+        "text": "対照の段落です。\n二つ目の段落です。\n三つ目の段落です。",
+        "paragraphFormats": [
+          {
+            "paragraph": 1,
+            "characterSize": {
+              "points": 8
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "psize-14-half",
+      "title": "段落文字サイズ 14pt と改行幅 1/2",
+      "purpose": "2 段落目を段落文字サイズ 14pt・改行幅 1/2 にする",
+      "feature": "paragraph-attribute",
+      "expected": [
+        {
+          "property": "paragraph[1].characterSize",
+          "value": 14
+        }
+      ],
+      "layoutReadback": "lines",
+      "document": {
+        "kind": "paragraphs",
+        "text": "対照の段落です。\n二つ目の段落です。\n三つ目の段落です。",
+        "paragraphFormats": [
+          {
+            "paragraph": 1,
+            "characterSize": {
+              "points": 14
+            },
+            "lineSpacing": {
+              "type": "1/2"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

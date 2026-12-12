@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "id": "latin-spacing",
+  "samples": [
+    {
+      "id": "wa-space-on",
+      "title": "wa-space-on",
+      "purpose": "和欧文間スペースを「する」と明示する（新規文書の既定と同じ）",
+      "feature": "document-typesetting",
+      "expected": [
+        {
+          "property": "typesetting.westernSpace",
+          "value": true
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "第1条、第12条、第123条、令和5年11月12日、ABC、60日以内、全角と半角が交互に並ぶ文の折り返しを確かめるための本文です。1行に収まらない長さにしています。",
+        "typesetting": {
+          "westernSpace": true
+        }
+      }
+    },
+    {
+      "id": "wa-space-off",
+      "title": "wa-space-off",
+      "purpose": "和欧文間スペースを「しない」にする",
+      "feature": "document-typesetting",
+      "expected": [
+        {
+          "property": "typesetting.westernSpace",
+          "value": false
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "第1条、第12条、第123条、令和5年11月12日、ABC、60日以内、全角と半角が交互に並ぶ文の折り返しを確かめるための本文です。1行に収まらない長さにしています。",
+        "typesetting": {
+          "westernSpace": false
+        }
+      }
+    },
+    {
+      "id": "wa-tight-off",
+      "title": "wa-tight-off",
+      "purpose": "欧文密着を「しない」にする",
+      "feature": "document-typesetting",
+      "expected": [
+        {
+          "property": "typesetting.westernTight",
+          "value": false
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "第1条、第12条、第123条、令和5年11月12日、ABC、60日以内、全角と半角が交互に並ぶ文の折り返しを確かめるための本文です。1行に収まらない長さにしています。",
+        "typesetting": {
+          "westernTight": false
+        }
+      }
+    },
+    {
+      "id": "wa-jfont-off",
+      "title": "wa-jfont-off",
+      "purpose": "和文フォント半角英数字を「しない」にする",
+      "feature": "document-typesetting",
+      "expected": [
+        {
+          "property": "typesetting.japaneseFontHalfAlnum",
+          "value": false
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "第1条、第12条、第123条、令和5年11月12日、ABC、60日以内、全角と半角が交互に並ぶ文の折り返しを確かめるための本文です。1行に収まらない長さにしています。",
+        "typesetting": {
+          "japaneseFontHalfAlnum": false
+        }
+      }
+    },
+    {
+      "id": "wa-space-jfont-off",
+      "title": "wa-space-jfont-off",
+      "purpose": "和欧文間スペースと和文フォント半角英数字の両方を「しない」にする",
+      "feature": "document-typesetting",
+      "expected": [
+        {
+          "property": "typesetting.westernSpace",
+          "value": false
+        },
+        {
+          "property": "typesetting.japaneseFontHalfAlnum",
+          "value": false
+        }
+      ],
+      "document": {
+        "kind": "text",
+        "text": "第1条、第12条、第123条、令和5年11月12日、ABC、60日以内、全角と半角が交互に並ぶ文の折り返しを確かめるための本文です。1行に収まらない長さにしています。",
+        "typesetting": {
+          "westernSpace": false,
+          "japaneseFontHalfAlnum": false
+        }
+      }
+    }
+  ]
+}

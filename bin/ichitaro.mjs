@@ -5,11 +5,12 @@ import { loadExperiment, summarizeExperiment } from '../src/experiment.mjs';
 import * as evidence from '../src/evidence.mjs';
 import { loadCatalog, validateCatalog, writeCompilation } from '../src/sample-catalog.mjs';
 import { isPdfCatalog, validatePdfCatalog } from '../src/pdf-catalog.mjs';
+import { isResaveCatalog, validateResaveCatalog } from '../src/resave-catalog.mjs';
 
 const help = {
   name: 'openjtd-specimens',
   usage: [
-    'node bin/ichitaro.mjs validate <sample-catalog.json|pdf-catalog.json>',
+    'node bin/ichitaro.mjs validate <sample-catalog.json|pdf-catalog.json|resave-catalog.json>',
     'node bin/ichitaro.mjs compile <sample-catalog.json> <new-output-directory>',
     'node bin/ichitaro.mjs plan <recipe.json> [--max-samples <1..1000>]',
     'node bin/ichitaro.mjs verify <run-directory>',
@@ -17,14 +18,14 @@ const help = {
     'node bin/ichitaro.mjs help',
   ],
   commands: {
-    validate: 'Sample Catalog または PDF Catalog（kind: pdf-from-jtd）のSchema・能力・意味的制約を検証します。一太郎は不要です。',
+    validate: 'Sample Catalog、PDF Catalog（kind: pdf-from-jtd）または Resave Catalog（kind: resave-jtd）のSchema・能力・意味的制約を検証します。一太郎は不要です。',
     compile: 'Sample Catalogを既存Execution Recipeと要求対応表へ変換します。一太郎は起動しません。',
     plan: 'JSON レシピを検証し、基準試料と独立した各設定変更を展開します。デスクトップ操作は行いません。',
     verify: '保存済み run の記録、JTD、マクロの記録などの証跡ファイルのハッシュを検査します。',
     report: '保存済み HTML レポートの絶対パスを返します。ブラウザーは起動しません。',
     help: 'この JSON ヘルプを表示します。',
   },
-  desktopControl: '試料作成は node bin/ichitaro-request.mjs <sample-catalog.json> <new-compile-directory> [output-root] [--pdf]（コンパイル済みRecipeを1つ実行するときは node bin/ichitaro-macro.mjs <recipe.json> [output-root]）。このCLIのplan/verify/reportは読取と計画のみ。',
+  desktopControl: '標準経路: Sample Catalog は node bin/ichitaro.mjs validate <sample-catalog.json> → node bin/ichitaro-request.mjs <sample-catalog.json> <new-compile-directory> [output-root] [--pdf] → node bin/ichitaro-package.mjs <compile-directory> <new-package-directory>。既存のJTDから参照PDFを作るときは PDF Catalog（kind: pdf-from-jtd）を node bin/ichitaro.mjs validate <pdf-catalog.json> → node bin/ichitaro-pdf.mjs <pdf-catalog.json> <input-directory> <new-output-directory>（受け渡しは同じ ichitaro-package に <new-output-directory> を渡す）。既存のJTDを何も変えずに別名で保存し直すときは Resave Catalog（kind: resave-jtd）を node bin/ichitaro.mjs validate <resave-catalog.json> → node bin/ichitaro-resave.mjs <resave-catalog.json> <input-directory> <new-output-directory>（受け渡しは同じく ichitaro-package）。node bin/ichitaro-macro.mjs <recipe.json> [output-root] はコンパイル済みRecipeを1つ実行する内部用。このCLIのplan/verify/reportは読取と計画のみ。',
 };
 
 function usageError(message) {
@@ -53,9 +54,10 @@ async function main(args) {
       throw usageError(command === 'validate' ? 'Usage: validate <sample-catalog.json>' : 'Usage: compile <sample-catalog.json> <new-output-directory>');
     }
     const catalog = await loadCatalog(path.resolve(target));
-    // A PDF Catalog (CR-006) has no recipes; it runs with bin/ichitaro-pdf.mjs.
+    // A PDF Catalog (CR-006) and a Resave Catalog (CR-014) have no recipes; they run with bin/ichitaro-pdf.mjs and bin/ichitaro-resave.mjs.
     if (isPdfCatalog(catalog) && command === 'compile') throw usageError('A PDF Catalog is not compiled; run node bin/ichitaro-pdf.mjs <pdf-catalog.json> <input-directory> <new-output-directory>.');
-    output(command === 'validate' ? (isPdfCatalog(catalog) ? validatePdfCatalog(catalog) : validateCatalog(catalog)) : await writeCompilation(catalog,remaining[1]));
+    if (isResaveCatalog(catalog) && command === 'compile') throw usageError('A Resave Catalog is not compiled; run node bin/ichitaro-resave.mjs <resave-catalog.json> <input-directory> <new-output-directory>.');
+    output(command === 'validate' ? (isPdfCatalog(catalog) ? validatePdfCatalog(catalog) : isResaveCatalog(catalog) ? validateResaveCatalog(catalog) : validateCatalog(catalog)) : await writeCompilation(catalog,remaining[1]));
     return;
   }
 

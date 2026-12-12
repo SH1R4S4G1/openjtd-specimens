@@ -1,0 +1,271 @@
+{
+  "schemaVersion": 1,
+  "id": "header-side-slots",
+  "samples": [
+    {
+      "id": "left-center-marks",
+      "title": "左の余白の中央に、とじ穴の印「○　…　○」",
+      "purpose": "左の余白にとじ穴の印（距離 20 mm）を作る",
+      "feature": "header-layout",
+      "expected": [
+        {
+          "property": "header.left.center.text",
+          "value": "○　　　　　　　　　　　　　　　○"
+        },
+        {
+          "property": "header.left.marginMm",
+          "value": 20
+        }
+      ],
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 100,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "第一段落の本文\n第二段落の本文\n第三段落の本文",
+        "headerFooter": {
+          "position": "left-margin",
+          "center": "○　　　　　　　　　　　　　　　○"
+        }
+      }
+    },
+    {
+      "id": "left-top-5-0mm",
+      "title": "左の余白の上に 5 字、距離 0 mm",
+      "purpose": "上揃えと距離 0 の組み方を確かめる",
+      "feature": "header-layout",
+      "expected": [
+        {
+          "property": "header.left.top.text",
+          "value": "左の上の欄"
+        },
+        {
+          "property": "header.left.marginMm",
+          "value": 0
+        }
+      ],
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 100,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "第一段落の本文\n第二段落の本文\n第三段落の本文",
+        "headerFooter": {
+          "position": "left-margin",
+          "top": "左の上の欄",
+          "marginMm": 0
+        }
+      }
+    },
+    {
+      "id": "left-bottom-5-10mm",
+      "title": "左の余白の下に 5 字、距離 10 mm",
+      "purpose": "下揃えと距離 10 mm の組み方を確かめる",
+      "feature": "header-layout",
+      "expected": [
+        {
+          "property": "header.left.bottom.text",
+          "value": "左の下の欄"
+        },
+        {
+          "property": "header.left.marginMm",
+          "value": 10
+        }
+      ],
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 100,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "第一段落の本文\n第二段落の本文\n第三段落の本文",
+        "headerFooter": {
+          "position": "left-margin",
+          "bottom": "左の下の欄",
+          "marginMm": 10
+        }
+      }
+    },
+    {
+      "id": "left-center-marks-13pt",
+      "title": "左の余白の中央に「○　…　○」、13 ポ",
+      "purpose": "欄の字の大きさが印の間隔と位置にどう効くかを確かめる",
+      "feature": "header-layout",
+      "expected": [
+        {
+          "property": "header.left.center.text",
+          "value": "○　　　　　　　　　　　　　　　○"
+        },
+        {
+          "property": "header.left.sizePt",
+          "value": 13
+        }
+      ],
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 100,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "第一段落の本文\n第二段落の本文\n第三段落の本文",
+        "headerFooter": {
+          "position": "left-margin",
+          "center": "○　　　　　　　　　　　　　　　○",
+          "sizePt": 13
+        }
+      }
+    },
+    {
+      "id": "right-center-marks-10mm",
+      "title": "右の余白の中央に「○　…　○」、距離 10 mm",
+      "purpose": "右の余白（置き場所 3）の組み方を確かめる",
+      "feature": "header-layout",
+      "expected": [
+        {
+          "property": "header.right.center.text",
+          "value": "○　　　　　　　　　　　　　　　○"
+        },
+        {
+          "property": "header.right.marginMm",
+          "value": 10
+        }
+      ],
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 100,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "第一段落の本文\n第二段落の本文\n第三段落の本文",
+        "headerFooter": {
+          "position": "right-margin",
+          "center": "○　　　　　　　　　　　　　　　○",
+          "marginMm": 10
+        }
+      }
+    },
+    {
+      "id": "right-top-5-13pt-0mm",
+      "title": "右の余白の上に 5 字、13 ポ、距離 0 mm",
+      "purpose": "右の余白の上揃えと大きさを確かめる",
+      "feature": "header-layout",
+      "expected": [
+        {
+          "property": "header.right.top.text",
+          "value": "右の上の欄"
+        },
+        {
+          "property": "header.right.sizePt",
+          "value": 13
+        },
+        {
+          "property": "header.right.marginMm",
+          "value": 0
+        }
+      ],
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 100,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "第一段落の本文\n第二段落の本文\n第三段落の本文",
+        "headerFooter": {
+          "position": "right-margin",
+          "top": "右の上の欄",
+          "sizePt": 13,
+          "marginMm": 0
+        }
+      }
+    },
+    {
+      "id": "right-bottom-marks-13pt-10mm",
+      "title": "右の余白の下に「○　…　○」、13 ポ、距離 10 mm",
+      "purpose": "右の余白の下揃えと 17 字の組み方を確かめる",
+      "feature": "header-layout",
+      "expected": [
+        {
+          "property": "header.right.bottom.text",
+          "value": "○　　　　　　　　　　　　　　　○"
+        },
+        {
+          "property": "header.right.sizePt",
+          "value": 13
+        },
+        {
+          "property": "header.right.marginMm",
+          "value": 10
+        }
+      ],
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 100,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "第一段落の本文\n第二段落の本文\n第三段落の本文",
+        "headerFooter": {
+          "position": "right-margin",
+          "bottom": "○　　　　　　　　　　　　　　　○",
+          "sizePt": 13,
+          "marginMm": 10
+        }
+      }
+    },
+    {
+      "id": "header-center-13pt",
+      "title": "上の余白の中央に 5 字、13 ポ",
+      "purpose": "上の欄でも欄の字の大きさが付くことを確かめる（比べる組）",
+      "feature": "header-layout",
+      "expected": [
+        {
+          "property": "header.top.center.text",
+          "value": "上の欄の字"
+        },
+        {
+          "property": "header.top.sizePt",
+          "value": 13
+        }
+      ],
+      "references": [
+        {
+          "kind": "page-images",
+          "scalePercent": 100,
+          "format": "png"
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "第一段落の本文\n第二段落の本文\n第三段落の本文",
+        "headerFooter": {
+          "position": "header",
+          "center": "上の欄の字",
+          "sizePt": 13
+        }
+      }
+    }
+  ]
+}

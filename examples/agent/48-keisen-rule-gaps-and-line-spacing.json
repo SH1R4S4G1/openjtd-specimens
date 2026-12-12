@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "id": "keisen-rule-gaps-and-line-spacing",
+  "samples": [
+    {
+      "id": "lt4-gap-r2",
+      "title": "lt4-gap-r2",
+      "purpose": "罫線表 1×2、右の端まで届かない（列の幅 半角 40・20）、いちばん上の横の線の半角 50〜60 を消し、2 行目（上の線の行）に改行幅「広く」（CR-027 の例）",
+      "feature": "keisen-table",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "table.rows",
+          "value": 1
+        },
+        {
+          "property": "table.columns",
+          "value": 2
+        }
+      ],
+      "document": {
+        "kind": "keisen-table",
+        "rows": 1,
+        "columns": 2,
+        "lineType": 1,
+        "color": "R0G0B0",
+        "columnWidths": [
+          40,
+          20
+        ],
+        "leftOffset": 0,
+        "ruleGaps": [
+          {
+            "rule": 0,
+            "from": 50,
+            "to": 60
+          }
+        ],
+        "lineSpacing": [
+          {
+            "line": 2,
+            "type": "wider"
+          }
+        ]
+      }
+    },
+    {
+      "id": "gap-inner",
+      "title": "gap-inner",
+      "purpose": "罫線表 2×2、真ん中の横の線の左の列の左半分を消す（上下のセルが 1 つの領域になる）。セルに字",
+      "feature": "keisen-table",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "table.rows",
+          "value": 2
+        },
+        {
+          "property": "table.columns",
+          "value": 2
+        }
+      ],
+      "document": {
+        "kind": "keisen-table",
+        "rows": 2,
+        "columns": 2,
+        "lineType": 1,
+        "color": "R0G0B0",
+        "columnWidths": [
+          8,
+          8
+        ],
+        "cells": [
+          {
+            "row": 1,
+            "column": 1,
+            "text": "甲"
+          },
+          {
+            "row": 2,
+            "column": 1,
+            "text": "乙"
+          },
+          {
+            "row": 1,
+            "column": 2,
+            "text": "丙"
+          }
+        ],
+        "ruleGaps": [
+          {
+            "rule": 1,
+            "from": 0,
+            "to": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "line-pitch",
+      "title": "line-pitch",
+      "purpose": "表の前の段落と罫線表 2×2。表の 1 行目の中の行に「広く」、2 行目の中の行に「せまく」、前の段落に 1/2",
+      "feature": "keisen-table",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "table.rows",
+          "value": 2
+        },
+        {
+          "property": "table.columns",
+          "value": 2
+        }
+      ],
+      "document": {
+        "kind": "keisen-table",
+        "rows": 2,
+        "columns": 2,
+        "lineType": 1,
+        "color": "R0G0B0",
+        "columnWidths": [
+          8,
+          8
+        ],
+        "leadingParagraphs": [
+          {
+            "text": "前の段落です。"
+          }
+        ],
+        "lineSpacing": [
+          {
+            "line": 1,
+            "type": "1/2"
+          },
+          {
+            "line": 4,
+            "type": "wider"
+          },
+          {
+            "line": 6,
+            "type": "narrower"
+          }
+        ]
+      }
+    }
+  ]
+}

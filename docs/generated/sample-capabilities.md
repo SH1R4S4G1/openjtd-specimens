@@ -4,7 +4,7 @@
 
 直接編集禁止。コード上の能力定義・公開バインディングと正式JSON Schemaから生成します。更新: `node scripts/generate-capabilities.mjs`。
 
-Application: <code>0.22.4</code> / Catalog schema: <code>1</code>
+Application: <code>0.58.1</code> / Catalog schema: <code>1</code>
 
 [概念・書き方・検証](../sample-request-spec.md) / [機械一覧](../../capabilities.json) / [正式Schema](../../schemas/sample-catalog.schema.json) / [内部パラメータの公開対応表](parameter-exposure.md)
 
@@ -15,40 +15,49 @@ statusは内部の実装状態、requestSupportedは外部要求APIへの公開�
 | <code>plain-text</code> | 横書き・縦書きの本文（最大60000字、LF区切りの複数段落。2000字を超えると横書きで、注釈は置いた段落だけ1文字ずつ読み戻す） | implemented | true | <code>text</code> |
 | <code>document-style</code> | 文書全体の字数・行数・字間・行間・余白と優先モード | implemented | true | <code>text</code>, <code>keisen-table</code>, <code>paragraphs</code> |
 | <code>document-footnote</code> | 任意の本文位置の複数番号付き脚注 | implemented | true | <code>footnotes</code> |
-| <code>document-font</code> | 文書全体の和文フォント名・ポイントサイズ | implemented | true | <code>text</code>, <code>keisen-table</code>, <code>paragraphs</code> |
-| <code>character-scaleX</code> | 文字範囲の横拡大率 | implemented | true | <code>text</code> |
-| <code>character-size</code> | 文字範囲のポイントサイズ | implemented | true | <code>text</code> |
-| <code>character-spacing</code> | 文字範囲内部の数値字間 | implemented | true | <code>text</code> |
-| <code>closely-spacing</code> | 文字範囲の密着割付 | implemented | true | <code>text</code> |
-| <code>evenly-spacing</code> | 文字範囲の絶対幅による均等割付 | implemented | true | <code>text</code> |
-| <code>ruby</code> | 指定した読みのルビ | implemented | true | <code>text</code> |
-| <code>character-font-style</code> | 文字範囲の太字・斜体（和文スタイル名） | implemented | true | <code>text</code> |
-| <code>character-color</code> | 文字範囲の文字色 | implemented | true | <code>text</code> |
-| <code>character-font</code> | 文字範囲の和文書体 | implemented | true | <code>text</code> |
-| <code>character-decoration</code> | 文字範囲の下線・取消線・塗りつぶしと共通の飾り色 | implemented | true | <code>text</code> |
-| <code>character-border</code> | 文字範囲の文字囲み罫線 | implemented | true | <code>text</code> |
+| <code>document-font</code> | 文書全体の和文フォント名・ポイントサイズ・横と縦の倍率 | implemented | true | <code>text</code>, <code>keisen-table</code>, <code>paragraphs</code> |
+| <code>character-scaleX</code> | 文字範囲の横拡大率 | implemented | true | <code>text</code>, <code>paragraphs</code> |
+| <code>character-size</code> | 文字範囲のポイントサイズ | implemented | true | <code>text</code>, <code>paragraphs</code> |
+| <code>character-spacing</code> | 文字範囲内部の数値字間 | implemented | true | <code>text</code>, <code>paragraphs</code> |
+| <code>character-base-shift</code> | 文字範囲のベースシフト（上下の位置） | implemented | true | <code>text</code>, <code>paragraphs</code> |
+| <code>closely-spacing</code> | 文字範囲の密着割付 | implemented | true | <code>text</code>, <code>paragraphs</code> |
+| <code>evenly-spacing</code> | 文字範囲の絶対幅による均等割付 | implemented | true | <code>text</code>, <code>keisen-table</code>, <code>paragraphs</code> |
+| <code>ruby</code> | 指定した読みのルビ | implemented | true | <code>text</code>, <code>paragraphs</code> |
+| <code>character-font-style</code> | 文字範囲の太字・斜体（和文スタイル名） | implemented | true | <code>text</code>, <code>paragraphs</code> |
+| <code>character-color</code> | 文字範囲の文字色 | implemented | true | <code>text</code>, <code>paragraphs</code> |
+| <code>character-font</code> | 文字範囲の和文書体 | implemented | true | <code>text</code>, <code>paragraphs</code> |
+| <code>character-decoration</code> | 文字範囲の下線・取消線・塗りつぶしと共通の飾り色 | implemented | true | <code>text</code>, <code>paragraphs</code> |
+| <code>tate-chu-yoko</code> | 縦書きの文字範囲の縦中横（1〜8 字） | implemented | true | <code>text</code>, <code>paragraphs</code> |
+| <code>emphasis-mark</code> | 文字範囲の傍点（種類 1 ｀・2 ・）と、点を描く文字の色 | implemented | true | <code>text</code>, <code>paragraphs</code> |
+| <code>character-border</code> | 文字範囲の文字囲み罫線 | implemented | true | <code>text</code>, <code>paragraphs</code> |
 | <code>document-header</code> | 全ページ共通の左寄せヘッダーまたはフッター文字列 | implemented | true | <code>paragraphs</code> |
 | <code>header-layout</code> | ヘッダー・フッターの左・中央・右の文字列と奇数偶数ページ別 | implemented | true | <code>paragraphs</code> |
 | <code>document-columns-body</code> | 文書全体の横書き2段・3段組 | implemented | true | <code>paragraphs</code> |
-| <code>paragraph-attribute</code> | 段落の文字揃え・字下げ・段落間 | implemented | true | <code>paragraphs</code> |
+| <code>paragraph-attribute</code> | 段落の文字揃え・字下げ・段落間・改行幅・ベース位置 | implemented | true | <code>paragraphs</code> |
 | <code>document-columns</code> | 文書スタイルの段組書式（共通段間・段間罫線・2段組／3段組の段間と字数） | implemented | true | <code>text</code>, <code>paragraphs</code> |
 | <code>document-page</code> | 文書スタイルのページ番号（位置・余白・開始番号・飾り） | implemented | true | <code>text</code>, <code>paragraphs</code> |
-| <code>document-typesetting</code> | 文書スタイルの禁則・ジャスティフィケーション・ぶら下げ・追い込み・括弧類の重なり | implemented | true | <code>text</code>, <code>paragraphs</code> |
+| <code>document-typesetting</code> | 文書スタイルの禁則・ジャスティフィケーション・ぶら下げ・追い込み・括弧類の重なり・和欧文間スペース | implemented | true | <code>text</code>, <code>paragraphs</code> |
 | <code>document-paper</code> | 単票の用紙サイズ（A3/A4/A5/B4/B5）と向き | implemented | true | <code>text</code>, <code>paragraphs</code> |
 | <code>document-style-source</code> | 一太郎の新規文書の文書スタイルをそのまま使う（設定しない） | implemented | true | <code>text</code> |
-| <code>document-layout</code> | 文書全体の縦書き・横書き | implemented | true | <code>text</code>, <code>paragraphs</code> |
-| <code>layout-frame</code> | 1ページ目の名前付き固定枠（レイアウトボックス）と枠内文字 | implemented | true | <code>paragraphs</code> |
+| <code>document-layout</code> | 文書全体の縦書き・横書き | implemented | true | <code>text</code>, <code>keisen-table</code>, <code>paragraphs</code> |
+| <code>page-style</code> | 名前付きのページスタイル（用紙・向き・余白・字数・行数）と、段落からの切り替え・文書スタイルへの戻し | implemented | true | <code>paragraphs</code> |
+| <code>document-sheets</code> | メインシートのほかに、テキストから作るシート（タブの名前と本文）と保存時のカレントシート | implemented | true | <code>paragraphs</code> |
+| <code>picture-frame</code> | 図枠（ツールが作る格子の画像を InsertPicture で置く。固定・行・文字の基準、配置、文字よけと文字よけパターン、前背面） | implemented | true | <code>paragraphs</code> |
+| <code>layout-frame</code> | 名前付きのレイアウト枠（固定・行・文字の基準、配置、文字よけ、前背面、枠飾り）と枠内文字 | implemented | true | <code>paragraphs</code> |
 | <code>paragraph-tabs</code> | 段落のタブ位置（mmまたはカラム） | implemented | true | <code>paragraphs</code> |
 | <code>named-styles</code> | 文書内の文字・段落スタイル（名前とサイズ）の定義と段落への適用 | implemented | true | <code>paragraphs</code> |
-| <code>keisen-table</code> | 罫線表（最大4x4・行高/列幅・結合・セル文字・線種・線色・セル属性） | implemented | true | <code>keisen-table</code> |
+| <code>body-keisen</code> | 空の本文に引く本文罫線（横・縦の線ごとに線種 1〜15 と色、交差を含む） | implemented | true | <code>body-rules</code> |
+| <code>keisen-table</code> | 罫線表（最大4行10列・行高/列幅・本文の幅いっぱいまで・左の線の位置・結合・セル文字・線種・線色・セル属性・横の線の一部の消去・行ごとの改行幅） | implemented | true | <code>keisen-table</code> |
 | <code>pdf-from-jtd</code> | 既存のJTD（このアプリが作っていない文書）を開いてPDFに保存する（PDF Catalog、1カタログ1000件まで） | implemented | true | PDF Catalog v1 |
+| <code>resave-jtd</code> | 既存のJTD（このアプリが作っていない文書）を開き、何も変えずに別名のJTDで保存する（無変更の再保存。任意で再保存したJTDのPDFも。Resave Catalog、1カタログ1000件まで） | implemented | true | Resave Catalog v1 |
 | <code>keisen-table-structure</code> | 行列追加・削除と任意セルの結合・分割 | implemented | false | 外部API未公開 |
 | <code>range-text</code> | 範囲・位置 | implemented | false | 外部API未公開 |
-| <code>body-keisen</code> | 本文罫線 | implemented | false | 外部API未公開 |
 | <code>keisen-table-resize</code> | 罫線表の行高・列幅 | implemented | false | 外部API未公開 |
 | <code>keisen-table-topology</code> | 罫線表の分割・結合 | implemented | false | 外部API未公開 |
 | <code>paragraph-decoration</code> | 段落飾り | implemented | false | 外部API未公開 |
+| <code>layout-readback</code> | 組版の読み戻し（行・文字・枠の位置） | implemented | false | 外部API未公開 |
 | <code>document-structure</code> | 文書構造・複合要素 | unimplemented | false | 外部API未公開 |
+| <code>reference-exports</code> | 一太郎自身の書き出し（参考出力、CR-023） | implemented | false | 外部API未公開 |
 
 ## plain-text
 
@@ -65,9 +74,13 @@ document kind: <code>text</code> / 指定場所: <code>document</code>
 | <code>.</code> | object | 必須 | — | <code>additionalProperties=false</code> | — |
 | <code>kind</code> | string | 必須 | <code>"text"</code> | — | — |
 | <code>text</code> | string | 必須 | — | <code>minLength=1</code><br><code>maxLength=60000</code><br><code>pattern="^[^\\u0000-\\u0009\\u000b-\\u001f\\u007f\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}\\p{M}]+$(?![\\s\\S])"</code> | — |
+| <code>trailingBlankLines</code> | integer | 任意（親指定時） | — | <code>minimum=0</code><br><code>maximum=5</code> | — |
 | <code>font</code> | object | 任意（親指定時） | — | <code>minProperties=1</code><br><code>additionalProperties=false</code> | — |
 | <code>font.name</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=120</code><br><code>pattern="^[^\\u0000-\\u001f\\u007f\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]+$(?![\\s\\S])"</code> | — |
+| <code>font.westernName</code> | string / integer | 任意（親指定時） | — | <code>minimum=10</code><br><code>maximum=10</code><br><code>minLength=1</code><br><code>maxLength=120</code><br><code>pattern="^[^\\u0000-\\u001f\\u007f\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]+$(?![\\s\\S])"</code> | — |
 | <code>font.sizePt</code> | number | 任意（親指定時） | — | <code>minimum=5</code><br><code>maximum=50</code> | — |
+| <code>font.scaleXPercent</code> | integer | 任意（親指定時） | — | <code>minimum=50</code><br><code>maximum=200</code> | — |
+| <code>font.scaleYPercent</code> | integer | 任意（親指定時） | — | <code>minimum=50</code><br><code>maximum=200</code> | — |
 | <code>annotations</code> | array | 任意（親指定時） | — | <code>minItems=1</code><br><code>maxItems=8</code> | — |
 | <code>annotations[]</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 1: capability="character-scaleX" |
 | <code>annotations[].capability</code> | string | 必須 | <code>"character-scaleX"</code> | — | oneOf 1: capability="character-scaleX" |
@@ -97,78 +110,109 @@ document kind: <code>text</code> / 指定場所: <code>document</code>
 | <code>annotations[].parameters</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 3: capability="character-spacing"; oneOf 2: unit="percent" |
 | <code>annotations[].parameters.value</code> | number | 必須 | — | <code>minimum=-200</code><br><code>maximum=200</code> | oneOf 3: capability="character-spacing"; oneOf 2: unit="percent" |
 | <code>annotations[].parameters.unit</code> | string | 必須 | <code>"percent"</code> | — | oneOf 3: capability="character-spacing"; oneOf 2: unit="percent" |
-| <code>annotations[]</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 4: capability="closely-spacing" |
-| <code>annotations[].capability</code> | string | 必須 | <code>"closely-spacing"</code> | — | oneOf 4: capability="closely-spacing" |
-| <code>annotations[].range</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 4: capability="closely-spacing" |
-| <code>annotations[].range.start</code> | integer | 必須 | — | <code>minimum=0</code><br><code>maximum=59999</code> | oneOf 4: capability="closely-spacing" |
-| <code>annotations[].range.end</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=60000</code> | oneOf 4: capability="closely-spacing" |
-| <code>annotations[].range.text</code> | string | 必須 | — | <code>minLength=1</code><br><code>maxLength=2000</code><br><code>pattern="^[^\\u0000-\\u001f\\u007f\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}\\p{M}]+$(?![\\s\\S])"</code> | oneOf 4: capability="closely-spacing" |
-| <code>annotations[].parameters</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 4: capability="closely-spacing" |
-| <code>annotations[]</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 5: capability="evenly-spacing" |
-| <code>annotations[].capability</code> | string | 必須 | <code>"evenly-spacing"</code> | — | oneOf 5: capability="evenly-spacing" |
-| <code>annotations[].range</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 5: capability="evenly-spacing" |
-| <code>annotations[].range.start</code> | integer | 必須 | — | <code>minimum=0</code><br><code>maximum=59999</code> | oneOf 5: capability="evenly-spacing" |
-| <code>annotations[].range.end</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=60000</code> | oneOf 5: capability="evenly-spacing" |
-| <code>annotations[].range.text</code> | string | 必須 | — | <code>minLength=1</code><br><code>maxLength=2000</code><br><code>pattern="^[^\\u0000-\\u001f\\u007f\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}\\p{M}]+$(?![\\s\\S])"</code> | oneOf 5: capability="evenly-spacing" |
-| <code>annotations[].parameters</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 5: capability="evenly-spacing" |
-| <code>annotations[].parameters.width</code> | number | 必須 | — | <code>minimum=0.01</code><br><code>maximum=100</code> | oneOf 5: capability="evenly-spacing" |
-| <code>annotations[].parameters.unit</code> | string | 必須 | <code>"mm"</code>, <code>"inch"</code>, <code>"point"</code>, <code>"character"</code> | — | oneOf 5: capability="evenly-spacing" |
-| <code>annotations[]</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 6: capability="ruby" |
-| <code>annotations[].capability</code> | string | 必須 | <code>"ruby"</code> | — | oneOf 6: capability="ruby" |
-| <code>annotations[].range</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 6: capability="ruby" |
-| <code>annotations[].range.start</code> | integer | 必須 | — | <code>minimum=0</code><br><code>maximum=59999</code> | oneOf 6: capability="ruby" |
-| <code>annotations[].range.end</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=60000</code> | oneOf 6: capability="ruby" |
-| <code>annotations[].range.text</code> | string | 必須 | — | <code>minLength=1</code><br><code>maxLength=2000</code><br><code>pattern="^[^\\u0000-\\u001f\\u007f\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}\\p{M}]+$(?![\\s\\S])"</code> | oneOf 6: capability="ruby" |
-| <code>annotations[].parameters</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 6: capability="ruby" |
-| <code>annotations[].parameters.alignment</code> | string | 任意（親指定時） | <code>"distributed"</code>, <code>"left"</code>, <code>"center"</code>, <code>"right"</code> | — | oneOf 6: capability="ruby" |
-| <code>annotations[].parameters.reading</code> | string | 必須 | — | <code>minLength=1</code><br><code>maxLength=64</code><br><code>pattern="^[^\\u0000-\\u001f\\u007f\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}\\p{M}]+$(?![\\s\\S])"</code> | oneOf 6: capability="ruby" |
-| <code>annotations[].parameters.placement</code> | string | 任意（親指定時） | <code>"above"</code>, <code>"below"</code> | — | oneOf 6: capability="ruby" |
-| <code>annotations[].parameters.sizeMm</code> | number | 任意（親指定時） | — | <code>minimum=3</code><br><code>maximum=10</code> | oneOf 6: capability="ruby" |
-| <code>annotations[].parameters.distanceMm</code> | number | 任意（親指定時） | — | <code>minimum=0</code><br><code>maximum=10</code> | oneOf 6: capability="ruby" |
-| <code>annotations[]</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 7: capability="character-decoration" |
-| <code>annotations[].capability</code> | string | 必須 | <code>"character-decoration"</code> | — | oneOf 7: capability="character-decoration" |
-| <code>annotations[].range</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 7: capability="character-decoration" |
-| <code>annotations[].range.start</code> | integer | 必須 | — | <code>minimum=0</code><br><code>maximum=59999</code> | oneOf 7: capability="character-decoration" |
-| <code>annotations[].range.end</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=60000</code> | oneOf 7: capability="character-decoration" |
-| <code>annotations[].range.text</code> | string | 必須 | — | <code>minLength=1</code><br><code>maxLength=2000</code><br><code>pattern="^[^\\u0000-\\u001f\\u007f\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}\\p{M}]+$(?![\\s\\S])"</code> | oneOf 7: capability="character-decoration" |
-| <code>annotations[].parameters</code> | object | 必須 | — | <code>minProperties=1</code><br><code>additionalProperties=false</code> | oneOf 7: capability="character-decoration" |
-| <code>annotations[].parameters.underline</code> | integer | 任意（親指定時） | — | <code>minimum=1</code><br><code>maximum=15</code> | oneOf 7: capability="character-decoration" |
-| <code>annotations[].parameters.strikeThrough</code> | integer | 任意（親指定時） | — | <code>minimum=1</code><br><code>maximum=15</code> | oneOf 7: capability="character-decoration" |
-| <code>annotations[].parameters.fill</code> | integer | 任意（親指定時） | — | <code>minimum=1</code><br><code>maximum=107</code> | oneOf 7: capability="character-decoration" |
-| <code>annotations[].parameters.color</code> | string | 任意（親指定時） | — | <code>pattern="^R(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])G(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])B(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])$(?![\\s\\S])"</code> | oneOf 7: capability="character-decoration" |
-| <code>annotations[]</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 8: capability="character-border" |
-| <code>annotations[].capability</code> | string | 必須 | <code>"character-border"</code> | — | oneOf 8: capability="character-border" |
-| <code>annotations[].range</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 8: capability="character-border" |
-| <code>annotations[].range.start</code> | integer | 必須 | — | <code>minimum=0</code><br><code>maximum=59999</code> | oneOf 8: capability="character-border" |
-| <code>annotations[].range.end</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=60000</code> | oneOf 8: capability="character-border" |
-| <code>annotations[].range.text</code> | string | 必須 | — | <code>minLength=1</code><br><code>maxLength=2000</code><br><code>pattern="^[^\\u0000-\\u001f\\u007f\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}\\p{M}]+$(?![\\s\\S])"</code> | oneOf 8: capability="character-border" |
-| <code>annotations[].parameters</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 8: capability="character-border" |
-| <code>annotations[].parameters.lineType</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=15</code> | oneOf 8: capability="character-border" |
-| <code>annotations[].parameters.color</code> | string | 任意（親指定時） | — | <code>pattern="^R(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])G(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])B(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])$(?![\\s\\S])"</code> | oneOf 8: capability="character-border" |
-| <code>annotations[]</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 9: capability="character-font-style" |
-| <code>annotations[].capability</code> | string | 必須 | <code>"character-font-style"</code> | — | oneOf 9: capability="character-font-style" |
-| <code>annotations[].range</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 9: capability="character-font-style" |
-| <code>annotations[].range.start</code> | integer | 必須 | — | <code>minimum=0</code><br><code>maximum=59999</code> | oneOf 9: capability="character-font-style" |
-| <code>annotations[].range.end</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=60000</code> | oneOf 9: capability="character-font-style" |
-| <code>annotations[].range.text</code> | string | 必須 | — | <code>minLength=1</code><br><code>maxLength=2000</code><br><code>pattern="^[^\\u0000-\\u001f\\u007f\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}\\p{M}]+$(?![\\s\\S])"</code> | oneOf 9: capability="character-font-style" |
-| <code>annotations[].parameters</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 9: capability="character-font-style" |
-| <code>annotations[].parameters.style</code> | string | 必須 | <code>"regular"</code>, <code>"bold"</code>, <code>"italic"</code> | — | oneOf 9: capability="character-font-style" |
-| <code>annotations[]</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 10: capability="character-color" |
-| <code>annotations[].capability</code> | string | 必須 | <code>"character-color"</code> | — | oneOf 10: capability="character-color" |
-| <code>annotations[].range</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 10: capability="character-color" |
-| <code>annotations[].range.start</code> | integer | 必須 | — | <code>minimum=0</code><br><code>maximum=59999</code> | oneOf 10: capability="character-color" |
-| <code>annotations[].range.end</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=60000</code> | oneOf 10: capability="character-color" |
-| <code>annotations[].range.text</code> | string | 必須 | — | <code>minLength=1</code><br><code>maxLength=2000</code><br><code>pattern="^[^\\u0000-\\u001f\\u007f\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}\\p{M}]+$(?![\\s\\S])"</code> | oneOf 10: capability="character-color" |
-| <code>annotations[].parameters</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 10: capability="character-color" |
-| <code>annotations[].parameters.color</code> | string | 必須 | — | <code>pattern="^R(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])G(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])B(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])$(?![\\s\\S])"</code> | oneOf 10: capability="character-color" |
-| <code>annotations[]</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 11: capability="character-font" |
-| <code>annotations[].capability</code> | string | 必須 | <code>"character-font"</code> | — | oneOf 11: capability="character-font" |
-| <code>annotations[].range</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 11: capability="character-font" |
-| <code>annotations[].range.start</code> | integer | 必須 | — | <code>minimum=0</code><br><code>maximum=59999</code> | oneOf 11: capability="character-font" |
-| <code>annotations[].range.end</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=60000</code> | oneOf 11: capability="character-font" |
-| <code>annotations[].range.text</code> | string | 必須 | — | <code>minLength=1</code><br><code>maxLength=2000</code><br><code>pattern="^[^\\u0000-\\u001f\\u007f\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}\\p{M}]+$(?![\\s\\S])"</code> | oneOf 11: capability="character-font" |
-| <code>annotations[].parameters</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 11: capability="character-font" |
-| <code>annotations[].parameters.name</code> | string | 必須 | — | <code>minLength=1</code><br><code>maxLength=64</code><br><code>pattern="^[^\\u0000-\\u001f\\u007f]+$(?![\\s\\S])"</code> | oneOf 11: capability="character-font" |
+| <code>annotations[]</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 4: capability="character-base-shift" |
+| <code>annotations[].capability</code> | string | 必須 | <code>"character-base-shift"</code> | — | oneOf 4: capability="character-base-shift" |
+| <code>annotations[].range</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 4: capability="character-base-shift" |
+| <code>annotations[].range.start</code> | integer | 必須 | — | <code>minimum=0</code><br><code>maximum=59999</code> | oneOf 4: capability="character-base-shift" |
+| <code>annotations[].range.end</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=60000</code> | oneOf 4: capability="character-base-shift" |
+| <code>annotations[].range.text</code> | string | 必須 | — | <code>minLength=1</code><br><code>maxLength=2000</code><br><code>pattern="^[^\\u0000-\\u001f\\u007f\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}\\p{M}]+$(?![\\s\\S])"</code> | oneOf 4: capability="character-base-shift" |
+| <code>annotations[].parameters</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 4: capability="character-base-shift"; oneOf 1: unit="mm" |
+| <code>annotations[].parameters.value</code> | number | 必須 | — | <code>minimum=-176.4</code><br><code>maximum=176.4</code> | oneOf 4: capability="character-base-shift"; oneOf 1: unit="mm" |
+| <code>annotations[].parameters.unit</code> | string | 必須 | <code>"mm"</code> | — | oneOf 4: capability="character-base-shift"; oneOf 1: unit="mm" |
+| <code>annotations[].parameters</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 4: capability="character-base-shift"; oneOf 2: unit="percent" |
+| <code>annotations[].parameters.value</code> | integer | 必須 | — | <code>minimum=-200</code><br><code>maximum=200</code> | oneOf 4: capability="character-base-shift"; oneOf 2: unit="percent" |
+| <code>annotations[].parameters.unit</code> | string | 必須 | <code>"percent"</code> | — | oneOf 4: capability="character-base-shift"; oneOf 2: unit="percent" |
+| <code>annotations[]</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 5: capability="closely-spacing" |
+| <code>annotations[].capability</code> | string | 必須 | <code>"closely-spacing"</code> | — | oneOf 5: capability="closely-spacing" |
+| <code>annotations[].range</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 5: capability="closely-spacing" |
+| <code>annotations[].range.start</code> | integer | 必須 | — | <code>minimum=0</code><br><code>maximum=59999</code> | oneOf 5: capability="closely-spacing" |
+| <code>annotations[].range.end</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=60000</code> | oneOf 5: capability="closely-spacing" |
+| <code>annotations[].range.text</code> | string | 必須 | — | <code>minLength=1</code><br><code>maxLength=2000</code><br><code>pattern="^[^\\u0000-\\u001f\\u007f\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}\\p{M}]+$(?![\\s\\S])"</code> | oneOf 5: capability="closely-spacing" |
+| <code>annotations[].parameters</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 5: capability="closely-spacing" |
+| <code>annotations[]</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 6: capability="evenly-spacing" |
+| <code>annotations[].capability</code> | string | 必須 | <code>"evenly-spacing"</code> | — | oneOf 6: capability="evenly-spacing" |
+| <code>annotations[].range</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 6: capability="evenly-spacing" |
+| <code>annotations[].range.start</code> | integer | 必須 | — | <code>minimum=0</code><br><code>maximum=59999</code> | oneOf 6: capability="evenly-spacing" |
+| <code>annotations[].range.end</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=60000</code> | oneOf 6: capability="evenly-spacing" |
+| <code>annotations[].range.text</code> | string | 必須 | — | <code>minLength=1</code><br><code>maxLength=2000</code><br><code>pattern="^[^\\u0000-\\u001f\\u007f\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}\\p{M}]+$(?![\\s\\S])"</code> | oneOf 6: capability="evenly-spacing" |
+| <code>annotations[].parameters</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 6: capability="evenly-spacing" |
+| <code>annotations[].parameters.width</code> | number | 必須 | — | <code>minimum=0.01</code><br><code>maximum=100</code> | oneOf 6: capability="evenly-spacing" |
+| <code>annotations[].parameters.unit</code> | string | 必須 | <code>"mm"</code>, <code>"inch"</code>, <code>"point"</code>, <code>"character"</code> | — | oneOf 6: capability="evenly-spacing" |
+| <code>annotations[]</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 7: capability="ruby" |
+| <code>annotations[].capability</code> | string | 必須 | <code>"ruby"</code> | — | oneOf 7: capability="ruby" |
+| <code>annotations[].range</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 7: capability="ruby" |
+| <code>annotations[].range.start</code> | integer | 必須 | — | <code>minimum=0</code><br><code>maximum=59999</code> | oneOf 7: capability="ruby" |
+| <code>annotations[].range.end</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=60000</code> | oneOf 7: capability="ruby" |
+| <code>annotations[].range.text</code> | string | 必須 | — | <code>minLength=1</code><br><code>maxLength=2000</code><br><code>pattern="^[^\\u0000-\\u001f\\u007f\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}\\p{M}]+$(?![\\s\\S])"</code> | oneOf 7: capability="ruby" |
+| <code>annotations[].parameters</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 7: capability="ruby" |
+| <code>annotations[].parameters.alignment</code> | string | 任意（親指定時） | <code>"distributed"</code>, <code>"left"</code>, <code>"center"</code>, <code>"right"</code> | — | oneOf 7: capability="ruby" |
+| <code>annotations[].parameters.reading</code> | string | 必須 | — | <code>minLength=1</code><br><code>maxLength=64</code><br><code>pattern="^[^\\u0000-\\u001f\\u007f\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}\\p{M}]+$(?![\\s\\S])"</code> | oneOf 7: capability="ruby" |
+| <code>annotations[].parameters.placement</code> | string | 任意（親指定時） | <code>"above"</code>, <code>"below"</code> | — | oneOf 7: capability="ruby" |
+| <code>annotations[].parameters.sizeMm</code> | number | 任意（親指定時） | — | <code>minimum=3</code><br><code>maximum=10</code> | oneOf 7: capability="ruby" |
+| <code>annotations[].parameters.distanceMm</code> | number | 任意（親指定時） | — | <code>minimum=0</code><br><code>maximum=10</code> | oneOf 7: capability="ruby" |
+| <code>annotations[].parameters.fontName</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=64</code><br><code>pattern="^[^\\u0000-\\u001f\\u007f\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]+$(?![\\s\\S])"</code> | oneOf 7: capability="ruby" |
+| <code>annotations[].parameters.color</code> | string | 任意（親指定時） | — | <code>pattern="^R(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])G(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])B(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])$(?![\\s\\S])"</code> | oneOf 7: capability="ruby" |
+| <code>annotations[]</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 8: capability="character-decoration" |
+| <code>annotations[].capability</code> | string | 必須 | <code>"character-decoration"</code> | — | oneOf 8: capability="character-decoration" |
+| <code>annotations[].range</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 8: capability="character-decoration" |
+| <code>annotations[].range.start</code> | integer | 必須 | — | <code>minimum=0</code><br><code>maximum=59999</code> | oneOf 8: capability="character-decoration" |
+| <code>annotations[].range.end</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=60000</code> | oneOf 8: capability="character-decoration" |
+| <code>annotations[].range.text</code> | string | 必須 | — | <code>minLength=1</code><br><code>maxLength=2000</code><br><code>pattern="^[^\\u0000-\\u001f\\u007f\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}\\p{M}]+$(?![\\s\\S])"</code> | oneOf 8: capability="character-decoration" |
+| <code>annotations[].parameters</code> | object | 必須 | — | <code>minProperties=1</code><br><code>additionalProperties=false</code> | oneOf 8: capability="character-decoration" |
+| <code>annotations[].parameters.underline</code> | integer | 任意（親指定時） | — | <code>minimum=1</code><br><code>maximum=15</code> | oneOf 8: capability="character-decoration" |
+| <code>annotations[].parameters.strikeThrough</code> | integer | 任意（親指定時） | — | <code>minimum=1</code><br><code>maximum=15</code> | oneOf 8: capability="character-decoration" |
+| <code>annotations[].parameters.fill</code> | integer | 任意（親指定時） | — | <code>minimum=1</code><br><code>maximum=107</code> | oneOf 8: capability="character-decoration" |
+| <code>annotations[].parameters.color</code> | string | 任意（親指定時） | — | <code>pattern="^R(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])G(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])B(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])$(?![\\s\\S])"</code> | oneOf 8: capability="character-decoration" |
+| <code>annotations[]</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 9: capability="character-border" |
+| <code>annotations[].capability</code> | string | 必須 | <code>"character-border"</code> | — | oneOf 9: capability="character-border" |
+| <code>annotations[].range</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 9: capability="character-border" |
+| <code>annotations[].range.start</code> | integer | 必須 | — | <code>minimum=0</code><br><code>maximum=59999</code> | oneOf 9: capability="character-border" |
+| <code>annotations[].range.end</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=60000</code> | oneOf 9: capability="character-border" |
+| <code>annotations[].range.text</code> | string | 必須 | — | <code>minLength=1</code><br><code>maxLength=2000</code><br><code>pattern="^[^\\u0000-\\u001f\\u007f\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}\\p{M}]+$(?![\\s\\S])"</code> | oneOf 9: capability="character-border" |
+| <code>annotations[].parameters</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 9: capability="character-border" |
+| <code>annotations[].parameters.lineType</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=15</code> | oneOf 9: capability="character-border" |
+| <code>annotations[].parameters.color</code> | string | 任意（親指定時） | — | <code>pattern="^R(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])G(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])B(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])$(?![\\s\\S])"</code> | oneOf 9: capability="character-border" |
+| <code>annotations[]</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 10: capability="emphasis-mark" |
+| <code>annotations[].capability</code> | string | 必須 | <code>"emphasis-mark"</code> | — | oneOf 10: capability="emphasis-mark" |
+| <code>annotations[].range</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 10: capability="emphasis-mark" |
+| <code>annotations[].range.start</code> | integer | 必須 | — | <code>minimum=0</code><br><code>maximum=59999</code> | oneOf 10: capability="emphasis-mark" |
+| <code>annotations[].range.end</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=60000</code> | oneOf 10: capability="emphasis-mark" |
+| <code>annotations[].range.text</code> | string | 必須 | — | <code>minLength=1</code><br><code>maxLength=2000</code><br><code>pattern="^[^\\u0000-\\u001f\\u007f\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}\\p{M}]+$(?![\\s\\S])"</code> | oneOf 10: capability="emphasis-mark" |
+| <code>annotations[].parameters</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 10: capability="emphasis-mark" |
+| <code>annotations[].parameters.kind</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=2</code> | oneOf 10: capability="emphasis-mark" |
+| <code>annotations[].parameters.color</code> | string | 任意（親指定時） | — | <code>pattern="^R(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])G(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])B(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])$(?![\\s\\S])"</code> | oneOf 10: capability="emphasis-mark" |
+| <code>annotations[]</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 11: capability="tate-chu-yoko" |
+| <code>annotations[].capability</code> | string | 必須 | <code>"tate-chu-yoko"</code> | — | oneOf 11: capability="tate-chu-yoko" |
+| <code>annotations[].range</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 11: capability="tate-chu-yoko" |
+| <code>annotations[].range.start</code> | integer | 必須 | — | <code>minimum=0</code><br><code>maximum=59999</code> | oneOf 11: capability="tate-chu-yoko" |
+| <code>annotations[].range.end</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=60000</code> | oneOf 11: capability="tate-chu-yoko" |
+| <code>annotations[].range.text</code> | string | 必須 | — | <code>minLength=1</code><br><code>maxLength=2000</code><br><code>pattern="^[^\\u0000-\\u001f\\u007f\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}\\p{M}]+$(?![\\s\\S])"</code> | oneOf 11: capability="tate-chu-yoko" |
+| <code>annotations[].parameters</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 11: capability="tate-chu-yoko" |
+| <code>annotations[]</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 12: capability="character-font-style" |
+| <code>annotations[].capability</code> | string | 必須 | <code>"character-font-style"</code> | — | oneOf 12: capability="character-font-style" |
+| <code>annotations[].range</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 12: capability="character-font-style" |
+| <code>annotations[].range.start</code> | integer | 必須 | — | <code>minimum=0</code><br><code>maximum=59999</code> | oneOf 12: capability="character-font-style" |
+| <code>annotations[].range.end</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=60000</code> | oneOf 12: capability="character-font-style" |
+| <code>annotations[].range.text</code> | string | 必須 | — | <code>minLength=1</code><br><code>maxLength=2000</code><br><code>pattern="^[^\\u0000-\\u001f\\u007f\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}\\p{M}]+$(?![\\s\\S])"</code> | oneOf 12: capability="character-font-style" |
+| <code>annotations[].parameters</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 12: capability="character-font-style" |
+| <code>annotations[].parameters.style</code> | string | 必須 | <code>"regular"</code>, <code>"bold"</code>, <code>"italic"</code> | — | oneOf 12: capability="character-font-style" |
+| <code>annotations[]</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 13: capability="character-color" |
+| <code>annotations[].capability</code> | string | 必須 | <code>"character-color"</code> | — | oneOf 13: capability="character-color" |
+| <code>annotations[].range</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 13: capability="character-color" |
+| <code>annotations[].range.start</code> | integer | 必須 | — | <code>minimum=0</code><br><code>maximum=59999</code> | oneOf 13: capability="character-color" |
+| <code>annotations[].range.end</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=60000</code> | oneOf 13: capability="character-color" |
+| <code>annotations[].range.text</code> | string | 必須 | — | <code>minLength=1</code><br><code>maxLength=2000</code><br><code>pattern="^[^\\u0000-\\u001f\\u007f\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}\\p{M}]+$(?![\\s\\S])"</code> | oneOf 13: capability="character-color" |
+| <code>annotations[].parameters</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 13: capability="character-color" |
+| <code>annotations[].parameters.color</code> | string | 必須 | — | <code>pattern="^R(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])G(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])B(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])$(?![\\s\\S])"</code> | oneOf 13: capability="character-color" |
+| <code>annotations[]</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 14: capability="character-font" |
+| <code>annotations[].capability</code> | string | 必須 | <code>"character-font"</code> | — | oneOf 14: capability="character-font" |
+| <code>annotations[].range</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 14: capability="character-font" |
+| <code>annotations[].range.start</code> | integer | 必須 | — | <code>minimum=0</code><br><code>maximum=59999</code> | oneOf 14: capability="character-font" |
+| <code>annotations[].range.end</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=60000</code> | oneOf 14: capability="character-font" |
+| <code>annotations[].range.text</code> | string | 必須 | — | <code>minLength=1</code><br><code>maxLength=2000</code><br><code>pattern="^[^\\u0000-\\u001f\\u007f\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}\\p{M}]+$(?![\\s\\S])"</code> | oneOf 14: capability="character-font" |
+| <code>annotations[].parameters</code> | object | 必須 | — | <code>minProperties=1</code><br><code>additionalProperties=false</code> | oneOf 14: capability="character-font" |
+| <code>annotations[].parameters.name</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=64</code><br><code>pattern="^[^\\u0000-\\u001f\\u007f]+$(?![\\s\\S])"</code> | oneOf 14: capability="character-font" |
+| <code>annotations[].parameters.westernName</code> | string / integer | 任意（親指定時） | — | <code>minimum=10</code><br><code>maximum=10</code><br><code>minLength=1</code><br><code>maxLength=64</code><br><code>pattern="^[^\\u0000-\\u001f\\u007f]+$(?![\\s\\S])"</code> | oneOf 14: capability="character-font" |
 | <code>style</code> | — | 任意（親指定時） | — | — | oneOf 1: layoutPriority="counts" |
 | <code>style.layoutPriority</code> | string | 任意（親指定時） | <code>"counts"</code> | — | oneOf 1: layoutPriority="counts" |
 | <code>style</code> | — | 任意（親指定時） | — | — | oneOf 2: layoutPriority="spacing" |
@@ -200,13 +244,17 @@ document kind: <code>text</code> / 指定場所: <code>document</code>
 | <code>typesetting.hanging</code> | boolean | 任意（親指定時） | — | — | — |
 | <code>typesetting.pushIn</code> | boolean | 任意（親指定時） | — | — | — |
 | <code>typesetting.bracketOverlap</code> | boolean | 任意（親指定時） | — | — | — |
+| <code>typesetting.westernSpace</code> | boolean | 任意（親指定時） | — | — | — |
+| <code>typesetting.westernTight</code> | boolean | 任意（親指定時） | — | — | — |
+| <code>typesetting.japaneseFontHalfAlnum</code> | boolean | 任意（親指定時） | — | — | — |
 
 制限:
 
 - 1..60000 BMP characters without controls other than LF paragraph breaks or combining marks; paragraphs must be nonempty.
-- Up to 2000 characters: multi-paragraph bodies and bodies with annotations are read back character by character before save and after reopen (identity, attributes, start coordinates, empty cursor slots, paragraph ends); this walk is horizontal only. A single paragraph without annotations is compared as the joined GetString(1) lines. About 4.5ms per character per readback stage was measured; macro timeouts scale with length and stages up to 300s.
+- Up to 2000 characters: multi-paragraph bodies and bodies with annotations are read back character by character before save and after reopen (identity, attributes, start coordinates, empty cursor slots, paragraph ends). Since 0.42.0 (CR-035) the walk runs in vertical writing too: the macro cursor moves in document order there (CursorRight to the next character, CursorDown to the next line). A single paragraph without annotations is compared as the joined GetString(1) lines. About 4.5ms per character per readback stage was measured; macro timeouts scale with length and stages up to 300s.
 - Over 2000 characters (CR-003): horizontal text only (no vertical writing), at most 1000 paragraphs. Annotations are allowed; the paragraphs that hold them (at most 2000 characters in total) get the character walk described above, so attributes outside those paragraphs are not read. The whole body is checked before save and after reopen without the character walk: the joined GetString(1) lines equal the text without paragraph breaks, every requested paragraph is a run of whole lines, and a NextParagraph walk checks the first and last character and the end of every paragraph and that no paragraph follows the last. Characters are not read one by one, so a break moved between equal neighbouring characters is not detected; attributes and positions are not read.
 - Each sample records how its body was compared: bodyComparison in the run manifest (verification) and in execution-results.json (exact-text, single-paragraph-ignore-readback-line-breaks, range-characters-and-joined-string or long-text-joined-lines-and-paragraph-walk, among others).
+- trailingBlankLines (0..5, text of at most 2000 characters) adds empty paragraphs after the text. Empty paragraphs at the end (CR-039, since 0.49.0): before save and after reopen each is reached with NextParagraph (page, line, position) and the document end with JumpEnd; the last must be the document end, and the page of the end is the page count Ichitaro has laid out. On Ichitaro 2026 a last page holding only the single final empty paragraph was not printed in the PDF; with two empty paragraphs, or any character such as the spaces of a table canvas line, it was.
 
 ## document-style
 
@@ -231,7 +279,7 @@ document kind: <code>paragraphs</code> / 指定場所: <code>document.style</cod
 
 制限:
 
-- Priority settings and all four margins are required. Dependent settings are optional strict assertions; omitted values are calculated and recorded. Spacing is percent; margins are mm. Base: horizontal A4, Yu Mincho regular 10.5pt. Combines with font, page, writingMode, columnFormat, pageNumber and range annotations (text documents), and with keisen-table documents (style only, CR-008); application order is document style base, then font/paper/other document settings, then the requested numeric style values (margins and counts re-applied once if Ichitaro adjusted them), then range annotations. Ichitaro may adjust values that do not fit (for example a larger font with 40 characters and 30mm margins); such samples stop as a readback mismatch with the adjusted values recorded. All requested values must match before save and after reopening. Paper (page) and writing direction (writingMode) may be combined; binding and spread printing are not public parameters.
+- Priority settings and all four margins are required. Dependent settings are optional strict assertions; omitted values are calculated and recorded. Spacing is percent; margins are mm. chars goes in steps of 0.5 (39.5 is set and kept; DocumentStyleLayout in Ichitaro refuses other fractions such as 39.25, so the Schema does too). Base: horizontal A4, Yu Mincho regular 10.5pt. Combines with font, page, writingMode, columnFormat, pageNumber and range annotations (text documents), and with keisen-table documents (style only, CR-008); application order is document style base, then font/paper/other document settings, then the requested numeric style values (margins and counts re-applied once if Ichitaro adjusted them), then range annotations. Ichitaro may adjust values that do not fit (for example a larger font with 40 characters and 30mm margins); such samples stop as a readback mismatch with the adjusted values recorded. All requested values must match before save and after reopening. Paper (page) and writing direction (writingMode) may be combined; binding and spread printing are not public parameters.
 
 ## document-footnote
 
@@ -261,7 +309,7 @@ document kind: <code>footnotes</code> / 指定場所: <code>document</code>
 
 ## document-font
 
-文書全体の和文フォント名・ポイントサイズ
+文書全体の和文フォント名・ポイントサイズ・横と縦の倍率
 
 status: <code>implemented</code> / requestSupported: <code>true</code>
 
@@ -277,11 +325,15 @@ document kind: <code>paragraphs</code> / 指定場所: <code>document.font</code
 |---|---|---|---|---|---|
 | <code>.</code> | object | 必須 | — | <code>minProperties=1</code><br><code>additionalProperties=false</code> | — |
 | <code>name</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=120</code><br><code>pattern="^[^\\u0000-\\u001f\\u007f\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]+$(?![\\s\\S])"</code> | — |
+| <code>westernName</code> | string / integer | 任意（親指定時） | — | <code>minimum=10</code><br><code>maximum=10</code><br><code>minLength=1</code><br><code>maxLength=120</code><br><code>pattern="^[^\\u0000-\\u001f\\u007f\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]+$(?![\\s\\S])"</code> | — |
 | <code>sizePt</code> | number | 任意（親指定時） | — | <code>minimum=5</code><br><code>maximum=50</code> | — |
+| <code>scaleXPercent</code> | integer | 任意（親指定時） | — | <code>minimum=50</code><br><code>maximum=200</code> | — |
+| <code>scaleYPercent</code> | integer | 任意（親指定時） | — | <code>minimum=50</code><br><code>maximum=200</code> | — |
 
 制限:
 
 - Installed Japanese font only; omitted fields inherit the environment. Font changes may affect layout.
+- Scale (CR-044, since 0.53.0): scaleXPercent and scaleYPercent (50..200) set the horizontal and vertical scale of the document characters (DocumentStyleFont 横拡大率, 縦拡大率) and are read back by GetDocumentStyleFont before save and after reopen. On the real machine (10.5pt, 40x40) the line pitch stayed the same at every scale, the cursor height followed the vertical scale, and 150/150 laid a line of 37 characters past both margins; add layoutReadback to measure the character positions.
 
 ## character-scaleX
 
@@ -292,6 +344,8 @@ status: <code>implemented</code> / requestSupported: <code>true</code>
 [Schema / パラメータ参照](../../schemas/sample-catalog.schema.json#/$defs/scale)
 
 document kind: <code>text</code> / 指定場所: <code>document.annotations[].parameters</code> / capability: <code>character-scaleX</code>
+
+document kind: <code>paragraphs</code> / 指定場所: <code>document.annotations[].parameters</code> / capability: <code>character-scaleX</code>
 
 | parameter / field | 型 | 必須 / 任意 | enum / const | 値域・構造制約 | 条件 |
 |---|---|---|---|---|---|
@@ -312,6 +366,8 @@ status: <code>implemented</code> / requestSupported: <code>true</code>
 
 document kind: <code>text</code> / 指定場所: <code>document.annotations[].parameters</code> / capability: <code>character-size</code>
 
+document kind: <code>paragraphs</code> / 指定場所: <code>document.annotations[].parameters</code> / capability: <code>character-size</code>
+
 | parameter / field | 型 | 必須 / 任意 | enum / const | 値域・構造制約 | 条件 |
 |---|---|---|---|---|---|
 | <code>.</code> | object | 必須 | — | <code>additionalProperties=false</code> | — |
@@ -331,6 +387,8 @@ status: <code>implemented</code> / requestSupported: <code>true</code>
 
 document kind: <code>text</code> / 指定場所: <code>document.annotations[].parameters</code> / capability: <code>character-spacing</code>
 
+document kind: <code>paragraphs</code> / 指定場所: <code>document.annotations[].parameters</code> / capability: <code>character-spacing</code>
+
 | parameter / field | 型 | 必須 / 任意 | enum / const | 値域・構造制約 | 条件 |
 |---|---|---|---|---|---|
 | <code>.</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 1: unit="mm" |
@@ -343,6 +401,33 @@ document kind: <code>text</code> / 指定場所: <code>document.annotations[].pa
 制限:
 
 - At least two characters; affects internal gaps only.
+- Same range (CR-038, since 0.48.0): character-spacing and character-decoration (underline), and character-size and emphasis-mark, may share exactly the same range; spacing or size is applied first. Other overlaps are refused.
+- Same range (CR-038, since 0.48.0): character-spacing and character-decoration (underline), and character-size and emphasis-mark, may share exactly the same range; spacing or size is applied first. Other overlaps are refused.
+
+## character-base-shift
+
+文字範囲のベースシフト（上下の位置）
+
+status: <code>implemented</code> / requestSupported: <code>true</code>
+
+[Schema / パラメータ参照](../../schemas/sample-catalog.schema.json#/$defs/baseShift)
+
+document kind: <code>text</code> / 指定場所: <code>document.annotations[].parameters</code> / capability: <code>character-base-shift</code>
+
+document kind: <code>paragraphs</code> / 指定場所: <code>document.annotations[].parameters</code> / capability: <code>character-base-shift</code>
+
+| parameter / field | 型 | 必須 / 任意 | enum / const | 値域・構造制約 | 条件 |
+|---|---|---|---|---|---|
+| <code>.</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 1: unit="mm" |
+| <code>value</code> | number | 必須 | — | <code>minimum=-176.4</code><br><code>maximum=176.4</code> | oneOf 1: unit="mm" |
+| <code>unit</code> | string | 必須 | <code>"mm"</code> | — | oneOf 1: unit="mm" |
+| <code>.</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 2: unit="percent" |
+| <code>value</code> | integer | 必須 | — | <code>minimum=-200</code><br><code>maximum=200</code> | oneOf 2: unit="percent" |
+| <code>unit</code> | string | 必須 | <code>"percent"</code> | — | oneOf 2: unit="percent" |
+
+制限:
+
+- CR-022: BaseShift on every character of the range, read back from GetCharacterAttribute (ベースシフト量 and its unit) before save and after reopen. Positive moves up. mm -176.4..176.4 or whole-number percent -200..200 of the character size. Line positions are not measured.
 
 ## closely-spacing
 
@@ -353,6 +438,8 @@ status: <code>implemented</code> / requestSupported: <code>true</code>
 [Schema / パラメータ参照](../../schemas/sample-catalog.schema.json#/$defs/closely)
 
 document kind: <code>text</code> / 指定場所: <code>document.annotations[].parameters</code> / capability: <code>closely-spacing</code>
+
+document kind: <code>paragraphs</code> / 指定場所: <code>document.annotations[].parameters</code> / capability: <code>closely-spacing</code>
 
 | parameter / field | 型 | 必須 / 任意 | enum / const | 値域・構造制約 | 条件 |
 |---|---|---|---|---|---|
@@ -371,6 +458,10 @@ status: <code>implemented</code> / requestSupported: <code>true</code>
 [Schema / パラメータ参照](../../schemas/sample-catalog.schema.json#/$defs/evenly)
 
 document kind: <code>text</code> / 指定場所: <code>document.annotations[].parameters</code> / capability: <code>evenly-spacing</code>
+
+document kind: <code>keisen-table</code> / 指定場所: <code>document.cells[].annotations[].parameters</code> / capability: <code>evenly-spacing</code>
+
+document kind: <code>paragraphs</code> / 指定場所: <code>document.annotations[].parameters</code> / capability: <code>evenly-spacing</code>
 
 | parameter / field | 型 | 必須 / 任意 | enum / const | 値域・構造制約 | 条件 |
 |---|---|---|---|---|---|
@@ -392,6 +483,8 @@ status: <code>implemented</code> / requestSupported: <code>true</code>
 
 document kind: <code>text</code> / 指定場所: <code>document.annotations[].parameters</code> / capability: <code>ruby</code>
 
+document kind: <code>paragraphs</code> / 指定場所: <code>document.annotations[].parameters</code> / capability: <code>ruby</code>
+
 | parameter / field | 型 | 必須 / 任意 | enum / const | 値域・構造制約 | 条件 |
 |---|---|---|---|---|---|
 | <code>.</code> | object | 必須 | — | <code>additionalProperties=false</code> | — |
@@ -400,10 +493,13 @@ document kind: <code>text</code> / 指定場所: <code>document.annotations[].pa
 | <code>placement</code> | string | 任意（親指定時） | <code>"above"</code>, <code>"below"</code> | — | — |
 | <code>sizeMm</code> | number | 任意（親指定時） | — | <code>minimum=3</code><br><code>maximum=10</code> | — |
 | <code>distanceMm</code> | number | 任意（親指定時） | — | <code>minimum=0</code><br><code>maximum=10</code> | — |
+| <code>fontName</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=64</code><br><code>pattern="^[^\\u0000-\\u001f\\u007f\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]+$(?![\\s\\S])"</code> | — |
+| <code>color</code> | string | 任意（親指定時） | — | <code>pattern="^R(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])G(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])B(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])$(?![\\s\\S])"</code> | — |
 
 制限:
 
 - Explicit reading required; physical dimensions are not measured. Omitted placement/size/distance/alignment are omitted in the Sprint call; Ichitaro selects their values. Actual getters and reopen preservation are recorded; only explicit values are asserted. Omitted sizeMm leaves the size argument out of the Ruby call; on 2026-10-14 the size getter read back empty (NIL) with and without a document style (explicit 3 read back 3). Its resolved numeric size is not verified. Left/center/right disable distribution. Position is not applicable under distributed alignment.
+- fontName and color (CR-015) are the furigana font and colour of Ruby(); each is asserted against GetRubyDecoration only when given, and omitted they are left out of the call (標準). The font must be a Japanese font installed on the Windows machine and named as Ichitaro reports it: Ichitaro refuses an uninstalled or non-Japanese font (MACRO_ERROR, the batch stops), and accepts MS Gothic but reads it back as ＭＳ ゴシック (READBACK_MISMATCH). The furigana style is not configurable.
 
 ## character-font-style
 
@@ -414,6 +510,8 @@ status: <code>implemented</code> / requestSupported: <code>true</code>
 [Schema / パラメータ参照](../../schemas/sample-catalog.schema.json#/$defs/fontStyle)
 
 document kind: <code>text</code> / 指定場所: <code>document.annotations[].parameters</code> / capability: <code>character-font-style</code>
+
+document kind: <code>paragraphs</code> / 指定場所: <code>document.annotations[].parameters</code> / capability: <code>character-font-style</code>
 
 | parameter / field | 型 | 必須 / 任意 | enum / const | 値域・構造制約 | 条件 |
 |---|---|---|---|---|---|
@@ -434,6 +532,8 @@ status: <code>implemented</code> / requestSupported: <code>true</code>
 
 document kind: <code>text</code> / 指定場所: <code>document.annotations[].parameters</code> / capability: <code>character-color</code>
 
+document kind: <code>paragraphs</code> / 指定場所: <code>document.annotations[].parameters</code> / capability: <code>character-color</code>
+
 | parameter / field | 型 | 必須 / 任意 | enum / const | 値域・構造制約 | 条件 |
 |---|---|---|---|---|---|
 | <code>.</code> | object | 必須 | — | <code>additionalProperties=false</code> | — |
@@ -453,14 +553,18 @@ status: <code>implemented</code> / requestSupported: <code>true</code>
 
 document kind: <code>text</code> / 指定場所: <code>document.annotations[].parameters</code> / capability: <code>character-font</code>
 
+document kind: <code>paragraphs</code> / 指定場所: <code>document.annotations[].parameters</code> / capability: <code>character-font</code>
+
 | parameter / field | 型 | 必須 / 任意 | enum / const | 値域・構造制約 | 条件 |
 |---|---|---|---|---|---|
-| <code>.</code> | object | 必須 | — | <code>additionalProperties=false</code> | — |
-| <code>name</code> | string | 必須 | — | <code>minLength=1</code><br><code>maxLength=64</code><br><code>pattern="^[^\\u0000-\\u001f\\u007f]+$(?![\\s\\S])"</code> | — |
+| <code>.</code> | object | 必須 | — | <code>minProperties=1</code><br><code>additionalProperties=false</code> | — |
+| <code>name</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=64</code><br><code>pattern="^[^\\u0000-\\u001f\\u007f]+$(?![\\s\\S])"</code> | — |
+| <code>westernName</code> | string / integer | 任意（親指定時） | — | <code>minimum=10</code><br><code>maximum=10</code><br><code>minLength=1</code><br><code>maxLength=64</code><br><code>pattern="^[^\\u0000-\\u001f\\u007f]+$(?![\\s\\S])"</code> | — |
 
 制限:
 
-- Installed Japanese font name only; a font that is not installed is not applied and fails readback. Read back exactly before save and after reopen. Layout may change with the font. Western font and style are not set. Other attributes of the range and characters outside it are checked unchanged.
+- Installed Japanese font name only; a font that is not installed is not applied and fails readback. Read back exactly before save and after reopen. Layout may change with the font. Other attributes of the range and characters outside it are checked unchanged.
+- Western font (CR-045, since 0.54.0): parameters.westernName sets the western font of a range of half-width characters (Font(,,name)); 10 (the Japanese font) goes with name and sets them in that Japanese font (Font(name,,10)). A Japanese font alone does not reach half-width characters, so name alone needs a range without them. Ichitaro reads a western font as (Japanese 変更しない, western the font) and a Japanese font given as the western font, or name with 10, as (Japanese the font, western 和文フォント); both are accepted as read, per character, before save and after reopen.
 
 ## character-decoration
 
@@ -471,6 +575,8 @@ status: <code>implemented</code> / requestSupported: <code>true</code>
 [Schema / パラメータ参照](../../schemas/sample-catalog.schema.json#/$defs/decoration)
 
 document kind: <code>text</code> / 指定場所: <code>document.annotations[].parameters</code> / capability: <code>character-decoration</code>
+
+document kind: <code>paragraphs</code> / 指定場所: <code>document.annotations[].parameters</code> / capability: <code>character-decoration</code>
 
 | parameter / field | 型 | 必須 / 任意 | enum / const | 値域・構造制約 | 条件 |
 |---|---|---|---|---|---|
@@ -483,6 +589,50 @@ document kind: <code>text</code> / 指定場所: <code>document.annotations[].pa
 制限:
 
 - Final state only; at least one of underline, strikeThrough or fill. Line type 1..15 and fill 1..107 are Ichitaro codes verified by getter; appearance is not identified. One color is shared by every decoration on the range (Ichitaro shares the decoration color). Omitted color inherits the environment and is recorded, not asserted. Unrequested decorations and characters outside the range are checked unchanged. Paragraph decoration and body ruled lines are separate.
+- Same range (CR-038, since 0.48.0): character-spacing and character-decoration (underline), and character-size and emphasis-mark, may share exactly the same range; spacing or size is applied first. Other overlaps are refused.
+
+## tate-chu-yoko
+
+縦書きの文字範囲の縦中横（1〜8 字）
+
+status: <code>implemented</code> / requestSupported: <code>true</code>
+
+[Schema / パラメータ参照](../../schemas/sample-catalog.schema.json#/$defs/tateChuYoko)
+
+document kind: <code>text</code> / 指定場所: <code>document.annotations[].parameters</code> / capability: <code>tate-chu-yoko</code>
+
+document kind: <code>paragraphs</code> / 指定場所: <code>document.annotations[].parameters</code> / capability: <code>tate-chu-yoko</code>
+
+| parameter / field | 型 | 必須 / 任意 | enum / const | 値域・構造制約 | 条件 |
+|---|---|---|---|---|---|
+| <code>.</code> | object | 必須 | — | <code>additionalProperties=false</code> | — |
+
+制限:
+
+- Since 0.44.0 (CR-035): vertical text only (writingMode vertical), 1..8 characters inside one paragraph; Ichitaro leaves 9 and more characters unset without an error. SetTateChuYoko(0) on the selected range. The characters become one cursor position: GetCharacter is empty, the character type is 10 and GetCharacterInformation 縦中横 is TRUE; selecting that one position, GetString reads the characters. Before save and after reopen the walk records that position for each character of the range, checks the flag and the text read from the position, and that the attributes and the other flags of the range and of the characters around it are unchanged. The 行の幅に収める argument is not exposed (0).
+
+## emphasis-mark
+
+文字範囲の傍点（種類 1 ｀・2 ・）と、点を描く文字の色
+
+status: <code>implemented</code> / requestSupported: <code>true</code>
+
+[Schema / パラメータ参照](../../schemas/sample-catalog.schema.json#/$defs/emphasisMark)
+
+document kind: <code>text</code> / 指定場所: <code>document.annotations[].parameters</code> / capability: <code>emphasis-mark</code>
+
+document kind: <code>paragraphs</code> / 指定場所: <code>document.annotations[].parameters</code> / capability: <code>emphasis-mark</code>
+
+| parameter / field | 型 | 必須 / 任意 | enum / const | 値域・構造制約 | 条件 |
+|---|---|---|---|---|---|
+| <code>.</code> | object | 必須 | — | <code>additionalProperties=false</code> | — |
+| <code>kind</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=2</code> | — |
+| <code>color</code> | string | 任意（親指定時） | — | <code>pattern="^R(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])G(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])B(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])$(?![\\s\\S])"</code> | — |
+
+制限:
+
+- Since 0.35.0 (CR-031): final state only; kind 1 or 2 (AsideDot; Ichitaro has no other kinds and refuses 3). color is optional and is the text colour of the range: AsideDot's colour argument sets 文字色 and the dots are drawn in it, so a dot colour different from the text cannot be made; the shared decoration colour is not used. Kind and colour are read back by GetCharacterAttribute (傍点, 文字色) before save and after reopen, with every other attribute of the range and the characters around it unchanged. Dot shape and position are not measured.
+- Same range (CR-038, since 0.48.0): character-spacing and character-decoration (underline), and character-size and emphasis-mark, may share exactly the same range; spacing or size is applied first. Other overlaps are refused.
 
 ## character-border
 
@@ -493,6 +643,8 @@ status: <code>implemented</code> / requestSupported: <code>true</code>
 [Schema / パラメータ参照](../../schemas/sample-catalog.schema.json#/$defs/border)
 
 document kind: <code>text</code> / 指定場所: <code>document.annotations[].parameters</code> / capability: <code>character-border</code>
+
+document kind: <code>paragraphs</code> / 指定場所: <code>document.annotations[].parameters</code> / capability: <code>character-border</code>
 
 | parameter / field | 型 | 必須 / 任意 | enum / const | 値域・構造制約 | 条件 |
 |---|---|---|---|---|---|
@@ -517,14 +669,19 @@ document kind: <code>paragraphs</code> / 指定場所: <code>document.headerFoot
 | parameter / field | 型 | 必須 / 任意 | enum / const | 値域・構造制約 | 条件 |
 |---|---|---|---|---|---|
 | <code>.</code> | object | 必須 | — | <code>minProperties=2</code><br><code>additionalProperties=false</code> | — |
-| <code>position</code> | string | 必須 | <code>"header"</code>, <code>"footer"</code> | — | — |
-| <code>text</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=24</code><br><code>pattern="^[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]+$(?![\\s\\S])"</code> | — |
-| <code>center</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=24</code><br><code>pattern="^[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]+$(?![\\s\\S])"</code> | — |
-| <code>right</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=24</code><br><code>pattern="^[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]+$(?![\\s\\S])"</code> | — |
+| <code>position</code> | string | 必須 | <code>"header"</code>, <code>"footer"</code>, <code>"left-margin"</code>, <code>"right-margin"</code> | — | — |
+| <code>text</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=24</code><br><code>pattern="^(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])(?:(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]&#124;\\u3000){0,22}[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])?$(?![\\s\\S])"</code> | — |
+| <code>center</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=24</code><br><code>pattern="^(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])(?:(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]&#124;\\u3000){0,22}[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])?$(?![\\s\\S])"</code> | — |
+| <code>right</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=24</code><br><code>pattern="^(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])(?:(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]&#124;\\u3000){0,22}[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])?$(?![\\s\\S])"</code> | — |
+| <code>top</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=24</code><br><code>pattern="^(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])(?:(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]&#124;\\u3000){0,22}[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])?$(?![\\s\\S])"</code> | — |
+| <code>bottom</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=24</code><br><code>pattern="^(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])(?:(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]&#124;\\u3000){0,22}[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])?$(?![\\s\\S])"</code> | — |
 | <code>evenPages</code> | object | 任意（親指定時） | — | <code>minProperties=1</code><br><code>additionalProperties=false</code> | — |
-| <code>evenPages.text</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=24</code><br><code>pattern="^[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]+$(?![\\s\\S])"</code> | — |
-| <code>evenPages.center</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=24</code><br><code>pattern="^[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]+$(?![\\s\\S])"</code> | — |
-| <code>evenPages.right</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=24</code><br><code>pattern="^[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]+$(?![\\s\\S])"</code> | — |
+| <code>evenPages.text</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=24</code><br><code>pattern="^(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])(?:(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]&#124;\\u3000){0,22}[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])?$(?![\\s\\S])"</code> | — |
+| <code>evenPages.center</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=24</code><br><code>pattern="^(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])(?:(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]&#124;\\u3000){0,22}[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])?$(?![\\s\\S])"</code> | — |
+| <code>evenPages.right</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=24</code><br><code>pattern="^(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])(?:(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]&#124;\\u3000){0,22}[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])?$(?![\\s\\S])"</code> | — |
+| <code>print</code> | boolean | 任意（親指定時） | — | — | — |
+| <code>marginMm</code> | number | 任意（親指定時） | — | <code>minimum=0</code><br><code>maximum=50</code> | — |
+| <code>sizePt</code> | number | 任意（親指定時） | — | <code>minimum=5</code><br><code>maximum=50</code><br><code>multipleOf=0.5</code> | — |
 
 制限:
 
@@ -543,18 +700,25 @@ document kind: <code>paragraphs</code> / 指定場所: <code>document.headerFoot
 | parameter / field | 型 | 必須 / 任意 | enum / const | 値域・構造制約 | 条件 |
 |---|---|---|---|---|---|
 | <code>.</code> | object | 必須 | — | <code>minProperties=2</code><br><code>additionalProperties=false</code> | — |
-| <code>position</code> | string | 必須 | <code>"header"</code>, <code>"footer"</code> | — | — |
-| <code>text</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=24</code><br><code>pattern="^[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]+$(?![\\s\\S])"</code> | — |
-| <code>center</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=24</code><br><code>pattern="^[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]+$(?![\\s\\S])"</code> | — |
-| <code>right</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=24</code><br><code>pattern="^[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]+$(?![\\s\\S])"</code> | — |
+| <code>position</code> | string | 必須 | <code>"header"</code>, <code>"footer"</code>, <code>"left-margin"</code>, <code>"right-margin"</code> | — | — |
+| <code>text</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=24</code><br><code>pattern="^(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])(?:(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]&#124;\\u3000){0,22}[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])?$(?![\\s\\S])"</code> | — |
+| <code>center</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=24</code><br><code>pattern="^(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])(?:(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]&#124;\\u3000){0,22}[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])?$(?![\\s\\S])"</code> | — |
+| <code>right</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=24</code><br><code>pattern="^(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])(?:(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]&#124;\\u3000){0,22}[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])?$(?![\\s\\S])"</code> | — |
+| <code>top</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=24</code><br><code>pattern="^(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])(?:(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]&#124;\\u3000){0,22}[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])?$(?![\\s\\S])"</code> | — |
+| <code>bottom</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=24</code><br><code>pattern="^(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])(?:(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]&#124;\\u3000){0,22}[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])?$(?![\\s\\S])"</code> | — |
 | <code>evenPages</code> | object | 任意（親指定時） | — | <code>minProperties=1</code><br><code>additionalProperties=false</code> | — |
-| <code>evenPages.text</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=24</code><br><code>pattern="^[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]+$(?![\\s\\S])"</code> | — |
-| <code>evenPages.center</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=24</code><br><code>pattern="^[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]+$(?![\\s\\S])"</code> | — |
-| <code>evenPages.right</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=24</code><br><code>pattern="^[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]+$(?![\\s\\S])"</code> | — |
+| <code>evenPages.text</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=24</code><br><code>pattern="^(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])(?:(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]&#124;\\u3000){0,22}[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])?$(?![\\s\\S])"</code> | — |
+| <code>evenPages.center</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=24</code><br><code>pattern="^(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])(?:(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]&#124;\\u3000){0,22}[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])?$(?![\\s\\S])"</code> | — |
+| <code>evenPages.right</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=24</code><br><code>pattern="^(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])(?:(?:[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]&#124;\\u3000){0,22}[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}])?$(?![\\s\\S])"</code> | — |
+| <code>print</code> | boolean | 任意（親指定時） | — | — | — |
+| <code>marginMm</code> | number | 任意（親指定時） | — | <code>minimum=0</code><br><code>maximum=50</code> | — |
+| <code>sizePt</code> | number | 任意（親指定時） | — | <code>minimum=5</code><br><code>maximum=50</code><br><code>multipleOf=0.5</code> | — |
 
 制限:
 
 - paragraphs document; headerFooter with center, right or evenPages. Odd (or all) page strings are verified exactly per slot by getter, together with the enabled flag and odd/even setting, before save and after reopen; each page must show the requested strings in left-center-right order. evenPages needs exactly 2 paragraphs (one per page); even-page slot identity cannot be read back, only the order of strings on page 2. Fixed 20mm margin; page number fields, fonts and geometry are not set or verified. Cannot combine with other elements; document font, page and style may be added.
+- print false (CR-037, since 0.47.0): HeaderFooterEach with 付ける 0 keeps the strings but does not attach the header or footer, so it is not printed. GetHeaderFooterEach reads 付ける 0 (a key the help does not list) and the strings back before save and after reopen, and the jump to that header or footer stays in the body (area 1) since it has no area.
+- Side margins, distance and size (CR-042, since 0.51.0): position left-margin or right-margin puts the strings top, center and bottom in the left or right margin (HeaderFooterEach positions 3 and 4); the slot is checked by getter and the jump lands in area 6 or 7 with the strings. marginMm sets the distance (20 when omitted) and is read back. sizePt sets the size of the slot characters after the jump (SelectAll, CharacterAttribute) and reads it back from the same selection; HeaderFooterArrangement is not used, because Ichitaro keeps its size for later new documents. Strings may hold full-width spaces inside. A slot holds one line; the printed position and the vertical layout are shown by the page images, not read back.
 
 ## document-columns-body
 
@@ -573,10 +737,13 @@ document kind: <code>paragraphs</code> / 指定場所: <code>document.columns</c
 制限:
 
 - paragraphs document with 3..8 short paragraphs; whole document, or one paragraph range (columnRange) with the paragraphs before and after kept at one column. Every character of every paragraph and its GetColumns value are checked before save and after reopen. Physical flow, column width/gap, pagination and inherited formatting are not verified. Fixed horizontal A4 Yu Mincho 10.5pt, 40x40. Combines with the other paragraphs-document elements as listed in docs/combinations.md; document font, page and style may be added.
+- Long paragraphs and annotations (CR-033, since 0.39.0): columns documents may hold up to 8 paragraphs of up to 400 characters, 2000 in all, so the body can flow into the second column; character-size and character-spacing annotations may be added.
+- Vertical writing (CR-035, since 0.44.0): the body columns of a vertical paragraphs document are stacked top and bottom; the first column runs over all the lines of the page before the text goes on in the second (a 1075-character body reached the second column at line 42). GetColumns and the walk are as in horizontal writing.
+- Breaks and long bodies (CR-036, since 0.46.0): a whole-document columns document without paragraph formats and annotations may hold 4000 characters (1000 a paragraph), so it flows over pages. breaks (up to 4) put a column break (InsertColumns, 改段) or a page break (InsertPage) at the start of a paragraph after the columns are set; each adds a paragraph (its head reads character type 10 for a column break, 12 for a page break), which is verified, and the page, row, column and position where the next paragraph starts are recorded, not asserted. On Ichitaro 2026 a column break sent the next paragraph to the next column, and a page break to the next page, also from the first column.
 
 ## paragraph-attribute
 
-段落の文字揃え・字下げ・段落間
+段落の文字揃え・字下げ・段落間・改行幅・ベース位置
 
 status: <code>implemented</code> / requestSupported: <code>true</code>
 
@@ -603,10 +770,25 @@ document kind: <code>paragraphs</code> / 指定場所: <code>document.paragraphF
 | <code>tabs.unit</code> | string | 必須 | <code>"mm"</code>, <code>"columns"</code> | — | — |
 | <code>tabs.positions</code> | array | 必須 | — | <code>minItems=1</code><br><code>maxItems=8</code> | — |
 | <code>tabs.positions[]</code> | number | 必須 | — | <code>minimum=0.5</code><br><code>maximum=60</code> | — |
+| <code>tabs.kinds</code> | array | 任意（親指定時） | — | <code>minItems=1</code><br><code>maxItems=8</code> | — |
+| <code>tabs.kinds[]</code> | string | 必須 | <code>"left"</code>, <code>"center"</code>, <code>"right"</code>, <code>"decimal"</code> | — | — |
+| <code>lineSpacing</code> | object | 任意（親指定時） | — | <code>additionalProperties=false</code> | — |
+| <code>lineSpacing.type</code> | string | 必須 | <code>"3/4"</code>, <code>"2/3"</code>, <code>"1/2"</code>, <code>"1/3"</code>, <code>"1/4"</code>, <code>"0"</code>, <code>"ruby"</code>, <code>"free"</code> | — | — |
+| <code>lineSpacing.unit</code> | string | 任意（親指定時） | <code>"mm"</code>, <code>"percent"</code> | — | — |
+| <code>lineSpacing.amount</code> | number | 任意（親指定時） | — | <code>minimum=0</code><br><code>maximum=200</code> | — |
+| <code>lineSpacing.basis</code> | string | 任意（親指定時） | <code>"per-line"</code>, <code>"total"</code> | — | — |
+| <code>basePosition</code> | string | 任意（親指定時） | <code>"bottom"</code>, <code>"middle"</code>, <code>"top"</code> | — | — |
+| <code>characterSize</code> | object | 任意（親指定時） | — | <code>additionalProperties=false</code> | — |
+| <code>characterSize.points</code> | number | 必須 | — | <code>minimum=3</code><br><code>maximum=72</code> | — |
 
 制限:
 
-- paragraphs document with 3..8 short paragraphs; final state per paragraph. Alignment left/center/right/distributed. Indent (mm or columns) and paragraph spacing (mm or percent) are written as complete groups: unspecified components become 0. Every paragraph text, character identity and all 23 paragraph attribute getter slots in every paragraph are checked before save and after reopen; unformatted paragraphs must stay unset. At most 8 operations per document (each paragraph uses one per specified attribute). Tabs, paragraph decoration, line pitch and rendered geometry are not public or verified. Combines with the other paragraphs-document elements as listed in docs/combinations.md; document font, page and style may be added.
+- paragraphs document with 3..8 short paragraphs; final state per paragraph. Alignment left/center/right/distributed. Indent (mm or columns) and paragraph spacing (mm or percent) are written as complete groups: unspecified components become 0. Every paragraph text, character identity and all 23 paragraph attribute getter slots in every paragraph are checked before save and after reopen; unformatted paragraphs must stay unset. At most 8 operations per document (each paragraph uses one per specified attribute). Since 0.26.0 (CR-022) also lineSpacing (改行幅: a fixed type 3/4, 2/3, 1/2, 1/3, 1/4, 0 or ruby, or a free pitch in mm 0..100 or percent 0..200 of the document line pitch; basis total in mm gives the paragraph total, which Ichitaro stores as a derived per-line amount that is recorded, not asserted) and basePosition (ベース位置 bottom/middle/top), checked in the same getter slots; with lineSpacing GetLineSpacing (the line pitch in mm) is also recorded for every paragraph. When paragraphs wrap (a narrow style.chars), the GetString lines must join, in order, into exactly the requested paragraphs (bodyComparison paragraph-text-wrapped-lines). Tabs and paragraph decoration are separate; rendered geometry is not verified. Combines with the other paragraphs-document elements as listed in docs/combinations.md; document font, page and style may be added.
+- Paragraph character size (CR-033, since 0.37.0): paragraphFormats[].characterSize.points (3..72pt in steps of 0.1) is ParagraphAttribute's 段落文字サイズ (19th argument), checked with the other slots in every paragraph before save and after reopen. Ichitaro draws the paragraph's glyphs at this size but keeps their advance at the document's character pitch; GetCharacterAttribute keeps reporting the characters' own size, and the line height follows the paragraph size.
+- Long paragraphs and annotations (CR-033, since 0.39.0): with only paragraphFormats and/or columns, a paragraph may be up to 400 characters and the text 2000 (other elements keep 24 and 199); a paragraph longer than 24 characters is read with a runtime loop and its wrapped lines are joined. Range annotations character-size and character-spacing may be added (ruby not: its base adds a cursor slot the paragraph proof cannot walk); they are verified by the range proof (every character of the paragraphs holding a range) while the paragraph proof checks the paragraph attributes.
+- Vertical writing (CR-035, since 0.44.0): a paragraphs document with writingMode vertical takes alignment, indent, spacing and lineSpacing; the paragraph getters and the walk work in document order there (alignment center centres the line along its length, indent and spacing run along the line and between lines, 改行幅 is the step between lines).
+- Column indents over 10 (CR-049, since 0.58.0): indent start, end and firstLineStart in columns may be whole numbers up to 100 (mm stays at 10, firstLineEnd at -10..0). Ichitaro 2026 takes 0..255 and keeps the value even when no character fits, so the compiler refuses that: with an indent over 10, start + end and, on the first line, start + firstLineStart + end + &#124;firstLineEnd&#124; must be at most twice the characters per line minus 2 (78 on a 40-character line, 38 on 20). The line has style.chars characters, or 40 when nothing in the document changes them; with paper A5 or B5 (except landscape in horizontal writing), a font over 10.5pt or scaled wider, or a style that gives the spacing, style.chars is required. They combine with the other paragraph formats (tabs in horizontal writing only) and header/footer, but not with columns, frames or pictures. With range annotations, an indent of any size that changes where a line wraps ends in READBACK_MISMATCH (so before 0.58.0 too): the ranges are read before the paragraph formats are applied, and their positions move; when every wrap stays the same it is VERIFIED. The readback takes as many wrapped lines as the paragraph has characters (64 before).
+- Rounded values (CR-049, since 0.58.0) are refused before the run, since the readback could never match: column indents, percent spacing and tab positions (in mm too) must be whole numbers, mm indents and mm spacing must be in steps of 0.1.
 
 ## document-columns
 
@@ -662,7 +844,7 @@ document kind: <code>paragraphs</code> / 指定場所: <code>document.pageNumber
 
 ## document-typesetting
 
-文書スタイルの禁則・ジャスティフィケーション・ぶら下げ・追い込み・括弧類の重なり
+文書スタイルの禁則・ジャスティフィケーション・ぶら下げ・追い込み・括弧類の重なり・和欧文間スペース
 
 status: <code>implemented</code> / requestSupported: <code>true</code>
 
@@ -682,10 +864,13 @@ document kind: <code>paragraphs</code> / 指定場所: <code>document.typesettin
 | <code>hanging</code> | boolean | 任意（親指定時） | — | — | — |
 | <code>pushIn</code> | boolean | 任意（親指定時） | — | — | — |
 | <code>bracketOverlap</code> | boolean | 任意（親指定時） | — | — | — |
+| <code>westernSpace</code> | boolean | 任意（親指定時） | — | — | — |
+| <code>westernTight</code> | boolean | 任意（親指定時） | — | — | — |
+| <code>japaneseFontHalfAlnum</code> | boolean | 任意（親指定時） | — | — | — |
 
 制限:
 
-- Document-style typesetting set with DocumentStyleRoman in one call and read back by GetDocumentStyleRoman before save and after reopen; all twenty getter values are compared between before-save and reopened. Requested: justification on/off (value 2 is rejected by Ichitaro and not offered), kinsoku on/off, complete line-start and line-end forbidden character lists, hanging (ぶら下げ), pushIn (追い込み) and bracketOverlap (括弧類の重なり処理). Observed dependencies: kinsoku false forces the three switches off; hanging true and bracketOverlap false are rejected unless pushIn is false, so requests must state pushIn: false. How lines actually break, hang or squeeze is not measured. 字間の広げ方 writes are not reflected and it is not public; proportional punctuation squeezing (約物の詰め) has no DocumentStyleRoman argument. Other DocumentStyleRoman values (word wrap, hyphenation, base position, line-start shift and the rest) are recorded, not public.
+- Document-style typesetting set with DocumentStyleRoman in one call and read back by GetDocumentStyleRoman before save and after reopen; all twenty getter values are compared between before-save and reopened. Requested: justification on/off (value 2 is rejected by Ichitaro and not offered), kinsoku on/off, complete line-start and line-end forbidden character lists, hanging (ぶら下げ), pushIn (追い込み) and bracketOverlap (括弧類の重なり処理). Observed dependencies: kinsoku false forces the three switches off; hanging true and bracketOverlap false are rejected unless pushIn is false, so requests must state pushIn: false. How lines actually break, hang or squeeze is not measured. 字間の広げ方 writes are not reflected and it is not public; proportional punctuation squeezing (約物の詰め) has no DocumentStyleRoman argument. Since 0.25.0 (CR-016) also 和欧文間スペース (westernSpace, on/off: Ichitaro has no argument for the amount), 欧文密着 (westernTight) and 和文フォント半角英数字 (japaneseFontHalfAlnum); the new-document default of all three is on. Other DocumentStyleRoman values (word wrap, hyphenation, base position, line-start shift and the rest) are recorded, not public.
 
 ## document-paper
 
@@ -737,6 +922,10 @@ status: <code>implemented</code> / requestSupported: <code>true</code>
 
 document kind: <code>text</code> / 指定場所: <code>document.writingMode</code>
 
+document kind: <code>keisen-table</code> / 指定場所: <code>document.writingMode</code>
+
+document kind: <code>paragraphs</code> / 指定場所: <code>document.writingMode</code>
+
 document kind: <code>paragraphs</code> / 指定場所: <code>document.frames[].writingMode</code>
 
 | parameter / field | 型 | 必須 / 任意 | enum / const | 値域・構造制約 | 条件 |
@@ -745,11 +934,120 @@ document kind: <code>paragraphs</code> / 指定場所: <code>document.frames[].w
 
 制限:
 
-- Vertical writing is checked by the layout getter before save and after reopen. Annotations require horizontal writing. Visual line direction and character rotation are not measured.
+- Vertical writing is checked by the layout getter before save and after reopen. Since 0.42.0 (CR-035), a vertical text of up to 2000 characters may hold several paragraphs and range annotations, read back character by character as in horizontal writing; longer bodies stay horizontal. Since 0.43.0 (CR-034) keisen tables may be vertical too, and since 0.44.0 (CR-035) paragraphs documents with paragraph formats (alignment, indent, spacing, lineSpacing), body columns, layout frames and range annotations, and 縦中横 (tate-chu-yoko). Headers and footers, notes, named styles, page styles, sheets and pictures remain horizontal. Visual line direction and character rotation are not measured.
+
+## page-style
+
+名前付きのページスタイル（用紙・向き・余白・字数・行数）と、段落からの切り替え・文書スタイルへの戻し
+
+status: <code>implemented</code> / requestSupported: <code>true</code>
+
+[Schema / パラメータ参照](../../schemas/sample-catalog.schema.json#/$defs/pageStyle)
+
+document kind: <code>paragraphs</code> / 指定場所: <code>document.pageStyles[]</code>
+
+| parameter / field | 型 | 必須 / 任意 | enum / const | 値域・構造制約 | 条件 |
+|---|---|---|---|---|---|
+| <code>.</code> | object | 必須 | — | <code>additionalProperties=false</code> | — |
+| <code>name</code> | string | 必須 | — | <code>minLength=1</code><br><code>maxLength=16</code><br><code>pattern="^[^\\s\\p{C}\\p{M}\"]{1,16}$(?![\\s\\S])"</code> | — |
+| <code>paper</code> | string | 必須 | <code>"A3"</code>, <code>"A4"</code>, <code>"A5"</code>, <code>"B4"</code>, <code>"B5"</code> | — | — |
+| <code>orientation</code> | string | 必須 | <code>"portrait"</code>, <code>"landscape"</code> | — | — |
+| <code>marginsMm</code> | object | 必須 | — | <code>additionalProperties=false</code> | — |
+| <code>marginsMm.top</code> | number | 必須 | — | <code>minimum=5</code><br><code>maximum=80</code> | — |
+| <code>marginsMm.bottom</code> | number | 必須 | — | <code>minimum=5</code><br><code>maximum=80</code> | — |
+| <code>marginsMm.left</code> | number | 必須 | — | <code>minimum=5</code><br><code>maximum=80</code> | — |
+| <code>marginsMm.right</code> | number | 必須 | — | <code>minimum=5</code><br><code>maximum=80</code> | — |
+| <code>chars</code> | integer | 任意（親指定時） | — | <code>minimum=10</code><br><code>maximum=80</code> | — |
+| <code>lines</code> | integer | 任意（親指定時） | — | <code>minimum=10</code><br><code>maximum=60</code> | — |
+
+制限:
+
+- Since 0.32.0 (CR-021): paragraphs document of 2..8 paragraphs; up to 3 page styles (AddPageStyleMode, PageStylePaper, PageStyleMargin, PageStyleLayout, AddPageStyle) and up to 4 switches. A switch applies the named style (PageStyle) or the document style again (null, CancelPageStyle) from the start of its paragraph to the document end; the paragraph starts a new page. Combines with sheets only.
+- Before save and after reopen: every defined style is listed (GetPageStyleList); for every paragraph, the page it starts on and the paper, margins, characters and lines read at its first character (GetPageStylePaper/Margin/Layout without a name; the document style where no page style applies). The body is compared without the empty switch lines GetString shows. Page style columns, fonts and decoration are not set.
+
+## document-sheets
+
+メインシートのほかに、テキストから作るシート（タブの名前と本文）と保存時のカレントシート
+
+status: <code>implemented</code> / requestSupported: <code>true</code>
+
+[Schema / パラメータ参照](../../schemas/sample-catalog.schema.json#/$defs/sheets)
+
+document kind: <code>paragraphs</code> / 指定場所: <code>document.sheets</code>
+
+| parameter / field | 型 | 必須 / 任意 | enum / const | 値域・構造制約 | 条件 |
+|---|---|---|---|---|---|
+| <code>.</code> | object | 必須 | — | <code>additionalProperties=false</code> | — |
+| <code>mainCaption</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=16</code><br><code>pattern="^[^\\s\\p{C}\\p{M}\"]{1,16}$(?![\\s\\S])"</code> | — |
+| <code>added</code> | array | 必須 | — | <code>minItems=1</code><br><code>maxItems=3</code> | — |
+| <code>added[]</code> | object | 必須 | — | <code>additionalProperties=false</code> | — |
+| <code>added[].caption</code> | string | 必須 | — | <code>minLength=1</code><br><code>maxLength=16</code><br><code>pattern="^[^\\s\\p{C}\\p{M}\"]{1,16}$(?![\\s\\S])"</code> | — |
+| <code>added[].text</code> | string | 必須 | — | <code>minLength=1</code><br><code>maxLength=600</code> | — |
+| <code>current</code> | integer | 任意（親指定時） | — | <code>minimum=1</code><br><code>maximum=4</code> | — |
+
+制限:
+
+- Since 0.32.0 (CR-021): up to 3 sheets beside the main sheet, each added from a UTF-8 text file the tool writes (AddSheet with the text format) and captioned with CurrentSheetItem; plain text lines only. The sheet current at saving is chosen (current) and the reopened document must open on it. Combines with page styles only.
+- Before save and after reopen: the sheet count, the kind and caption of each sheet, and the text lines of each added sheet. With --pdf, one PDF per sheet is also made, as a PDF Catalog makes them.
+
+## picture-frame
+
+図枠（ツールが作る格子の画像を InsertPicture で置く。固定・行・文字の基準、配置、文字よけと文字よけパターン、前背面）
+
+status: <code>implemented</code> / requestSupported: <code>true</code>
+
+[Schema / パラメータ参照](../../schemas/sample-catalog.schema.json#/$defs/picture)
+
+document kind: <code>paragraphs</code> / 指定場所: <code>document.pictures[]</code>
+
+| parameter / field | 型 | 必須 / 任意 | enum / const | 値域・構造制約 | 条件 |
+|---|---|---|---|---|---|
+| <code>.</code> | object | 必須 | — | <code>additionalProperties=false</code> | — |
+| <code>name</code> | string | 必須 | — | <code>pattern="^[a-z][a-z0-9-]{0,31}$(?![\\s\\S])"</code> | — |
+| <code>image</code> | object | 必須 | — | <code>additionalProperties=false</code> | — |
+| <code>image.generate</code> | object | 必須 | — | <code>additionalProperties=false</code> | — |
+| <code>image.generate.widthPx</code> | integer | 任意（親指定時） | — | <code>minimum=8</code><br><code>maximum=2000</code> | — |
+| <code>image.generate.heightPx</code> | integer | 任意（親指定時） | — | <code>minimum=8</code><br><code>maximum=2000</code> | — |
+| <code>image.generate.color</code> | string | 任意（親指定時） | — | <code>pattern="^R(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])G(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])B(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])$(?![\\s\\S])"</code> | — |
+| <code>image.generate.grid</code> | boolean | 任意（親指定時） | — | — | — |
+| <code>image.generate.gridPx</code> | integer | 任意（親指定時） | — | <code>minimum=4</code><br><code>maximum=400</code> | — |
+| <code>image.generate.format</code> | string | 任意（親指定時） | <code>"bmp"</code>, <code>"png"</code> | — | — |
+| <code>left</code> | number | 任意（親指定時） | — | <code>minimum=0</code><br><code>maximum=205</code> | — |
+| <code>top</code> | number | 任意（親指定時） | — | <code>minimum=0</code><br><code>maximum=292</code> | — |
+| <code>width</code> | number | 必須 | — | <code>minimum=5</code><br><code>maximum=150</code> | — |
+| <code>height</code> | number | 必須 | — | <code>minimum=5</code><br><code>maximum=150</code> | — |
+| <code>placement</code> | object | 任意（親指定時） | — | <code>additionalProperties=false</code> | — |
+| <code>placement.anchor</code> | string | 必須 | <code>"fixed"</code>, <code>"line"</code>, <code>"character"</code> | — | — |
+| <code>placement.page</code> | integer | 任意（親指定時） | — | <code>minimum=1</code><br><code>maximum=1</code> | — |
+| <code>placement.paragraph</code> | integer | 任意（親指定時） | — | <code>minimum=0</code><br><code>maximum=7</code> | — |
+| <code>placement.offset</code> | integer | 任意（親指定時） | — | <code>minimum=0</code><br><code>maximum=23</code> | — |
+| <code>placement.horizontal</code> | object | 任意（親指定時） | — | <code>additionalProperties=false</code> | — |
+| <code>placement.horizontal.align</code> | string | 必須 | <code>"left"</code>, <code>"center"</code>, <code>"right"</code> | — | — |
+| <code>placement.horizontal.distanceMm</code> | number | 任意（親指定時） | — | <code>minimum=0</code><br><code>maximum=200</code> | — |
+| <code>placement.horizontal.distanceChars</code> | number | 任意（親指定時） | — | <code>minimum=0</code><br><code>maximum=60</code> | — |
+| <code>placement.vertical</code> | object | 任意（親指定時） | — | <code>additionalProperties=false</code> | — |
+| <code>placement.vertical.align</code> | string | 必須 | <code>"top"</code>, <code>"center"</code>, <code>"bottom"</code> | — | — |
+| <code>placement.vertical.distanceMm</code> | number | 任意（親指定時） | — | <code>minimum=0</code><br><code>maximum=200</code> | — |
+| <code>placement.vertical.distanceLines</code> | number | 任意（親指定時） | — | <code>minimum=0</code><br><code>maximum=60</code> | — |
+| <code>placement.fromMargin</code> | boolean | 任意（親指定時） | — | — | — |
+| <code>placement.basePosition</code> | string | 任意（親指定時） | <code>"standard"</code>, <code>"top"</code>, <code>"middle"</code>, <code>"bottom"</code> | — | — |
+| <code>wrap</code> | object | 任意（親指定時） | — | <code>additionalProperties=false</code> | — |
+| <code>wrap.mode</code> | string | 必須 | <code>"widest"</code>, <code>"both"</code>, <code>"left"</code>, <code>"right"</code>, <code>"overlap"</code>, <code>"none"</code> | — | — |
+| <code>wrap.gapMm</code> | number | 任意（親指定時） | — | <code>minimum=0</code><br><code>maximum=20</code> | — |
+| <code>wrap.pattern</code> | string | 任意（親指定時） | <code>"none"</code>, <code>"contour"</code>, <code>"triangle"</code>, <code>"inverted-triangle"</code>, <code>"rectangle"</code>, <code>"rounded-rectangle"</code>, <code>"circle"</code>, <code>"cloud"</code>, <code>"star"</code>, <code>"moon"</code>, <code>"flower"</code>, <code>"heart"</code>, <code>"diamond"</code>, <code>"fish"</code>, <code>"explosion"</code>, <code>"spiky"</code> | — | — |
+| <code>wrap.similar</code> | boolean | 任意（親指定時） | — | — | — |
+| <code>wrap.avoidPattern</code> | boolean | 任意（親指定時） | — | — | — |
+| <code>layer</code> | string | 任意（親指定時） | <code>"front"</code>, <code>"back"</code>, <code>"front-of-text"</code>, <code>"behind-text"</code> | — | — |
+
+制限:
+
+- Since 0.31.0 (CR-020): paragraphs document, up to 3 pictures beside up to 3 frames (names shared). The tool generates each image (a flat color with grid lines and a border; BMP or PNG, never a photograph) and Ichitaro embeds it. A picture comes in at 96 dpi (pixels x 25.4 / 96 mm): without widthPx/heightPx the image is made at the pixel size of width x height; with them it is zoomed with ZoomFrame in whole percent per axis (10..400%).
+- Placement: fixed at left/top (MoveFrame) or aligned (FrameAlignment, page 1); line anchored to a paragraph, left aligned at a distance from the body left or centred on the line (行中央), with an optional distance below the line; character anchored with a base position. Wrap: the 6 modes and gap of frames, the 16 文字よけパターン, similar (相似形) and avoidPattern (型よけ). layer (BringFrame) is recorded, not verified.
+- Before save and after reopen: name, page 1, size within 2 mm, anchor and every FrameAlignment value exactly, the GetPicture pattern, similar, avoidPattern and image file name; the anchor mark of a line or character picture in the body; every body character (a character picture is crossed by a run of empty cursor slots, which are skipped and counted). The picture content is not read back: CR-023 page images show it. Horizontal documents only.
 
 ## layout-frame
 
-1ページ目の名前付き固定枠（レイアウトボックス）と枠内文字
+名前付きのレイアウト枠（固定・行・文字の基準、配置、文字よけ、前背面、枠飾り）と枠内文字
 
 status: <code>implemented</code> / requestSupported: <code>true</code>
 
@@ -761,17 +1059,70 @@ document kind: <code>paragraphs</code> / 指定場所: <code>document.frames[]</
 |---|---|---|---|---|---|
 | <code>.</code> | object | 必須 | — | <code>additionalProperties=false</code> | — |
 | <code>name</code> | string | 必須 | — | <code>pattern="^[a-z][a-z0-9-]{0,31}$(?![\\s\\S])"</code> | — |
-| <code>left</code> | number | 必須 | — | <code>minimum=10</code><br><code>maximum=190</code> | — |
-| <code>top</code> | number | 必須 | — | <code>minimum=10</code><br><code>maximum=280</code> | — |
+| <code>left</code> | number | 任意（親指定時） | — | <code>minimum=10</code><br><code>maximum=190</code> | — |
+| <code>top</code> | number | 任意（親指定時） | — | <code>minimum=10</code><br><code>maximum=280</code> | — |
 | <code>width</code> | number | 必須 | — | <code>minimum=20</code><br><code>maximum=150</code> | — |
 | <code>height</code> | number | 必須 | — | <code>minimum=15</code><br><code>maximum=150</code> | — |
 | <code>text</code> | string | 必須 | — | <code>minLength=1</code><br><code>maxLength=24</code><br><code>pattern="^[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]+$(?![\\s\\S])"</code> | — |
 | <code>writingMode</code> | string | 任意（親指定時） | <code>"horizontal"</code>, <code>"vertical"</code> | — | — |
 | <code>border</code> | boolean | 任意（親指定時） | — | — | — |
+| <code>placement</code> | object | 任意（親指定時） | — | <code>additionalProperties=false</code> | — |
+| <code>placement.anchor</code> | string | 必須 | <code>"fixed"</code>, <code>"line"</code>, <code>"character"</code> | — | — |
+| <code>placement.page</code> | integer | 任意（親指定時） | — | <code>minimum=1</code><br><code>maximum=3</code> | — |
+| <code>placement.paragraph</code> | integer | 任意（親指定時） | — | <code>minimum=0</code><br><code>maximum=7</code> | — |
+| <code>placement.offset</code> | integer | 任意（親指定時） | — | <code>minimum=0</code><br><code>maximum=23</code> | — |
+| <code>placement.horizontal</code> | object | 任意（親指定時） | — | <code>additionalProperties=false</code> | — |
+| <code>placement.horizontal.align</code> | string | 必須 | <code>"left"</code>, <code>"center"</code>, <code>"right"</code> | — | — |
+| <code>placement.horizontal.distanceMm</code> | number | 任意（親指定時） | — | <code>minimum=0</code><br><code>maximum=200</code> | — |
+| <code>placement.horizontal.distanceChars</code> | number | 任意（親指定時） | — | <code>minimum=0</code><br><code>maximum=60</code> | — |
+| <code>placement.vertical</code> | object | 任意（親指定時） | — | <code>additionalProperties=false</code> | — |
+| <code>placement.vertical.align</code> | string | 必須 | <code>"top"</code>, <code>"center"</code>, <code>"bottom"</code> | — | — |
+| <code>placement.vertical.distanceMm</code> | number | 任意（親指定時） | — | <code>minimum=0</code><br><code>maximum=200</code> | — |
+| <code>placement.vertical.distanceLines</code> | number | 任意（親指定時） | — | <code>minimum=0</code><br><code>maximum=60</code> | — |
+| <code>placement.fromMargin</code> | boolean | 任意（親指定時） | — | — | — |
+| <code>placement.basePosition</code> | string | 任意（親指定時） | <code>"standard"</code>, <code>"top"</code>, <code>"middle"</code>, <code>"bottom"</code> | — | — |
+| <code>wrap</code> | object | 任意（親指定時） | — | <code>additionalProperties=false</code> | — |
+| <code>wrap.mode</code> | string | 必須 | <code>"widest"</code>, <code>"both"</code>, <code>"left"</code>, <code>"right"</code>, <code>"overlap"</code>, <code>"none"</code> | — | — |
+| <code>wrap.gapMm</code> | number | 任意（親指定時） | — | <code>minimum=0</code><br><code>maximum=20</code> | — |
+| <code>wrap.avoidDecoration</code> | boolean | 任意（親指定時） | — | — | — |
+| <code>layer</code> | string | 任意（親指定時） | <code>"front"</code>, <code>"back"</code>, <code>"front-of-text"</code>, <code>"behind-text"</code> | — | — |
+| <code>decoration</code> | object | 任意（親指定時） | — | <code>minProperties=1</code><br><code>additionalProperties=false</code> | — |
+| <code>decoration.shape</code> | integer | 任意（親指定時） | — | <code>minimum=1</code><br><code>maximum=21</code> | — |
+| <code>decoration.line</code> | object | 任意（親指定時） | — | <code>minProperties=1</code><br><code>additionalProperties=false</code> | — |
+| <code>decoration.line.sides</code> | array | 任意（親指定時） | — | <code>maxItems=4</code><br><code>uniqueItems=true</code> | — |
+| <code>decoration.line.sides[]</code> | string | 必須 | <code>"top"</code>, <code>"bottom"</code>, <code>"left"</code>, <code>"right"</code> | — | — |
+| <code>decoration.line.type</code> | string | 任意（親指定時） | <code>"solid"</code>, <code>"dotted"</code> | — | — |
+| <code>decoration.line.widthMm</code> | number | 任意（親指定時） | — | <code>minimum=0.1</code><br><code>maximum=5</code> | — |
+| <code>decoration.line.color</code> | string | 任意（親指定時） | — | <code>pattern="^R(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])G(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])B(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])$(?![\\s\\S])"</code> | — |
+| <code>decoration.corner</code> | object | 任意（親指定時） | — | <code>additionalProperties=false</code> | — |
+| <code>decoration.corner.style</code> | string | 必須 | <code>"none"</code>, <code>"round"</code>, <code>"chamfer"</code> | — | — |
+| <code>decoration.corner.corners</code> | array | 任意（親指定時） | — | <code>maxItems=4</code><br><code>uniqueItems=true</code> | — |
+| <code>decoration.corner.corners[]</code> | string | 必須 | <code>"topLeft"</code>, <code>"topRight"</code>, <code>"bottomLeft"</code>, <code>"bottomRight"</code> | — | — |
+| <code>decoration.corner.radiusMm</code> | number | 任意（親指定時） | — | <code>minimum=0</code><br><code>maximum=50</code> | — |
+| <code>decoration.shadow</code> | object | 任意（親指定時） | — | <code>additionalProperties=false</code> | — |
+| <code>decoration.shadow.color</code> | string | 任意（親指定時） | — | <code>pattern="^R(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])G(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])B(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])$(?![\\s\\S])"</code> | — |
+| <code>decoration.shadow.offsetYMm</code> | number | 任意（親指定時） | — | <code>minimum=-20</code><br><code>maximum=20</code> | — |
+| <code>decoration.shadow.offsetXMm</code> | number | 任意（親指定時） | — | <code>minimum=-20</code><br><code>maximum=20</code> | — |
+| <code>decoration.background</code> | object | 任意（親指定時） | — | <code>minProperties=1</code><br><code>additionalProperties=false</code> | — |
+| <code>decoration.background.color</code> | string | 任意（親指定時） | — | <code>pattern="^R(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])G(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])B(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])$(?![\\s\\S])"</code> | — |
+| <code>decoration.background.gradation</code> | object | 任意（親指定時） | — | <code>additionalProperties=false</code> | — |
+| <code>decoration.background.gradation.kind</code> | string | 必須 | <code>"linear"</code>, <code>"radial"</code>, <code>"box"</code>, <code>"ellipse"</code>, <code>"rectangle"</code> | — | — |
+| <code>decoration.background.gradation.centerXPercent</code> | integer | 必須 | — | <code>minimum=0</code><br><code>maximum=100</code> | — |
+| <code>decoration.background.gradation.centerYPercent</code> | integer | 必須 | — | <code>minimum=0</code><br><code>maximum=100</code> | — |
+| <code>decoration.background.gradation.angle</code> | integer | 必須 | — | <code>minimum=0</code><br><code>maximum=359</code> | — |
+| <code>decoration.background.gradation.centerColor</code> | string | 必須 | — | <code>pattern="^R(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])G(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])B(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])$(?![\\s\\S])"</code> | — |
+| <code>decoration.background.gradation.endColor</code> | string | 必須 | — | <code>pattern="^R(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])G(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])B(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])$(?![\\s\\S])"</code> | — |
+| <code>decoration.background.gradation.stops</code> | array | 任意（親指定時） | — | <code>minItems=1</code><br><code>maxItems=30</code> | — |
+| <code>decoration.background.gradation.stops[]</code> | object | 必須 | — | <code>additionalProperties=false</code> | — |
+| <code>decoration.background.gradation.stops[].positionPercent</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=99</code> | — |
+| <code>decoration.background.gradation.stops[].color</code> | string | 必須 | — | <code>pattern="^R(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])G(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])B(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])$(?![\\s\\S])"</code> | — |
 
 制限:
 
-- paragraphs document; 1..3 non-overlapping fixed frames on page 1 of a fixed A4 portrait 40x40 document. Each frame: name, position and size in mm, one short text line, horizontal or vertical text, border on/off. Ichitaro snaps edges to the layout grid; requested geometry is asserted within 2mm and the observed geometry must be identical after reopen. Name, page, text direction, fixed anchor, border flag, frame text and every body character are checked before save and after reopen. Frame font, wrapping, background, decoration details and a count of all frames are not verified. Combines with the other paragraphs-document elements as listed in docs/combinations.md; document font, page and style may be added.
+- Since 0.27.0 (CR-017): placement (fixed frames aligned left/center/right and top/center/bottom with distances from the paper or the margins, on page 1..3; line frames anchored to the first line of a paragraph at a distance from the body left; character frames anchored to a character, with a base position), wrap (6 modes, gap, avoid decoration), layer and decoration (shape number, line sides/type/width/color, corner, shadow, background). Placement, wrap and decoration are read back by GetFrameAlignment and the decoration getters before save and after reopen; the anchor of a line or character frame is checked by the mark GetString shows just before its character. Aligned and anchored frames are placed by Ichitaro, so their left and top are recorded, not asserted. layer (BringFrame) has no getter and is recorded, not verified. Frames may overlap. Frame style (characters, lines, margins, font) is not set.
+- Background gradation (CR-040, since 0.41.0): decoration.background.gradation instead of color gives FrameDecoration background setting 2 and FrameDecorationBackGradation: kind (linear, radial, box, ellipse, rectangle), center in whole % of the frame from the left and the top (0..100), angle in whole degrees (0..359), center and end colors, and up to 30 stops at strictly increasing whole % from the center (1..99). Every value, the stop positions and colors are read back by GetFrameDecorationBackGradation before save and after reopen. A linear gradation runs from its center line out to both edges (angle 0 left-right, 90 top-bottom, 45 a band from top-left to bottom-right); the rendering is seen in the page images of CR-023, not measured.
+- paragraphs document; 1..3 frames of a fixed A4 portrait 40x40 document. Each frame: name, position and size in mm, one short text line, horizontal or vertical text, border on/off. Ichitaro snaps edges to the layout grid; requested geometry is asserted within 2mm and the observed geometry must be identical after reopen. Name, page, text direction, fixed anchor, border flag, frame text and every body character are checked before save and after reopen. Frame font, wrapping, background, decoration details and a count of all frames are not verified. Combines with the other paragraphs-document elements as listed in docs/combinations.md; document font, page and style may be added.
+- Vertical documents (CR-035, since 0.44.0): fixed frames and their FrameAlignment are on the same paper axes as in horizontal writing. A line or character frame is created to the left of its line (the cursor gives the right side of the line; a frame reaching right of it is cut at the body edge), a line frame at its distance down the line from the body top and a character frame in the middle of its cell along the line. 左右距離 of a line frame is then the distance down the line; Ichitaro snaps it to a half-character grid, so it is asserted within 3mm (2mm in horizontal writing).
 
 ## paragraph-tabs
 
@@ -802,10 +1153,21 @@ document kind: <code>paragraphs</code> / 指定場所: <code>document.paragraphF
 | <code>tabs.unit</code> | string | 必須 | <code>"mm"</code>, <code>"columns"</code> | — | — |
 | <code>tabs.positions</code> | array | 必須 | — | <code>minItems=1</code><br><code>maxItems=8</code> | — |
 | <code>tabs.positions[]</code> | number | 必須 | — | <code>minimum=0.5</code><br><code>maximum=60</code> | — |
+| <code>tabs.kinds</code> | array | 任意（親指定時） | — | <code>minItems=1</code><br><code>maxItems=8</code> | — |
+| <code>tabs.kinds[]</code> | string | 必須 | <code>"left"</code>, <code>"center"</code>, <code>"right"</code>, <code>"decimal"</code> | — | — |
+| <code>lineSpacing</code> | object | 任意（親指定時） | — | <code>additionalProperties=false</code> | — |
+| <code>lineSpacing.type</code> | string | 必須 | <code>"3/4"</code>, <code>"2/3"</code>, <code>"1/2"</code>, <code>"1/3"</code>, <code>"1/4"</code>, <code>"0"</code>, <code>"ruby"</code>, <code>"free"</code> | — | — |
+| <code>lineSpacing.unit</code> | string | 任意（親指定時） | <code>"mm"</code>, <code>"percent"</code> | — | — |
+| <code>lineSpacing.amount</code> | number | 任意（親指定時） | — | <code>minimum=0</code><br><code>maximum=200</code> | — |
+| <code>lineSpacing.basis</code> | string | 任意（親指定時） | <code>"per-line"</code>, <code>"total"</code> | — | — |
+| <code>basePosition</code> | string | 任意（親指定時） | <code>"bottom"</code>, <code>"middle"</code>, <code>"top"</code> | — | — |
+| <code>characterSize</code> | object | 任意（親指定時） | — | <code>additionalProperties=false</code> | — |
+| <code>characterSize.points</code> | number | 必須 | — | <code>minimum=3</code><br><code>maximum=72</code> | — |
 
 制限:
 
-- paragraphs document; paragraphFormats[].tabs with 1..8 strictly increasing positions (mm up to 60, columns up to 20). Positions and unit are checked in every paragraph through all 23 paragraph getter slots before save and after reopen. Tab characters in the text are confirmed one by one with GetCharacterType=9 (GetString renders them as spaces). Tab alignment is called as left but its getter returns nil, so the tab type is NOT verified. Text may contain tab characters only when paragraphFormats is the only element. May combine with alignment, indent and spacing.
+- paragraphs document; paragraphFormats[].tabs with 1..8 strictly increasing positions (mm up to 60, columns up to 20; whole numbers in both units, since 0.58.0 others are refused because Ichitaro rounds them, CR-049). Positions and unit are checked in every paragraph through all 23 paragraph getter slots before save and after reopen. Tab characters in the text are confirmed one by one with GetCharacterType=9 (GetString renders them as spaces). Tab alignment is called as left but its getter returns nil, so the tab type is NOT verified. Text may contain tab characters only when paragraphFormats is the only element. May combine with alignment, indent and spacing.
+- Tab kinds and layout readback (CR-030, since 0.38.0): tabs.kinds gives each stop left, center, right or decimal (ParagraphAttribute's 23rd argument; omitted, left as before). GetParagraphAttribute returns nothing for the kind, so it is written and recorded, not verified; on the real machine the text after the tab started at, was centred on, ended at or had its decimal point at the stop. Tab leaders have no macro argument. layoutReadback now reads paragraphs with tabs: a tab (character type 9) is recorded as a tab character, and the text after it starts a new segment.
 
 ## named-styles
 
@@ -828,9 +1190,41 @@ document kind: <code>paragraphs</code> / 指定場所: <code>document.styles.def
 
 - paragraphs document; 1..4 document-local definitions (character or paragraph, ASCII name, size 6..36pt) and whole-paragraph applications (one style per paragraph). Registry names, every character effective size (GetCharacterPoint), character attribute size unchanged from before the styles and paragraph style name are checked before save and after reopen. The effective size of applied paragraphs proves the definition size; an unapplied definition is verified by name only. Character style assignment has no name getter. Other style attributes, stacking of character and paragraph styles, inheritance between styles and system registration are not supported. Cannot combine with other elements; document font, page and style may be added.
 
+## body-keisen
+
+空の本文に引く本文罫線（横・縦の線ごとに線種 1〜15 と色、交差を含む）
+
+status: <code>implemented</code> / requestSupported: <code>true</code>
+
+[Schema / パラメータ参照](../../schemas/sample-catalog.schema.json#/$defs/bodyRulesDocument)
+
+document kind: <code>body-rules</code> / 指定場所: <code>document</code>
+
+| parameter / field | 型 | 必須 / 任意 | enum / const | 値域・構造制約 | 条件 |
+|---|---|---|---|---|---|
+| <code>.</code> | object | 必須 | — | <code>additionalProperties=false</code> | — |
+| <code>kind</code> | string | 必須 | <code>"body-rules"</code> | — | — |
+| <code>rules</code> | array | 必須 | — | <code>minItems=1</code><br><code>maxItems=8</code> | — |
+| <code>rules[]</code> | object | 必須 | — | <code>additionalProperties=false</code> | — |
+| <code>rules[].from</code> | object | 必須 | — | <code>additionalProperties=false</code> | — |
+| <code>rules[].from.row</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=11</code> | — |
+| <code>rules[].from.column</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=79</code> | — |
+| <code>rules[].to</code> | object | 必須 | — | <code>additionalProperties=false</code> | — |
+| <code>rules[].to.row</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=11</code> | — |
+| <code>rules[].to.column</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=79</code> | — |
+| <code>rules[].lineType</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=15</code> | — |
+| <code>rules[].color</code> | string | 必須 | — | <code>pattern="^R(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])G(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])B(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])$(?![\\s\\S])"</code> | — |
+| <code>cursorColumn</code> | string | 任意（親指定時） | <code>"half-width"</code>, <code>"full-width"</code> | — | — |
+| <code>cursorRow</code> | string | 任意（親指定時） | <code>"normal"</code>, <code>"between-lines"</code> | — | — |
+
+制限:
+
+- Since 0.36.0 (CR-032): up to 8 horizontal or vertical rules between two points (page lines 1..11 and half-width columns 1..79 of page 1 of the default 40-character document), drawn in the request's order with Keisen in ruled-line mode on a blank canvas of full-width spaces; a later rule over an earlier one replaces its type and colour. The line type numbers are the same Keisen codes as keisen-table rules. Every point of the canvas (one guard line and column after the farthest point) is read back in all eight directions (line type, colour, background) and its chamfers after each rule, before save and after reopen. Rules placed by position (drawing lines, diagonals, arrows) are not available: Ichitaro's macros have no command that makes them. Thickness is not separate from the line type.
+- Since 0.56.0 (CR-047): cursorColumn (half-width or full-width) and cursorRow (normal or between-lines) draw the rules with that ruled-line cursor position (KeisenMode's first two arguments; the third is always 1); points stay half-width columns and page lines. A vertical rule drawn full-width sits on the right edge of its column; a horizontal rule drawn between lines lies between its page line and the next. The readback expects the arms these lines show to the 2,1,1 grid (全角上/下, 行間左/右).
+
 ## keisen-table
 
-罫線表（最大4x4・行高/列幅・結合・セル文字・線種・線色・セル属性）
+罫線表（最大4行10列・行高/列幅・本文の幅いっぱいまで・左の線の位置・結合・セル文字・線種・線色・セル属性・横の線の一部の消去・行ごとの改行幅）
 
 status: <code>implemented</code> / requestSupported: <code>true</code>
 
@@ -843,25 +1237,30 @@ document kind: <code>keisen-table</code> / 指定場所: <code>document</code>
 | <code>.</code> | object | 必須 | — | <code>additionalProperties=false</code> | — |
 | <code>kind</code> | string | 必須 | <code>"keisen-table"</code> | — | — |
 | <code>rows</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=4</code> | — |
-| <code>columns</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=4</code> | — |
+| <code>columns</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=10</code> | — |
 | <code>lineType</code> | integer | 任意（親指定時） | — | <code>minimum=1</code><br><code>maximum=15</code> | — |
 | <code>color</code> | string | 任意（親指定時） | — | <code>pattern="^R(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])G(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])B(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])$(?![\\s\\S])"</code> | — |
 | <code>rowHeights</code> | array | 任意（親指定時） | — | <code>minItems=1</code><br><code>maxItems=4</code> | — |
-| <code>rowHeights[]</code> | integer | 必須 | — | <code>minimum=2</code><br><code>maximum=4</code> | — |
-| <code>columnWidths</code> | array | 任意（親指定時） | — | <code>minItems=1</code><br><code>maxItems=4</code> | — |
-| <code>columnWidths[]</code> | integer | 必須 | — | <code>minimum=4</code><br><code>maximum=10</code> | — |
+| <code>rowHeights[]</code> | integer | 必須 | — | <code>minimum=2</code><br><code>maximum=8</code> | — |
+| <code>columnWidths</code> | array | 任意（親指定時） | — | <code>minItems=1</code><br><code>maxItems=10</code> | — |
+| <code>columnWidths[]</code> | integer | 必須 | — | <code>minimum=2</code><br><code>maximum=199</code> | — |
+| <code>leftOffset</code> | integer | 任意（親指定時） | — | <code>minimum=0</code><br><code>maximum=198</code> | — |
+| <code>cursorColumn</code> | string | 任意（親指定時） | <code>"half-width"</code>, <code>"full-width"</code> | — | — |
+| <code>cursorRow</code> | string | 任意（親指定時） | <code>"normal"</code>, <code>"between-lines"</code> | — | — |
+| <code>columnLineCursors</code> | array | 任意（親指定時） | — | <code>minItems=2</code><br><code>maxItems=11</code> | — |
+| <code>columnLineCursors[]</code> | string | 必須 | <code>"half-width"</code>, <code>"full-width"</code> | — | — |
 | <code>merges</code> | array | 任意（親指定時） | — | <code>minItems=1</code><br><code>maxItems=4</code> | — |
 | <code>merges[]</code> | object | 必須 | — | <code>additionalProperties=false</code> | — |
 | <code>merges[].from</code> | object | 必須 | — | <code>additionalProperties=false</code> | — |
 | <code>merges[].from.row</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=4</code> | — |
-| <code>merges[].from.column</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=4</code> | — |
+| <code>merges[].from.column</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=10</code> | — |
 | <code>merges[].to</code> | object | 必須 | — | <code>additionalProperties=false</code> | — |
 | <code>merges[].to.row</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=4</code> | — |
-| <code>merges[].to.column</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=4</code> | — |
+| <code>merges[].to.column</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=10</code> | — |
 | <code>cells</code> | array | 任意（親指定時） | — | <code>minItems=1</code><br><code>maxItems=16</code> | — |
 | <code>cells[]</code> | object | 必須 | — | <code>minProperties=3</code><br><code>additionalProperties=false</code> | — |
 | <code>cells[].row</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=4</code> | — |
-| <code>cells[].column</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=4</code> | — |
+| <code>cells[].column</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=10</code> | — |
 | <code>cells[].attributes</code> | object | 任意（親指定時） | — | <code>minProperties=1</code><br><code>additionalProperties=false</code> | — |
 | <code>cells[].attributes.alignment</code> | number | 任意（親指定時） | <code>1</code>, <code>2</code>, <code>3</code>, <code>10</code> | — | — |
 | <code>cells[].attributes.textColor</code> | string | 任意（親指定時） | — | <code>pattern="^R(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])G(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])B(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])$(?![\\s\\S])"</code> | — |
@@ -869,7 +1268,29 @@ document kind: <code>keisen-table</code> / 指定場所: <code>document</code>
 | <code>cells[].attributes.italic</code> | number | 任意（親指定時） | <code>0</code>, <code>1</code> | — | — |
 | <code>cells[].attributes.fill</code> | integer | 任意（親指定時） | — | <code>minimum=0</code><br><code>maximum=107</code> | — |
 | <code>cells[].attributes.color</code> | string | 任意（親指定時） | — | <code>pattern="^R(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])G(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])B(?:0&#124;[1-9][0-9]?&#124;1[0-9]{2}&#124;2[0-4][0-9]&#124;25[0-5])$(?![\\s\\S])"</code> | — |
-| <code>cells[].text</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=4</code> | — |
+| <code>cells[].text</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=49</code> | — |
+| <code>cells[].sizePt</code> | number | 任意（親指定時） | — | <code>minimum=6</code><br><code>maximum=36</code> | — |
+| <code>cells[].annotations</code> | array | 任意（親指定時） | — | <code>minItems=1</code><br><code>maxItems=1</code> | — |
+| <code>cells[].annotations[]</code> | object | 必須 | — | <code>additionalProperties=false</code> | — |
+| <code>cells[].annotations[].capability</code> | string | 必須 | <code>"evenly-spacing"</code> | — | — |
+| <code>cells[].annotations[].range</code> | object | 必須 | — | <code>additionalProperties=false</code> | — |
+| <code>cells[].annotations[].range.start</code> | integer | 必須 | — | <code>minimum=0</code><br><code>maximum=59999</code> | — |
+| <code>cells[].annotations[].range.end</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=60000</code> | — |
+| <code>cells[].annotations[].range.text</code> | string | 必須 | — | <code>minLength=1</code><br><code>maxLength=2000</code><br><code>pattern="^[^\\u0000-\\u001f\\u007f\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}\\p{M}]+$(?![\\s\\S])"</code> | — |
+| <code>cells[].annotations[].parameters</code> | object | 必須 | — | <code>additionalProperties=false</code> | — |
+| <code>cells[].annotations[].parameters.width</code> | number | 必須 | — | <code>minimum=0.01</code><br><code>maximum=100</code> | — |
+| <code>cells[].annotations[].parameters.unit</code> | string | 必須 | <code>"mm"</code>, <code>"inch"</code>, <code>"point"</code>, <code>"character"</code> | — | — |
+| <code>ruleGaps</code> | array | 任意（親指定時） | — | <code>minItems=1</code><br><code>maxItems=8</code> | — |
+| <code>ruleGaps[]</code> | object | 必須 | — | <code>additionalProperties=false</code> | — |
+| <code>ruleGaps[].rule</code> | integer | 必須 | — | <code>minimum=0</code><br><code>maximum=4</code> | — |
+| <code>ruleGaps[].from</code> | integer | 必須 | — | <code>minimum=0</code><br><code>maximum=199</code> | — |
+| <code>ruleGaps[].to</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=200</code> | — |
+| <code>lineSpacing</code> | array | 任意（親指定時） | — | <code>minItems=1</code><br><code>maxItems=8</code> | — |
+| <code>lineSpacing[]</code> | object | 必須 | — | <code>additionalProperties=false</code> | — |
+| <code>lineSpacing[].line</code> | integer | 必須 | — | <code>minimum=1</code><br><code>maximum=100</code> | — |
+| <code>lineSpacing[].type</code> | string | 必須 | <code>"wider"</code>, <code>"narrower"</code>, <code>"3/4"</code>, <code>"2/3"</code>, <code>"1/2"</code>, <code>"1/3"</code>, <code>"1/4"</code>, <code>"0"</code>, <code>"ruby"</code>, <code>"free"</code> | — | — |
+| <code>lineSpacing[].unit</code> | string | 任意（親指定時） | <code>"mm"</code>, <code>"percent"</code> | — | — |
+| <code>lineSpacing[].amount</code> | number | 任意（親指定時） | — | <code>minimum=0</code><br><code>maximum=200</code> | — |
 | <code>leadingParagraphs</code> | array | 任意（親指定時） | — | <code>minItems=1</code><br><code>maxItems=8</code> | — |
 | <code>leadingParagraphs[]</code> | object | 必須 | — | <code>additionalProperties=false</code> | — |
 | <code>leadingParagraphs[].text</code> | string | 必須 | — | <code>minLength=0</code><br><code>maxLength=200</code><br><code>pattern="^[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]*$(?![\\s\\S])"</code> | — |
@@ -878,9 +1299,19 @@ document kind: <code>keisen-table</code> / 指定場所: <code>document</code>
 | <code>leadingParagraphs[].spacing.unit</code> | string | 必須 | <code>"mm"</code>, <code>"percent"</code> | — | — |
 | <code>leadingParagraphs[].spacing.before</code> | number | 任意（親指定時） | — | <code>minimum=0</code><br><code>maximum=100</code> | — |
 | <code>leadingParagraphs[].spacing.after</code> | number | 任意（親指定時） | — | <code>minimum=0</code><br><code>maximum=100</code> | — |
+| <code>blankLinesBefore</code> | integer | 任意（親指定時） | — | <code>minimum=1</code><br><code>maximum=60</code> | — |
+| <code>blankLinesAfter</code> | integer | 任意（親指定時） | — | <code>minimum=0</code><br><code>maximum=5</code> | — |
+| <code>trailingParagraphs</code> | array | 任意（親指定時） | — | <code>minItems=1</code><br><code>maxItems=8</code> | — |
+| <code>trailingParagraphs[]</code> | object | 必須 | — | <code>additionalProperties=false</code> | — |
+| <code>trailingParagraphs[].text</code> | string | 必須 | — | <code>minLength=1</code><br><code>maxLength=200</code><br><code>pattern="^[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]+$(?![\\s\\S])"</code> | — |
+| <code>allowPageBreak</code> | boolean | 任意（親指定時） | <code>true</code> | — | — |
+| <code>writingMode</code> | string | 任意（親指定時） | <code>"horizontal"</code>, <code>"vertical"</code> | — | — |
 | <code>font</code> | object | 任意（親指定時） | — | <code>minProperties=1</code><br><code>additionalProperties=false</code> | — |
 | <code>font.name</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=120</code><br><code>pattern="^[^\\u0000-\\u001f\\u007f\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]+$(?![\\s\\S])"</code> | — |
+| <code>font.westernName</code> | string / integer | 任意（親指定時） | — | <code>minimum=10</code><br><code>maximum=10</code><br><code>minLength=1</code><br><code>maxLength=120</code><br><code>pattern="^[^\\u0000-\\u001f\\u007f\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]+$(?![\\s\\S])"</code> | — |
 | <code>font.sizePt</code> | number | 任意（親指定時） | — | <code>minimum=5</code><br><code>maximum=50</code> | — |
+| <code>font.scaleXPercent</code> | integer | 任意（親指定時） | — | <code>minimum=50</code><br><code>maximum=200</code> | — |
+| <code>font.scaleYPercent</code> | integer | 任意（親指定時） | — | <code>minimum=50</code><br><code>maximum=200</code> | — |
 | <code>style</code> | — | 任意（親指定時） | — | — | oneOf 1: layoutPriority="counts" |
 | <code>style.layoutPriority</code> | string | 任意（親指定時） | <code>"counts"</code> | — | oneOf 1: layoutPriority="counts" |
 | <code>style</code> | — | 任意（親指定時） | — | — | oneOf 2: layoutPriority="spacing" |
@@ -888,9 +1319,18 @@ document kind: <code>keisen-table</code> / 指定場所: <code>document</code>
 
 制限:
 
-- One table described by its final state. Up to 2x2 with default sizes and no merges: omitted lineType/color use Ichitaro current settings. Larger tables (up to 4x4), rowHeights (2..4 lines, total &lt;= 9), columnWidths (even 4..10 half-width columns, total &lt;= 18) or merges (up to 4 non-overlapping rectangles) require explicit lineType and color. Tables beyond 2x2 or with merges allow at most fifteen merges, texts and attributes and are drawn rule by rule on the structured path (as is text in rows taller than two lines); other tables allow at most seven texts and attributes. Cell text: nonwhitespace BMP characters, at most min(4, width/2-1) for the final (merged) cell width, one line; a merged cell is addressed by its top-left position. Rules in all eight directions on the bounded grid, every cell attribute and physical cell text lines are read back before save and after reopen. Only explicit type/color values are asserted; unspecified cell attributes inherit the environment. Mixed character formats inside a cell, multi-line cell text, splitting history and physical dimensions in mm are not verified.
+- One table described by its final state. Up to 2x2 with default sizes and no merges: omitted lineType/color use Ichitaro current settings. Larger tables (up to 4 rows and 10 columns), rowHeights (2..4 lines, total &lt;= 9), columnWidths (2..199 half-width columns, see wide tables; even 2..40 before 0.57.0) or merges (up to 4 non-overlapping rectangles) require explicit lineType and color. Tables beyond 2x2 or with merges allow at most fifteen merges, texts and attributes and are drawn rule by rule on the structured path (as is text in rows taller than two lines); other tables allow at most seven texts and attributes. Cell text: nonwhitespace BMP characters, at most width/2-1 for the final (merged) cell width of an even width (before 0.55.0 also at most 4; since 0.57.0 the text area rule of CR-048), one line; a merged cell is addressed by its top-left position. Rules in all eight directions on the bounded grid, every cell attribute and physical cell text lines are read back before save and after reopen. Only explicit type/color values are asserted; unspecified cell attributes inherit the environment. Mixed character formats inside a cell (other than the size of a whole cell text, CR-034), multi-line cell text, splitting history and physical dimensions in mm are not verified.
 - Optional document style (CR-008): chars, lines, margins and priority as for text documents, set and verified on the horizontal base (Yu Mincho regular 10.5pt, A4 portrait) before the table is drawn at the top of the document. Without it the table keeps the new-document form (40x40, 30mm margins). Column widths stay in half-width character units, so their physical width follows the character pitch.
 - Optional leading paragraphs (CR-009): 1..8 body paragraphs before the table, each at most 200 characters (empty for a blank line; a long one wraps over several lines) with an optional point size and optional space before/after (mm or percent), and an optional document font (as for text documents, e.g. ＭＳ 明朝). The table starts on the page line after the last paragraph, read at run time (GetRow), and must stay on the first page. Every leading character (identity, type, size), each paragraph end, the page lines each paragraph spans and that they follow each other up to the table, and the requested spacing are read back before save and after reopening; the top and bottom of each paragraph first line and of the canvas first line are recorded (GetPosition, mm), not asserted.
+- Wide tables (CR-010, since 0.34.0): up to 10 columns, column widths 2..40 half-width columns (even; since 0.57.0 any width the line holds, odd included); the left line at the half-width column leftOffset (0 = the body's first column; the line sits at its centre, (2 x leftOffset + 1)/4 of a character from the edge; omitted 2, as before) and the right line within the line (characters x 2). The body's very edge and even quarter-character positions are not on the half-width grid. A column 2 wide holds no text. Wide, offset or gapped tables are drawn rule by rule on the structured path and read back over the whole canvas, as larger tables.
+- Rule gaps (CR-027, since 0.34.0): up to 8 parts of horizontal rules (rule 0 top .. rows bottom, from/to in half-width columns from the left line) erased with Keisen(0) in ruled-line mode after everything else; the records are the same as a rule drawn in pieces. The grid is read back in all eight directions, so the corner shapes at the ends show. A gap in an inner rule joins the cells above and below (they must span the same columns) into one region for cell text, and a gap in an outer rule adds that rule line; cell attributes stay per cell.
+- Line spacing on body lines (CR-027, since 0.34.0): up to 8 page lines of page 1 (counted from the top of the document: leading paragraphs, then the canvas) get 改行幅: wider/narrower (［改行幅］の「広く」「せまく」, LineSpacingControl 1/2: 自由 % 110/90 from an unset line) or the CR-022 types and free amounts (no total). Each line is set on its own (a range over several lines leaves the last line's record partly set, which no getter shows). 改行幅 of every leading paragraph and canvas line is read back before save and after reopening; the pitch in mm is recorded.
+- Tables across pages (CR-029, since 0.40.0): blankLinesBefore (1..60 empty paragraphs after the leading paragraphs) pushes a table down, and allowPageBreak lets it continue onto page 2 (the line above it must be on page 1); rows may be 2..8 lines high (24 in all with allowPageBreak). On such a paged canvas every table line is reached as a paragraph and drawn and read at its own page and row, since Ichitaro may move lines: the page and row of every canvas line and cell are recorded (keisenProof.pages), and with lineSpacing a line is a paragraph number. Ichitaro places lines one by one and moves a line to the next page only when its frame (its 改行幅) does not fit; a row is never kept together by its height.
+- Vertical tables and taller tables (CR-034, since 0.43.0): writingMode vertical draws the same table in a vertical document. The keisen commands and getters work in document order there (rows become bands from right to left, cell text runs down), so rows, columns, sizes, merges, cell texts, leftOffset, line types, ruleGaps and lineSpacing are given and verified as for a horizontal table. A table that stays on page 1 may be 24 lines high (it was 9); canvases over 12 rows are read with the runtime loop. layoutReadback (lines or characters) walks the table document without the request text, since the cell texts change its canvas; in vertical writing x is the line position. Since 0.45.0 a cell text may have its own character size (cells[].sizePt, 6..36pt; set after it is typed and read back for each character, which puts the table on the structured path), and a vertical table may continue onto page 2 with allowPageBreak as a horizontal one.
+- blankLinesAfter (0..5, structured path) adds empty paragraphs after the table canvas (whose last line is the document end paragraph). Empty paragraphs at the end (CR-039, since 0.49.0): before save and after reopen each is reached with NextParagraph (page, line, position) and the document end with JumpEnd; the last must be the document end, and the page of the end is the page count Ichitaro has laid out. On Ichitaro 2026 a last page holding only the single final empty paragraph was not printed in the PDF; with two empty paragraphs, or any character such as the spaces of a table canvas line, it was.
+- Cell evenly spacing and paragraphs after the table (CR-046, since 0.55.0): cells[].annotations takes one evenly-spacing per cell (range in the cell text, width in whole half-width columns, unit character); it is applied after every cell text with EvenlySpacing and each character of the cell is read back with IsEvenlySpacing and GetCharacterInformation 均等割付 (the spaced ones and only they), with the spaced length recorded; the range with the characters before and after it must stay inside the cell, since Ichitaro stops a wider spacing at the right rule. The saved DocumentText section is 001c 0001 0007 0000 0000 0003 001d, the characters, 001e 0005 0000 0001 001f, in horizontal and vertical writing; the class 0 record before it holds the width (10 per half-width column). trailingParagraphs puts 1..8 body paragraphs with text right after the table (typed with the body before the table is drawn; the rules do not change), read back character by character, the last one ending at the document end. Both need the structured path; not with sizePt, blankLinesAfter or allowPageBreak.
+- Cursor position (CR-047, since 0.56.0): cursorColumn (half-width, the default, or full-width) and cursorRow (normal, the default, or between-lines) choose Ichitaro's ruled-line カーソル位置, KeisenMode's first two arguments (半角 2 / 全角 1, 通常 1 / 行間 2); the third (引き方) is always 1 (自由), and the proof records all three as cursor.keisenMode. Positions are still counted in half-width columns and page lines. With full-width each vertical line sits on the right edge of its half-width column x, 2x/4 of a character from the body's left edge (half-width: the centre, (2x-1)/4), half a half-width column (0.94mm at 40 characters) further right; a rule gap moves with the lines, and cell text starts one whole half-width column (1.87mm) further right. With between-lines each horizontal line lies half a line pitch lower, between its page line and the next (measured 2.963 of 5.927mm), and a cell holds the lines below its top rule down to the line of its bottom rule. The grid is read with 2,1,1, where these lines show as 全角上/下 and 行間左/右 arms. A table with another cursor position takes the structured path (explicit lineType and color). Refused: allowPageBreak or lineSpacing with either field and ruleGaps with between-lines (not yet tried), and with full-width a right line on the line's last half-width column (the full-width cursor cannot go there: Jump lands on the column before). A cell filled to its capacity stays on one line with full-width too. The setting is not saved in the document, and KeisenMode with the positions left out always draws 半角/通常, so the tool always passes both; the lines drawn are saved.
+- Cursor per vertical line (CR-048, since 0.57.0): columnLineCursors gives each vertical line of the table, left to right (columns + 1), its own cursor column, half-width or full-width (KeisenMode's first argument 2 / 1 per line), counted as with cursorColumn; cursorRow still applies to every rule, and cursorColumn is refused with it. A horizontal run between two lines is drawn so it ends exactly on both: with their cursor when they agree, else full-width from the full-width line and one half-width unit at the half-width line (the pieces overlap by half a column); Ichitaro then draws the corners on the lines. The proof records each line's column, cursor and KeisenMode arguments (cursor.columnLines) and the pieces of every run (cursor.horizontalRuns). A cell's text starts after its left line, one column further after a full-width one, and runs to the column before its right line whatever that line's cursor: width - 1 half-width columns, one less after a full-width left line, two per character (even widths keep width/2-1; an odd width after a half-width left line holds one more), and an evenly spacing must stay within the same area (since 0.57.0 also with cursorColumn full-width, where one column more was accepted and Ichitaro stopped the spacing short). Odd column widths and widths over 40 are allowed since 0.57.0. Merges are drawn and erased with each line's cursor. Refused: a full-width line on the line's last half-width column, and ruleGaps, allowPageBreak or lineSpacing (not yet tried).
 
 ## pdf-from-jtd
 
@@ -915,6 +1355,15 @@ PDF Catalog v1（Sample Catalog とは別の種別。<code>kind</code>: <code>"p
 | <code>documents[].id</code> | string | 必須 | — | <code>minLength=1</code><br><code>maxLength=60</code><br><code>pattern="^[a-z][a-z0-9-]*$(?![\\s\\S])"</code> | — |
 | <code>documents[].file</code> | string | 必須 | — | <code>minLength=12</code><br><code>maxLength=127</code><br><code>pattern="^inputs/[A-Za-z0-9][A-Za-z0-9._-]*\\.[Jj][Tt][Dd]$(?![\\s\\S])"</code> | — |
 | <code>documents[].sha256</code> | string | 必須 | — | <code>pattern="^[0-9a-f]{64}$(?![\\s\\S])"</code> | — |
+| <code>documents[].layoutReadback</code> | string | 任意（親指定時） | <code>"lines"</code>, <code>"characters"</code> | — | — |
+| <code>documents[].headerFooterReadback</code> | boolean | 任意（親指定時） | <code>true</code> | — | — |
+| <code>documents[].typesettingReadback</code> | boolean | 任意（親指定時） | <code>true</code> | — | — |
+| <code>documents[].references</code> | array | 任意（親指定時） | — | <code>minItems=1</code><br><code>maxItems=14</code><br><code>uniqueItems=true</code> | — |
+| <code>documents[].references[]</code> | string | 必須 | <code>"word"</code>, <code>"odt"</code>, <code>"rtf"</code>, <code>"html"</code>, <code>"text-utf8"</code>, <code>"text-sjis"</code>, <code>"text-jis"</code>, <code>"text-euc"</code>, <code>"text-unicode"</code>, <code>"page-images"</code>, <code>"jtd-ver7"</code>, <code>"jtd-ver6"</code>, <code>"jtd-ver5"</code>, <code>"jtd-ver4"</code> | — | oneOf 1 |
+| <code>documents[].references[]</code> | object | 必須 | — | <code>additionalProperties=false</code> | oneOf 2: kind="page-images" |
+| <code>documents[].references[].kind</code> | string | 必須 | <code>"page-images"</code> | — | oneOf 2: kind="page-images" |
+| <code>documents[].references[].scalePercent</code> | integer | 任意（親指定時） | — | <code>minimum=25</code><br><code>maximum=400</code> | oneOf 2: kind="page-images" |
+| <code>documents[].references[].format</code> | string | 任意（親指定時） | <code>"png"</code>, <code>"jpeg"</code>, <code>"gif"</code> | — | oneOf 2: kind="page-images" |
 
 制限:
 
@@ -925,6 +1374,74 @@ PDF Catalog v1（Sample Catalog とは別の種別。<code>kind</code>: <code>"p
 - A stopped catalog can be resumed (since 0.17.1): documents with an outcome from an earlier attempt are carried over unchanged, and only the stopped document and those not reached are run again.
 - The default PDF (document.pdf) holds one sheet: the sheet that was current when the JTD was last saved, not necessarily the main sheet. Since 0.17.0 a document with two or more sheets (GetSheetCount) also gets one PDF per sheet (sheet-&lt;i&gt;.pdf, i counted from the left), saved in the same macro run after the default PDF by ChangeCurrentSheet(i) and the same SaveDocument call; the sheet kind (1 main, 2 Ichitaro sheet, 10 OLE sheet), tab caption and count of text characters (GetString(1) after SelectAll(1); figures and images are not counted, null when it could not be read) are recorded. Since 0.17.2 every sheet is tried even when an earlier one fails; a sheet without a PDF has path null, a reason (EMPTY_SHEET_NOT_SAVED, SAVE_FAILED, SHEET_FAILED, PDF_NOT_WRITTEN, NOT_REACHED) and the message. A save that fails on a sheet with no text characters (EMPTY_SHEET_NOT_SAVED) leaves the document PDF_SAVED; any other sheet without a PDF makes it SHEET_PDF_FAILED (reasonCode MACRO_ERROR, the batch continues), keeping document.pdf and every sheet PDF that was written. OLE sheets were not tried on the real machine.
 - The PDF page count is counted from the uncompressed page objects; font substitution and the rendered appearance are not verified.
+- documents[].references (0.30.0, CR-023): after a saved PDF, Ichitaro's own exports of the copy in one more macro run (word: MS-Word形式, RTF in a .doc file; odt; rtf; html; text in five code sets; page images; the older Ichitaro formats Ver7..Ver4). The copy is opened again for each export and closed without saving; its SHA-256 is compared before and after (JTD_CHANGED). A refused export is REFERENCE_FAILED (reasonCode MACRO_ERROR) with Ichitaro's message, the other exports are kept and the batch continues; a timeout stops the batch. Files go to references/&lt;id&gt;/&lt;kind&gt;/ and are packaged as documents/&lt;id&gt;/references/&lt;kind&gt;/.
+
+## resave-jtd
+
+既存のJTD（このアプリが作っていない文書）を開き、何も変えずに別名のJTDで保存する（無変更の再保存。任意で再保存したJTDのPDFも。Resave Catalog、1カタログ1000件まで）
+
+status: <code>implemented</code> / requestSupported: <code>true</code>
+
+[Schema / パラメータ参照](../../schemas/resave-catalog.schema.json)
+
+Resave Catalog v1（Sample Catalog とは別の種別。<code>kind</code>: <code>"resave-jtd"</code>）
+
+| parameter / field | 型 | 必須 / 任意 | enum / const | 値域・構造制約 | 条件 |
+|---|---|---|---|---|---|
+| <code>.</code> | object | 必須 | — | <code>additionalProperties=false</code> | — |
+| <code>schemaVersion</code> | number | 必須 | <code>1</code> | — | — |
+| <code>kind</code> | string | 必須 | <code>"resave-jtd"</code> | — | — |
+| <code>id</code> | string | 必須 | — | <code>minLength=1</code><br><code>maxLength=60</code><br><code>pattern="^[a-z][a-z0-9-]*$(?![\\s\\S])"</code> | — |
+| <code>title</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=200</code> | — |
+| <code>purpose</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=2000</code> | — |
+| <code>documents</code> | array | 必須 | — | <code>minItems=1</code><br><code>maxItems=1000</code> | — |
+| <code>documents[]</code> | object | 必須 | — | <code>additionalProperties=false</code> | — |
+| <code>documents[].id</code> | string | 必須 | — | <code>minLength=1</code><br><code>maxLength=60</code><br><code>pattern="^[a-z][a-z0-9-]*$(?![\\s\\S])"</code> | — |
+| <code>documents[].file</code> | string | 必須 | — | <code>minLength=12</code><br><code>maxLength=127</code><br><code>pattern="^inputs/[A-Za-z0-9][A-Za-z0-9._-]*\\.[Jj][Tt][Dd]$(?![\\s\\S])"</code> | — |
+| <code>documents[].sha256</code> | string | 必須 | — | <code>pattern="^[0-9a-f]{64}$(?![\\s\\S])"</code> | — |
+| <code>documents[].pdf</code> | boolean | 任意（親指定時） | — | — | — |
+| <code>documents[].edits</code> | array | 任意（親指定時） | — | <code>minItems=1</code><br><code>maxItems=8</code> | — |
+| <code>documents[].edits[]</code> | object | 必須 | — | <code>additionalProperties=false</code> | — |
+| <code>documents[].edits[].select</code> | object | 必須 | — | <code>minProperties=1</code><br><code>additionalProperties=false</code> | — |
+| <code>documents[].edits[].select.frameId</code> | integer | 任意（親指定時） | — | <code>minimum=1</code><br><code>maximum=30</code> | — |
+| <code>documents[].edits[].select.frameName</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=32</code><br><code>pattern="^[^\"\\p{C}]{1,32}$(?![\\s\\S])"</code> | — |
+| <code>documents[].edits[].select.paragraph</code> | integer | 任意（親指定時） | — | <code>minimum=0</code><br><code>maximum=2000</code> | — |
+| <code>documents[].edits[].set</code> | object | 必須 | — | <code>minProperties=1</code><br><code>additionalProperties=false</code> | — |
+| <code>documents[].edits[].set.wrap</code> | object | 任意（親指定時） | — | <code>additionalProperties=false</code> | — |
+| <code>documents[].edits[].set.wrap.mode</code> | string | 必須 | <code>"widest"</code>, <code>"both"</code>, <code>"left"</code>, <code>"right"</code>, <code>"overlap"</code>, <code>"none"</code> | — | — |
+| <code>documents[].edits[].set.wrap.gapMm</code> | number | 任意（親指定時） | — | <code>minimum=0</code><br><code>maximum=20</code> | — |
+| <code>documents[].edits[].set.wrap.avoidDecoration</code> | boolean | 任意（親指定時） | — | — | — |
+| <code>documents[].edits[].set.alignment</code> | object | 任意（親指定時） | — | <code>minProperties=1</code><br><code>additionalProperties=false</code> | — |
+| <code>documents[].edits[].set.alignment.horizontal</code> | object | 任意（親指定時） | — | <code>additionalProperties=false</code> | — |
+| <code>documents[].edits[].set.alignment.horizontal.align</code> | string | 必須 | <code>"left"</code>, <code>"center"</code>, <code>"right"</code> | — | — |
+| <code>documents[].edits[].set.alignment.horizontal.distanceMm</code> | number | 任意（親指定時） | — | <code>minimum=0</code><br><code>maximum=200</code> | — |
+| <code>documents[].edits[].set.alignment.vertical</code> | object | 任意（親指定時） | — | <code>additionalProperties=false</code> | — |
+| <code>documents[].edits[].set.alignment.vertical.align</code> | string | 必須 | <code>"top"</code>, <code>"center"</code>, <code>"bottom"</code> | — | — |
+| <code>documents[].edits[].set.alignment.vertical.distanceMm</code> | number | 任意（親指定時） | — | <code>minimum=0</code><br><code>maximum=200</code> | — |
+| <code>documents[].edits[].set.alignment.fromMargin</code> | boolean | 任意（親指定時） | — | — | — |
+| <code>documents[].edits[].set.position</code> | object | 任意（親指定時） | — | <code>additionalProperties=false</code> | — |
+| <code>documents[].edits[].set.position.page</code> | integer | 任意（親指定時） | — | <code>minimum=1</code><br><code>maximum=20</code> | — |
+| <code>documents[].edits[].set.position.leftMm</code> | number | 必須 | — | <code>minimum=0</code><br><code>maximum=400</code> | — |
+| <code>documents[].edits[].set.position.topMm</code> | number | 必須 | — | <code>minimum=0</code><br><code>maximum=400</code> | — |
+| <code>documents[].edits[].set.size</code> | object | 任意（親指定時） | — | <code>additionalProperties=false</code> | — |
+| <code>documents[].edits[].set.size.widthMm</code> | number | 必須 | — | <code>minimum=5</code><br><code>maximum=280</code> | — |
+| <code>documents[].edits[].set.size.heightMm</code> | number | 必須 | — | <code>minimum=5</code><br><code>maximum=280</code> | — |
+| <code>documents[].edits[].set.layer</code> | string | 任意（親指定時） | <code>"front"</code>, <code>"back"</code>, <code>"front-of-text"</code>, <code>"behind-text"</code> | — | — |
+| <code>documents[].edits[].set.lineSpacing</code> | object | 任意（親指定時） | — | <code>additionalProperties=false</code> | — |
+| <code>documents[].edits[].set.lineSpacing.type</code> | string | 必須 | <code>"3/4"</code>, <code>"2/3"</code>, <code>"1/2"</code>, <code>"1/3"</code>, <code>"1/4"</code>, <code>"0"</code>, <code>"ruby"</code>, <code>"free"</code> | — | — |
+| <code>documents[].edits[].set.lineSpacing.unit</code> | string | 任意（親指定時） | <code>"mm"</code>, <code>"percent"</code> | — | — |
+| <code>documents[].edits[].set.lineSpacing.amount</code> | number | 任意（親指定時） | — | <code>minimum=0</code><br><code>maximum=200</code> | — |
+| <code>private</code> | boolean | 任意（親指定時） | — | — | — |
+
+制限:
+
+- Separate catalog kind (kind: resave-jtd), not a Sample Catalog document; nothing in the document is read back or verified except the document information below. Up to 1000 documents, processed one at a time.
+- Inputs are checked and copied as for a PDF Catalog (INPUT_MISMATCH, NOT_ICHITARO_FORMAT, FILE_BUSY; Ichitaro is not started for them). Only the copy is opened; it keeps the modification time of the submitted file, which Ichitaro writes into the resaved document as the last saved time.
+- One macro run per document: WarningMode(0), OpenDocumentFile, SaveDocument(&lt;new name&gt;,,,0) (format 0, the current Ichitaro format; the title and password are left out, so the document keeps its own), then the document is closed without saving (Close(3)) and Ichitaro quits. Ichitaro asked nothing when opening or saving the documents tried (Ichitaro 9/8 to 2026 files), but WarningMode(0) hides built-in warnings, so what it would have asked is not known.
+- GetDocumentInformation is read after opening and after saving and both are recorded with the items that changed. The save itself changes the last author (the Windows user), the last saved date and time, the revision count and usually the total editing time; Ichitaro also writes its own version into the summary information. GetSheetCount() and CountMacros(2) are recorded after saving. The copy's SHA-256 is compared before opening and after closing (JTD_CHANGED when different).
+- documents[].edits (0.33.0, CR-024): up to 8 edits applied to the opened copy before it is saved: a frame selected by id or name gets a new wrap, fixed alignment, position (MoveFrame), size (ResizeFrame) or layer; a paragraph selected by its number gets a line spacing. Each edit is read before and after it is applied and again after the resaved JTD is reopened, with every frame listed before and after, so frames that changed without being edited are recorded (sideEffects). A failed edit is EDIT_FAILED (MACRO_ERROR), a missed or lost value EDIT_MISMATCH (NOT_VERIFIED); the batch continues. private: true deletes the files of each document after it is done and keeps only outcomes, hashes, sizes, counts and the edit values without text.
+- With pdf: true the resaved JTD is saved as PDF in a second macro run, exactly as a PDF Catalog does (document.pdf and one PDF per sheet; pdfOutcome uses the PDF Catalog outcomes and the resaved JTD must be unchanged by it).
+- A macro that reports an error (OPEN_FAILED, SAVE_FAILED, CLOSE_FAILED; reasonCode MACRO_ERROR) is recorded and the batch continues. An unknown outcome (TIMEOUT_UNKNOWN_OUTCOME with the text of the Ichitaro windows, ICHITARO_STILL_RUNNING) in either run stops the batch with the adapter lock left for a person to look at. A stopped catalog can be resumed as a PDF Catalog can.
 
 ## keisen-table-structure
 
@@ -960,23 +1477,6 @@ status: <code>implemented</code> / requestSupported: <code>false</code>
 - text kind only; horizontal, single paragraph, BMP, 1..96 characters
 - all characters checked; paragraph/cell selection not implemented
 - GetString consumes selection; reselect before applying
-- Not exposed in Sample Catalog v1. Do not request this capability.
-
-## body-keisen
-
-本文罫線
-
-status: <code>implemented</code> / requestSupported: <code>false</code>
-
-[Schema / パラメータ参照](../../docs/developer-guide.md)
-
-外部要求のパラメータSchemaはありません。内部Recipe用の情報を外部要求へ転記しないでください。
-
-制限:
-
-- blank canvas only; body verified as whitespace, not exact text
-- horizontal/vertical segments, crossings; half-width columns and normal rows
-- bounded grid only; outside grid and geometry in mm not verified
 - Not exposed in Sample Catalog v1. Do not request this capability.
 
 ## keisen-table-resize
@@ -1033,6 +1533,23 @@ status: <code>implemented</code> / requestSupported: <code>false</code>
 - standard border width; black fill; no shadow/background; gradient, shadow, fill color, rounding and distance are not exposed; external request API not published
 - Not exposed in Sample Catalog v1. Do not request this capability.
 
+## layout-readback
+
+組版の読み戻し（行・文字・枠の位置）
+
+status: <code>implemented</code> / requestSupported: <code>false</code>
+
+[Schema / パラメータ参照](../../docs/developer-guide.md)
+
+外部要求のパラメータSchemaはありません。内部Recipe用の情報を外部要求へ転記しないでください。
+
+制限:
+
+- about 3ms per character; up to 30000 characters
+- frame text, headers, footers and footnotes are not walked (the editing mode of a frame refuses the cursor commands)
+- segments split where the step to the next character exceeds 1.5 times the usual step; the end of a segment is an estimate
+- Not exposed in Sample Catalog v1. Do not request this capability.
+
 ## document-structure
 
 文書構造・複合要素
@@ -1046,4 +1563,21 @@ status: <code>unimplemented</code> / requestSupported: <code>false</code>
 制限:
 
 - compound structural operations pending
+- Not exposed in Sample Catalog v1. Do not request this capability.
+
+## reference-exports
+
+一太郎自身の書き出し（参考出力、CR-023）
+
+status: <code>implemented</code> / requestSupported: <code>false</code>
+
+[Schema / パラメータ参照](../../docs/developer-guide.md)
+
+外部要求のパラメータSchemaはありません。内部Recipe用の情報を外部要求へ転記しないでください。
+
+制限:
+
+- one separate macro run after the sample is verified or the PDF is saved; the JTD is opened again for each reference and closed without saving; its SHA-256 must be unchanged
+- nothing is read back: each file is checked for its first bytes (RTF, ODT zip, HTML, OLE compound file, the older Ichitaro signature, image) and page images for their pixel size
+- no DOCX: format 20 writes RTF into a .doc file; Ver4..Ver6 refuse fixed frames (recorded as failed with the message)
 - Not exposed in Sample Catalog v1. Do not request this capability.

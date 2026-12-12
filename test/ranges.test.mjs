@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { validateTargets, validateOperations, verifyRangeReadback } from '../src/ranges.mjs';
+import { validateTargets, validateOperations, verifyRangeReadback, rangeMacro } from '../src/ranges.mjs';
 import { expandExperiment } from '../src/experiment.mjs';
-import { compileSample } from '../src/adapters/macro.mjs';
+import { compileSample, macroString } from '../src/adapters/macro.mjs';
 const recipe=JSON.parse(await readFile(new URL('../examples/character-ranges.json',import.meta.url),'utf8'));
 const attributes='和文フォント名,和文スタイル名,欧文フォント名,欧文スタイル名,文字サイズ,縦拡大率,横拡大率,行送り調整,文字色,回転角,傍点,反転,中抜き,影文字,影文字色,アンダーライン,取消ライン,アッパーライン,文字囲い,塗りつぶし,飾り色,字間,字間単位,ベースシフト量,ベースシフト量単位,ベース位置'.split(',');
 function synthetic(operations){
@@ -20,9 +20,11 @@ function synthetic(operations){
     for(let j=target.start;j<target.end-(op.attribute==='spacing'?1:0);j++){
       const decorationKey={underline:'アンダーライン',strikeThrough:'取消ライン',border:'文字囲い',fill:'塗りつぶし'}[op.attribute];
       if(decorationKey){chars[j].attr[decorationKey]=String(op.mode==='clear'?0:op.value);if(op.color!==undefined)chars[j].attr['飾り色']=op.color;continue;}
+      if(op.attribute==='asideDot'){chars[j].attr['傍点']=String(op.value);if(op.color!==undefined)chars[j].attr['文字色']=op.color;continue;}
       if(op.attribute==='ruby'){
         chars[j].info['ルビ']=op.mode==='clear'?'FALSE':'TRUE';
-        chars[j].ruby=op.mode==='clear'?{GetRuby:''}:{GetRuby:op.reading,'ルビ文字':op.reading,'均等割付':String(op.evenly),'文字位置':String(op.position),'サイズ':String(op.sizeMm),'距離':String(op.distanceMm),'ふりがな上下':String(op.placement)};
+        // GetRubyDecoration names the font item in half-width katakana (ﾌｫﾝﾄ名); the readback normalizes it.
+        chars[j].ruby=op.mode==='clear'?{GetRuby:''}:{GetRuby:op.reading,'ルビ文字':op.reading,'均等割付':String(op.evenly),'文字位置':String(op.position),'ﾌｫﾝﾄ名':op.fontName??'標準','サイズ':String(op.sizeMm),'文字色':op.color??'','距離':String(op.distanceMm),'ふりがな上下':String(op.placement)};
         continue;
       }
       if(['closely','evenly'].includes(op.attribute)){
@@ -31,8 +33,9 @@ function synthetic(operations){
         chars[j].info[op.attribute==='closely'?'IsCloselySpacing':'IsEvenlySpacing']=flag;
         continue;
       }
-      chars[j].attr[{scaleX:'横拡大率',size:'文字サイズ',spacing:'字間'}[op.attribute]]=String(op.mode==='clear'?0:op.value);
+      chars[j].attr[{scaleX:'横拡大率',size:'文字サイズ',spacing:'字間',baseShift:'ベースシフト量'}[op.attribute]]=String(op.mode==='clear'?0:op.value);
       if(op.attribute==='spacing')chars[j].attr['字間単位']=String(op.mode==='clear'?1:op.unit);
+      if(op.attribute==='baseShift')chars[j].attr['ベースシフト量単位']=String(op.mode==='clear'?0:op.unit);
     }
     emit(stage);
   });emit('before-save');emit('reopened');return meta;
@@ -57,6 +60,35 @@ test('ruby requires explicit reading and verifies lifecycle, decoration, and out
     else assert.equal(verifyRangeReadback(meta,{...recipe,operations}).proof.passed,false);
   }
   const meta=synthetic(operations);delete meta['range.step-1.2.ruby.サイズ'];assert.throws(()=>verifyRangeReadback(meta,{...recipe,operations}));
+});
+
+test('CR-015: the furigana font and colour are validated, passed to Ruby and SetRuby, and asserted only when given',()=>{
+  const base={target:'middle',type:'character',attribute:'ruby',mode:'set',reading:'たいしょう'};
+  const [styled]=validateOperations([{...base,fontName:'ＭＳ ゴシック',color:'R000G0B255'}],recipe.targets);
+  assert.equal(styled.fontName,'ＭＳ ゴシック');assert.equal(styled.color,'R0G0B255');
+  assert.equal(Object.hasOwn(validateOperations([base],recipe.targets)[0],'fontName'),false);
+  for(const invalid of [{...base,color:'R256G0B0'},{...base,color:'blue'},{...base,color:'R1G2B3\nRuby(0)'},{...base,fontName:''},{...base,fontName:'a\nb'},{...base,fontName:'x'.repeat(65)},{...base,fontName:3},
+    {target:'middle',type:'character',attribute:'size',mode:'set',value:12,fontName:'ＭＳ ゴシック'},{target:'middle',type:'character',attribute:'size',mode:'set',value:12,color:'R255G0B0'}])
+    assert.throws(()=>validateOperations([invalid],recipe.targets));
+  assert.throws(()=>validateOperations([base,{target:'middle',type:'character',attribute:'ruby',mode:'clear',color:'R255G0B0'}],recipe.targets));
+  // The font is the 5th and the colour the 8th argument; omitted, both stay empty as before CR-015.
+  const ops=validateOperations([{...base,fontName:'ＭＳ ゴシック',color:'R255G0B0'},{...base,mode:'modify',reading:'よみ',color:'R0G0B255'}],recipe.targets);
+  const {apply}=rangeMacro({text:recipe.text,targets:recipe.targets,operations:ops,q:macroString});
+  assert.ok(apply.includes(`Ruby(1,${macroString('たいしょう')},1,1,${macroString('ＭＳ ゴシック')},,3,${macroString('R255G0B0')},0,1)`));
+  assert.ok(apply.includes(`SetRuby(${macroString('よみ')},1,1,,,3,${macroString('R0G0B255')},0,1)`));
+  const plain=rangeMacro({text:recipe.text,targets:recipe.targets,operations:validateOperations([base],recipe.targets),q:macroString}).apply;
+  assert.ok(plain.includes(`Ruby(1,${macroString('たいしょう')},1,1,,,3,,0,1)`));
+  // Readback: equal strings pass; a different font or colour fails at the stage where it differs.
+  assert.equal(verifyRangeReadback(synthetic(ops),{...recipe,operations:ops}).proof.passed,true);
+  for(const [key,value,field] of [['range.step-1.2.ruby.ﾌｫﾝﾄ名','標準','fontName'],['range.step-1.3.ruby.文字色','','color'],['range.step-2.2.ruby.文字色','R255G0B0','color']]){
+    const meta=synthetic(ops);meta[key]=value;const result=verifyRangeReadback(meta,{...recipe,operations:ops});
+    assert.equal(result.proof.passed,false);assert.ok(result.differences.some(d=>d.field.endsWith(`.ruby.${field}`)),key);
+  }
+  {const meta=synthetic(ops);meta['range.reopened.3.ruby.文字色']='';assert.equal(verifyRangeReadback(meta,{...recipe,operations:ops}).proof.passed,false);}
+  // Omitted, the getter value (標準, empty) is recorded but not asserted.
+  const plainOps=validateOperations([base],recipe.targets),meta=synthetic(plainOps);
+  for(const key of Object.keys(meta))if(key.endsWith('.ruby.ﾌｫﾝﾄ名'))meta[key]='游明朝';
+  assert.equal(verifyRangeReadback(meta,{...recipe,operations:plainOps}).proof.passed,true);
 });
 
 test('decoration rejects unsafe arguments and checks requested values, shared color and unrelated attributes',()=>{
@@ -143,4 +175,35 @@ test('delegated ruby defaults preserve automatic NIL without asserting a fabrica
  const missing={...meta};delete missing['range.step-1.2.ruby.サイズ'];assert.throws(()=>verifyRangeReadback(missing,{...recipe,operations}));
  const bad={...meta};bad['range.step-1.2.ruby.サイズ']='garbage';assert.equal(verifyRangeReadback(bad,{...recipe,operations}).proof.passed,false);
  const normalized=validateOperations(operations,recipe.targets);assert.equal(normalized[0].sizeMm,null);
+});
+
+test('CR-022: base shift validates its bounds, calls BaseShift and asserts the amount and unit on every character',()=>{
+  const set=fields=>({target:'middle',type:'character',attribute:'baseShift',mode:'set',...fields});
+  for(const op of [set({value:-30,unit:100}),set({value:200,unit:100}),set({value:-176.4,unit:1}),set({value:1.5,unit:1})])assert.equal(validateOperations([op],recipe.targets).length,1,JSON.stringify(op));
+  for(const op of [set({value:201,unit:100}),set({value:-30.5,unit:100}),set({value:177,unit:1}),set({value:3}),set({value:3,unit:2}),set({value:3,unit:1,widthMode:1})])
+    assert.throws(()=>validateOperations([op],recipe.targets),undefined,JSON.stringify(op));
+  const ops=validateOperations([set({value:-30,unit:100}),{target:'middle',type:'character',attribute:'baseShift',mode:'clear'}],recipe.targets);
+  const macro=rangeMacro({text:recipe.text,targets:recipe.targets,operations:ops,q:macroString}).apply;
+  assert.deepEqual(macro.filter(line=>line.startsWith('BaseShift(')),['BaseShift(1,-30,100)','BaseShift(0)']);
+  const result=verifyRangeReadback(synthetic(ops),{...recipe,operations:ops});
+  assert.equal(result.proof.passed,true);assert.deepEqual(result.proof.checks.map(c=>[c.strength,c.insideCharacters,c.outsideCharacters]),[['exact-numeric-per-character',2,4],['effective-value-equals-initial',2,4]]);
+  for(const [key,value] of [['range.step-1.3.attr.ベースシフト量','-29'],['range.step-1.2.attr.ベースシフト量単位','1'],['range.step-1.1.attr.ベースシフト量','-30'],['range.step-2.2.attr.ベースシフト量','-30'],['range.reopened.3.attr.ベースシフト量','5']]){
+    const meta=synthetic(ops);meta[key]=value;assert.equal(verifyRangeReadback(meta,{...recipe,operations:ops}).proof.passed,false,key);
+  }
+});
+
+test('CR-031: 傍点 is set-only kind 1 or 2, its colour is the range text colour, and the readback checks both and nothing else',async()=>{
+  const op={target:'middle',type:'character',attribute:'asideDot',mode:'set',value:2,color:'R255G000B0'};
+  assert.equal(validateOperations([op],recipe.targets)[0].color,'R255G0B0');
+  for(const bad of [{...op,value:3},{...op,value:0},{...op,mode:'clear'},{...op,color:'R256G0B0'},{...op,unit:1},{...op,reading:'あ'}])assert.throws(()=>validateOperations([bad],recipe.targets));
+  const plain={target:'middle',type:'character',attribute:'asideDot',mode:'set',value:1};
+  const macro=rangeMacro({text:recipe.text,targets:recipe.targets,operations:validateOperations([op,plain],recipe.targets),q:macroString}).apply;
+  assert.ok(macro.includes('AsideDot(2,"R255G0B0",1)'));assert.ok(macro.includes('AsideDot(1)'));
+  const operations=validateOperations([op],recipe.targets),result=verifyRangeReadback(synthetic(operations),{...recipe,operations});
+  assert.equal(result.proof.passed,true);assert.equal(result.proof.checks[0].strength,'exact-decoration-and-unrequested-state');
+  for(const [key,value] of [['range.step-1.2.attr.傍点','1'],['range.step-1.2.attr.文字色','R0G0B0'],['range.step-1.2.attr.飾り色','R255G0B0'],['range.reopened.2.attr.傍点','0']]){const meta=synthetic(operations);meta[key]=value;assert.equal(verifyRangeReadback(meta,{...recipe,operations}).proof.passed,false,key);}
+  // The public annotation compiles to the same operation (example 49).
+  const {compileCatalog,loadCatalog}=await import('../src/sample-catalog.mjs');
+  const jobs=compileCatalog(await loadCatalog('examples/agent/49-emphasis-marks.json')).jobs;
+  assert.deepEqual(jobs.map(j=>j.recipe.samples.find(s=>s.id===j.sampleId).operations[0]),[{target:'range-0',type:'character',attribute:'asideDot',mode:'set',value:1},{target:'range-0',type:'character',attribute:'asideDot',mode:'set',value:2},{target:'range-0',type:'character',attribute:'asideDot',mode:'set',value:2,color:'R255G0B0'}]);
 });

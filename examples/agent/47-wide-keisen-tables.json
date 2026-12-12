@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "id": "wide-keisen-tables",
+  "samples": [
+    {
+      "id": "br5-wide-u190",
+      "title": "br5-wide-u190",
+      "purpose": "罫線表 2×6、本文の幅いっぱい（列の幅の合計 半角 94 字）、49 字・左右 14mm、左の線は半角 1 桁目（CR-010）",
+      "feature": "keisen-table",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "table.rows",
+          "value": 2
+        },
+        {
+          "property": "table.columns",
+          "value": 6
+        }
+      ],
+      "document": {
+        "kind": "keisen-table",
+        "rows": 2,
+        "columns": 6,
+        "lineType": 1,
+        "color": "R0G0B0",
+        "columnWidths": [
+          16,
+          16,
+          16,
+          16,
+          16,
+          14
+        ],
+        "leftOffset": 1,
+        "style": {
+          "chars": 49,
+          "lines": 40,
+          "marginTop": 30,
+          "marginBottom": 30,
+          "marginLeft": 14,
+          "marginRight": 14,
+          "layoutPriority": "counts"
+        }
+      }
+    },
+    {
+      "id": "wide-left0",
+      "title": "wide-left0",
+      "purpose": "罫線表 1×2、列の幅 半角 40・20、左の線を本文の最初の半角の桁（leftOffset 0）に。セルに字",
+      "feature": "keisen-table",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "table.rows",
+          "value": 1
+        },
+        {
+          "property": "table.columns",
+          "value": 2
+        }
+      ],
+      "document": {
+        "kind": "keisen-table",
+        "rows": 1,
+        "columns": 2,
+        "lineType": 1,
+        "color": "R0G0B0",
+        "columnWidths": [
+          40,
+          20
+        ],
+        "leftOffset": 0,
+        "cells": [
+          {
+            "row": 1,
+            "column": 1,
+            "text": "左"
+          },
+          {
+            "row": 1,
+            "column": 2,
+            "text": "右"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ten-columns",
+      "title": "ten-columns",
+      "purpose": "罫線表 2×10、列の幅 半角 8（最後の列は 6）、本文の幅いっぱい",
+      "feature": "keisen-table",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "table.rows",
+          "value": 2
+        },
+        {
+          "property": "table.columns",
+          "value": 10
+        }
+      ],
+      "document": {
+        "kind": "keisen-table",
+        "rows": 2,
+        "columns": 10,
+        "lineType": 1,
+        "color": "R0G0B0",
+        "columnWidths": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          6
+        ],
+        "leftOffset": 0,
+        "cells": [
+          {
+            "row": 1,
+            "column": 1,
+            "text": "一"
+          },
+          {
+            "row": 2,
+            "column": 10,
+            "text": "十"
+          }
+        ]
+      }
+    }
+  ]
+}

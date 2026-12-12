@@ -13,6 +13,6 @@ test('catalog merges title aliases and duplicate pages, keeping dialog variants 
 test('catalog never promotes implementation to runtime without valid evidence',async t=>{
   const dir=await fixture(t);await fs.writeFile(path.join(dir,'reference.htm'),'<title>CharacterSpace</title>');
   const result=await buildMacroCatalog({helpDirectory:dir,runDirectories:[path.join(dir,'missing-run')]});
-  assert.equal(result.summary.stages.implemented,27);assert.equal(result.summary.stages.runtimeApplied,0);assert.equal(result.summary.stages.reopenedVerified,0);assert.equal(result.rejectedRuns.length,1);
+  assert.equal(result.summary.stages.implemented,36);assert.equal(result.summary.stages.runtimeApplied,0);assert.equal(result.summary.stages.reopenedVerified,0);assert.equal(result.rejectedRuns.length,1);
   assert.notEqual(result.capabilities.find(c=>c.id==='character-border').id,result.capabilities.find(c=>c.id==='body-keisen').id);
 });

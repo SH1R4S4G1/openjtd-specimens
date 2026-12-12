@@ -16,6 +16,7 @@ Sample Catalogは試料ごとに独立した本文と最終属性を持ち、テ
 |---|---|---|
 | Sample Catalogの構造・型・enum・数値範囲 | [JSON Schema](../schemas/sample-catalog.schema.json) | CLIが同じファイルを読み検証する |
 | PDF Catalog（既存JTDのPDF、CR-006）の構造 | [JSON Schema](../schemas/pdf-catalog.schema.json)、意味的制約は [pdf-catalog.mjs](../src/pdf-catalog.mjs) | `validate` が `kind` で振り分ける。公開能力は sample-capabilities.mjs の CATALOG_CAPABILITIES |
+| Resave Catalog（既存JTDの無変更の再保存、CR-014）の構造 | [JSON Schema](../schemas/resave-catalog.schema.json)、意味的制約は [resave-catalog.mjs](../src/resave-catalog.mjs) | PDF Catalog と同じ。入力の確かめとPDFの段は pdf-catalog.mjs の readSubmitted・savePdf を共有する |
 | 本文一致・ID参照・組合せと変換 | [sample-catalog.mjs](../src/sample-catalog.mjs) | 既存のexpandExperimentによる追加検査 |
 | 内部能力の実装状況・制限 | [macro-catalog.mjs](../src/macro-catalog.mjs) のMACRO_CAPABILITIES | 既存macro catalogと外部一覧が共用 |
 | 文書スタイル入力 | [features.mjs](../src/features.mjs)、[experiment.mjs](../src/experiment.mjs) | 既存実行検証、外部一覧 |

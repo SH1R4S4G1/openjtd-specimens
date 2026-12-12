@@ -1,0 +1,205 @@
+{
+  "schemaVersion": 1,
+  "id": "variants",
+  "samples": [
+    {
+      "id": "both-left",
+      "title": "both-left",
+      "purpose": "両側の枠の左端を、本文の左端から 0.5・1・2・3 字にする（対照は枠なし）",
+      "feature": "layout-frame",
+      "expected": [
+        {
+          "property": "frames[0].placement.horizontal.from",
+          "value": "body-left"
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "甲いうえおかきくけこさしすせそたちつてと\n乙いうえおかきくけこさしすせそたちつてと\n丙いうえおかきくけこさしすせそたちつてと\n丁いうえおかきくけこさしすせそたちつてと\n戊いうえおかきくけこさしすせそたちつてと\n己いうえおかきくけこさしすせそたちつてと\n庚いうえおかきくけこさしすせそたちつてと\n辛いうえおかきくけこさしすせそたちつてと",
+        "frames": [
+          {
+            "name": "frame-a",
+            "left": 30,
+            "top": 45,
+            "width": 30,
+            "height": 25,
+            "text": "枠",
+            "placement": {
+              "anchor": "fixed",
+              "horizontal": {
+                "align": "left",
+                "distanceChars": 0
+              },
+              "vertical": {
+                "align": "top",
+                "distanceLines": 2.5
+              },
+              "fromMargin": true
+            },
+            "wrap": {
+              "mode": "both",
+              "gapMm": 0
+            }
+          }
+        ]
+      },
+      "variants": {
+        "idPattern": "both-left-{left}",
+        "axes": [
+          {
+            "name": "left",
+            "path": "document.frames[0].placement.horizontal.distanceChars",
+            "values": [
+              0.5,
+              1,
+              2,
+              3
+            ]
+          }
+        ],
+        "control": {
+          "id": "both-none",
+          "remove": [
+            "document.frames"
+          ]
+        }
+      }
+    },
+    {
+      "id": "both-right-2",
+      "title": "both-right-2",
+      "purpose": "両側の枠の右端を、本文の右端から 2 字にする",
+      "feature": "layout-frame",
+      "expected": [
+        {
+          "property": "frames[0].placement.horizontal.distanceChars",
+          "value": 2
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "甲いうえおかきくけこさしすせそたちつてと\n乙いうえおかきくけこさしすせそたちつてと\n丙いうえおかきくけこさしすせそたちつてと\n丁いうえおかきくけこさしすせそたちつてと\n戊いうえおかきくけこさしすせそたちつてと\n己いうえおかきくけこさしすせそたちつてと\n庚いうえおかきくけこさしすせそたちつてと\n辛いうえおかきくけこさしすせそたちつてと",
+        "frames": [
+          {
+            "name": "frame-a",
+            "left": 30,
+            "top": 45,
+            "width": 30,
+            "height": 25,
+            "text": "枠",
+            "placement": {
+              "anchor": "fixed",
+              "horizontal": {
+                "align": "right",
+                "distanceChars": 2
+              },
+              "vertical": {
+                "align": "top",
+                "distanceLines": 2.5
+              },
+              "fromMargin": true
+            },
+            "wrap": {
+              "mode": "both",
+              "gapMm": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "both-gap-2",
+      "title": "both-gap-2",
+      "purpose": "両側の枠（左から 2 字）と文字の間の余白を 2 mm にする",
+      "feature": "layout-frame",
+      "expected": [
+        {
+          "property": "frames[0].wrap.gapMm",
+          "value": 2
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "甲いうえおかきくけこさしすせそたちつてと\n乙いうえおかきくけこさしすせそたちつてと\n丙いうえおかきくけこさしすせそたちつてと\n丁いうえおかきくけこさしすせそたちつてと\n戊いうえおかきくけこさしすせそたちつてと\n己いうえおかきくけこさしすせそたちつてと\n庚いうえおかきくけこさしすせそたちつてと\n辛いうえおかきくけこさしすせそたちつてと",
+        "frames": [
+          {
+            "name": "frame-a",
+            "left": 30,
+            "top": 45,
+            "width": 30,
+            "height": 25,
+            "text": "枠",
+            "placement": {
+              "anchor": "fixed",
+              "horizontal": {
+                "align": "left",
+                "distanceChars": 2
+              },
+              "vertical": {
+                "align": "top",
+                "distanceLines": 2.5
+              },
+              "fromMargin": true
+            },
+            "wrap": {
+              "mode": "both",
+              "gapMm": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "pitch",
+      "title": "pitch",
+      "purpose": "2 段落目の改行幅の種類を 3/4・1/2・1/4 に変える（軸は枠のほかの項目にも使える）",
+      "feature": "paragraph-attribute",
+      "expected": [
+        {
+          "property": "paragraphFormats[0].lineSpacing",
+          "value": "axis"
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "第一段落の本文で改行幅の対照にする二行の段落\n第二段落の本文で改行幅とベース位置を変える段\n第三段落の本文で後ろの段落との間隔を確かめる",
+        "style": {
+          "layoutPriority": "counts",
+          "chars": 16,
+          "lines": 40,
+          "marginTop": 30,
+          "marginBottom": 30,
+          "marginLeft": 30,
+          "marginRight": 30
+        },
+        "paragraphFormats": [
+          {
+            "paragraph": 1,
+            "lineSpacing": {
+              "type": "3/4"
+            }
+          }
+        ]
+      },
+      "variants": {
+        "idPattern": "pitch-{type}",
+        "axes": [
+          {
+            "name": "type",
+            "path": "document.paragraphFormats[0].lineSpacing.type",
+            "values": [
+              "3/4",
+              "1/2",
+              "1/4"
+            ],
+            "labels": [
+              "three-quarters",
+              "half",
+              "quarter"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

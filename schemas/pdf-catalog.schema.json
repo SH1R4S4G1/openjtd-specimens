@@ -64,6 +64,24 @@
           "type": "string",
           "pattern": "^[0-9a-f]{64}$(?![\\s\\S])",
           "description": "SHA-256 of the submitted JTD, lowercase hex. The copy that Ichitaro opens must have this hash."
+        },
+        "layoutReadback": {
+          "enum": [
+            "lines",
+            "characters"
+          ],
+          "description": "CR-019 (0.29.0): after the PDF, walk the body of the opened document (up to 30000 characters, about 3ms each; the document gets the longest time, 300s) and read where Ichitaro laid out each character (GetPage, GetRow, GetColumn, GetPosition top and bottom, mm from the paper top-left), and the box of every frame found by SelectFrameID 1..30. Written as layout/<id>.json and packaged as documents/<id>/layout.json. Frame text, headers, footers and footnotes are not walked. A failing walk is recorded as layoutError and costs neither the PDF nor the sheets."
+        },
+        "headerFooterReadback": {
+          "const": true,
+          "description": "CR-037: read the header and footer settings of the opened document without saving it: every key of GetHeaderFooterEach(1..12) and GetHeaderFooterArrangement, the page style list, and for pages 1..3 where JumpHeaderFooter to the top, bottom, left and right lands (area) and its text."
+        },
+        "typesettingReadback": {
+          "const": true,
+          "description": "CR-041 (0.50.0): read the typesetting and font settings of the opened document without saving it, first after the PDF: every key of GetDocumentStyleRoman, GetDocumentStyleFont and GetDocumentStyleMargin, and since 0.52.0 (CR-043) of GetDocumentStylePage (the page number settings; no getter has a number format); the page style list (GetPageStyleList, numbered from 1 in its order) with GetPageStyleRoman, GetPageStyleFont and GetPageStyleMargin of each style; the same three without a name at the first line of each page (the page style in effect there, up to 200 pages); and GetFrameStyleRoman and GetFrameStyleFont of each frame found by SelectFrameID 1..30. Written as typesetting in the document of execution-results.json. A refused getter is recorded as that group's error."
+        },
+        "references": {
+          "$ref": "#/$defs/references"
         }
       },
       "required": [
@@ -71,6 +89,62 @@
         "file",
         "sha256"
       ]
+    },
+    "references": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 14,
+      "uniqueItems": true,
+      "items": {
+        "oneOf": [
+          {
+            "enum": [
+              "word",
+              "odt",
+              "rtf",
+              "html",
+              "text-utf8",
+              "text-sjis",
+              "text-jis",
+              "text-euc",
+              "text-unicode",
+              "page-images",
+              "jtd-ver7",
+              "jtd-ver6",
+              "jtd-ver5",
+              "jtd-ver4"
+            ],
+            "description": "word: MS-Word形式 (SaveDocument format 20; Ichitaro 2026 writes RTF into document.doc, there is no DOCX format in the macros). odt: OpenDocument (22). rtf (15). html: UTF-8 (16). text-utf8, text-sjis, text-jis, text-euc, text-unicode: テキスト形式 (10) in that code set. page-images: SaveAsImageHTML, one PNG per page at 100% (96 dpi). jtd-ver7, jtd-ver6, jtd-ver5, jtd-ver4: the older Ichitaro formats (70, 60, 50, 40; .jfw, .jbw, .jaw, .jsw). Ver4 to Ver6 refuse a document with a fixed frame or with text overflowing a ruled cell."
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "const": "page-images"
+              },
+              "scalePercent": {
+                "type": "integer",
+                "minimum": 25,
+                "maximum": 400,
+                "description": "Image size against the paper (対用紙比率): the image is the paper at 96 dpi × scalePercent / 100. Default 100 (A4: 794 × 1123 px)."
+              },
+              "format": {
+                "enum": [
+                  "png",
+                  "jpeg",
+                  "gif"
+                ],
+                "description": "Image file format (画像ﾌｧｲﾙ形式). Default png."
+              }
+            }
+          }
+        ]
+      },
+      "description": "CR-023 (0.30.0): Ichitaro's own exports of the saved JTD, handed back as references. One separate macro run after the PDF: for each reference the JTD is opened again (WarningMode(0)), written, and closed without saving, each in a try of its own; the JTD's SHA-256 must be unchanged. Each reference is a folder <kind>/ (document.<ext>, or page001.png and page001.htm per page); a refused export is recorded with Ichitaro's message (status failed) and makes the run not ok, but the next reference still runs."
     }
   }
 }

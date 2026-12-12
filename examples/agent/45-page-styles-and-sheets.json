@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "id": "page-styles-and-sheets",
+  "samples": [
+    {
+      "id": "pswitch-paper",
+      "title": "pswitch-paper",
+      "purpose": "3 段落目から A4 横・余白 20 mm のページスタイルに切り替える",
+      "feature": "page-style",
+      "expected": [
+        {
+          "property": "pageStyleSwitches[0].style",
+          "value": "横"
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "第一段落の本文です。\n第二段落の本文です。\n第三段落の本文です。\n第四段落の本文です。",
+        "pageStyles": [
+          {
+            "name": "横",
+            "paper": "A4",
+            "orientation": "landscape",
+            "marginsMm": {
+              "top": 20,
+              "bottom": 20,
+              "left": 20,
+              "right": 20
+            }
+          }
+        ],
+        "pageStyleSwitches": [
+          {
+            "paragraph": 2,
+            "style": "横"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pswitch-back",
+      "title": "pswitch-back",
+      "purpose": "2 段落目から字数・行数の違うページスタイルにし、4 段落目から文書のスタイルに戻す",
+      "feature": "page-style",
+      "expected": [
+        {
+          "property": "pageStyleSwitches[1].style",
+          "value": null
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "第一段落の本文です。\n第二段落の本文です。\n第三段落の本文です。\n第四段落の本文です。",
+        "pageStyles": [
+          {
+            "name": "行送り",
+            "paper": "A4",
+            "orientation": "portrait",
+            "marginsMm": {
+              "top": 25,
+              "bottom": 25,
+              "left": 25,
+              "right": 25
+            },
+            "chars": 36,
+            "lines": 30
+          }
+        ],
+        "pageStyleSwitches": [
+          {
+            "paragraph": 1,
+            "style": "行送り"
+          },
+          {
+            "paragraph": 3,
+            "style": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "sheets-two",
+      "title": "sheets-two",
+      "purpose": "メインシートのほかに 2 枚のシートを作り、2 枚目を開いた状態で保存する",
+      "feature": "document-sheets",
+      "expected": [
+        {
+          "property": "sheets.current",
+          "value": 2
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "メインシートの本文です。\n二段落目。",
+        "sheets": {
+          "mainCaption": "本文",
+          "added": [
+            {
+              "caption": "別紙一",
+              "text": "別紙一の本文です。\n別紙一の二行目です。"
+            },
+            {
+              "caption": "別紙二",
+              "text": "別紙二の本文です。"
+            }
+          ],
+          "current": 2
+        }
+      }
+    }
+  ]
+}

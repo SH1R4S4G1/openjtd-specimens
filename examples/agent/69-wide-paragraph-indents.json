@@ -1,0 +1,435 @@
+{
+  "schemaVersion": 1,
+  "id": "cr049-wide-indents",
+  "samples": [
+    {
+      "id": "cr049-start",
+      "title": "cr049-start",
+      "purpose": "行頭の字下げ 28 カラムと 29 カラム（40 字の行）",
+      "feature": "paragraph-attribute",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "paragraph[1].indent.start",
+          "value": 28
+        },
+        {
+          "property": "paragraph[2].indent.start",
+          "value": 29
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "はじめの行です。\n二つめの行です。\n三つめの行です。\n四つめの行です。",
+        "paragraphFormats": [
+          {
+            "paragraph": 1,
+            "indent": {
+              "unit": "columns",
+              "start": 28
+            }
+          },
+          {
+            "paragraph": 2,
+            "indent": {
+              "unit": "columns",
+              "start": 29
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cr049-end",
+      "title": "cr049-end",
+      "purpose": "行末の字下げ 31 カラムとタブ 1 つ、行末 30 カラムとタブ 1 つ（40 字の行）",
+      "feature": "paragraph-attribute",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "paragraph[1].indent.end",
+          "value": 31
+        },
+        {
+          "property": "paragraph[2].indent.end",
+          "value": 30
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "はじめの行です。\n二つめの行\n三つめの行\n四つめの行です。",
+        "paragraphFormats": [
+          {
+            "paragraph": 1,
+            "indent": {
+              "unit": "columns",
+              "end": 31
+            },
+            "tabs": {
+              "unit": "mm",
+              "positions": [
+                10
+              ]
+            }
+          },
+          {
+            "paragraph": 2,
+            "indent": {
+              "unit": "columns",
+              "end": 30
+            },
+            "tabs": {
+              "unit": "mm",
+              "positions": [
+                10
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cr049-first",
+      "title": "cr049-first",
+      "purpose": "先頭行の行頭の字下げ 28 カラムと 29 カラム（40 字の行）",
+      "feature": "paragraph-attribute",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "paragraph[1].indent.firstLineStart",
+          "value": 28
+        },
+        {
+          "property": "paragraph[2].indent.firstLineStart",
+          "value": 29
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "はじめの行です。\n二つめの行です。\n三つめの行です。\n四つめの行です。",
+        "paragraphFormats": [
+          {
+            "paragraph": 1,
+            "indent": {
+              "unit": "columns",
+              "firstLineStart": 28
+            }
+          },
+          {
+            "paragraph": 2,
+            "indent": {
+              "unit": "columns",
+              "firstLineStart": 29
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cr049-vertical",
+      "title": "cr049-vertical",
+      "purpose": "縦書きで、行頭の字下げ 29 カラム",
+      "feature": "paragraph-attribute",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "paragraph[1].indent.start",
+          "value": 29
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "writingMode": "vertical",
+        "text": "はじめの行です。\n二つめの行\n三つめの行です。",
+        "paragraphFormats": [
+          {
+            "paragraph": 1,
+            "indent": {
+              "unit": "columns",
+              "start": 29
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cr049-end-tab",
+      "title": "行末の字下げとタブの字",
+      "purpose": "横書きで、行末の字下げ 31・30 カラムと、タブの字のある段落のタブ位置（mm とカラム）を一緒に使う",
+      "feature": "paragraph-attribute",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "paragraph[1].indent.end",
+          "value": 31
+        },
+        {
+          "property": "paragraph[1].tabs.positions[0]",
+          "value": 20
+        },
+        {
+          "property": "paragraph[2].indent.end",
+          "value": 30
+        },
+        {
+          "property": "paragraph[2].tabs.positions[0]",
+          "value": 12
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "はじめの行です。\n項目\tこの字はタブの後ろから始まり、行末の字下げで折り返します。\n項目\tこの字はタブの後ろから始まり、行末の字下げで折り返します。\n四つめの行です。",
+        "paragraphFormats": [
+          {
+            "paragraph": 1,
+            "indent": {
+              "unit": "columns",
+              "end": 31
+            },
+            "tabs": {
+              "unit": "mm",
+              "positions": [
+                20
+              ]
+            }
+          },
+          {
+            "paragraph": 2,
+            "indent": {
+              "unit": "columns",
+              "end": 30
+            },
+            "tabs": {
+              "unit": "columns",
+              "positions": [
+                12
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cr049-spacing",
+      "title": "行頭の字下げと別の段落の段落間",
+      "purpose": "横書きで、行頭の字下げ 29 カラムの段落と、別の段落の段落間（整数の %）を一緒に使う",
+      "feature": "paragraph-attribute",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "paragraph[1].indent.start",
+          "value": 29
+        },
+        {
+          "property": "paragraph[2].spacing.before",
+          "value": 50
+        },
+        {
+          "property": "paragraph[2].spacing.after",
+          "value": 100
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "はじめの行です。\n二つめの行です。\n三つめの行です。\n四つめの行です。",
+        "paragraphFormats": [
+          {
+            "paragraph": 1,
+            "indent": {
+              "unit": "columns",
+              "start": 29
+            }
+          },
+          {
+            "paragraph": 2,
+            "spacing": {
+              "unit": "percent",
+              "before": 50,
+              "after": 100
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cr049-spacing-vertical",
+      "title": "縦書きの行頭の字下げと別の段落の段落間",
+      "purpose": "縦書きで、行頭の字下げ 29 カラムの段落と、別の段落の段落間（整数の %）を一緒に使う",
+      "feature": "paragraph-attribute",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "paragraph[1].indent.start",
+          "value": 29
+        },
+        {
+          "property": "paragraph[2].spacing.before",
+          "value": 50
+        },
+        {
+          "property": "paragraph[2].spacing.after",
+          "value": 100
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "writingMode": "vertical",
+        "text": "はじめの行です。\n二つめの行です。\n三つめの行です。\n四つめの行です。",
+        "paragraphFormats": [
+          {
+            "paragraph": 1,
+            "indent": {
+              "unit": "columns",
+              "start": 29
+            }
+          },
+          {
+            "paragraph": 2,
+            "spacing": {
+              "unit": "percent",
+              "before": 50,
+              "after": 100
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cr049-limit",
+      "title": "字が 1 字だけ入る字下げ",
+      "purpose": "40 字の行（半角 80 桁）で、字下げの合計 78（全角 1 字だけ入る上限）。2 段落目は行頭 40 と行末 38、3 段落目は先頭行だけ 35 + 35 + 8",
+      "feature": "paragraph-attribute",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "paragraph[1].indent.start",
+          "value": 40
+        },
+        {
+          "property": "paragraph[1].indent.end",
+          "value": 38
+        },
+        {
+          "property": "paragraph[2].indent.start",
+          "value": 35
+        },
+        {
+          "property": "paragraph[2].indent.firstLineStart",
+          "value": 35
+        },
+        {
+          "property": "paragraph[2].indent.firstLineEnd",
+          "value": -8
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "はじめの行です。\n一字ずつ折り返す\n先頭の行だけが一字になる段落です。\n四つめの行です。",
+        "paragraphFormats": [
+          {
+            "paragraph": 1,
+            "indent": {
+              "unit": "columns",
+              "start": 40,
+              "end": 38
+            }
+          },
+          {
+            "paragraph": 2,
+            "indent": {
+              "unit": "columns",
+              "start": 35,
+              "firstLineStart": 35,
+              "firstLineEnd": -8
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cr049-long",
+      "title": "80 行に折り返す段落",
+      "purpose": "400 字の段落を行頭・行末とも 35 カラムの字下げで 1 行 5 字にし、80 行（2 ページ以上）に折り返す",
+      "feature": "paragraph-attribute",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "paragraph[1].indent.start",
+          "value": 35
+        },
+        {
+          "property": "paragraph[1].indent.end",
+          "value": 35
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "text": "はじめの行です。\n一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十一二三四五六七八九十\n三つめの行です。",
+        "paragraphFormats": [
+          {
+            "paragraph": 1,
+            "indent": {
+              "unit": "columns",
+              "start": 35,
+              "end": 35
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cr049-short-line",
+      "title": "用紙と行の字数を決めた文書",
+      "purpose": "A5 の用紙で 1 行を 25 字に決め（字数が変わる指定があるので style.chars が要る）、行頭の字下げ 31・48 カラム（25 字の行の上限）",
+      "feature": "paragraph-attribute",
+      "testIntent": "comparison",
+      "expected": [
+        {
+          "property": "style.chars",
+          "value": 25
+        },
+        {
+          "property": "paragraph[1].indent.start",
+          "value": 31
+        },
+        {
+          "property": "paragraph[2].indent.start",
+          "value": 48
+        }
+      ],
+      "document": {
+        "kind": "paragraphs",
+        "page": {
+          "paper": "A5",
+          "orientation": "portrait"
+        },
+        "style": {
+          "layoutPriority": "counts",
+          "chars": 25,
+          "lines": 30,
+          "marginTop": 20,
+          "marginBottom": 20,
+          "marginLeft": 20,
+          "marginRight": 20
+        },
+        "text": "はじめの行です。\n二つめの行です。\n三つめの行。\n四つめの行です。",
+        "paragraphFormats": [
+          {
+            "paragraph": 1,
+            "indent": {
+              "unit": "columns",
+              "start": 31
+            }
+          },
+          {
+            "paragraph": 2,
+            "indent": {
+              "unit": "columns",
+              "start": 48
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

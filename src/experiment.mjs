@@ -2,17 +2,20 @@ import { validateFootnote } from './footnotes.mjs';
 import { validateNamedStyle } from './named-styles.mjs';
 import { validateHeaderPages } from './header-pages.mjs';
 import { validateHeaderSteps, validateHeaderPosition } from './headers.mjs';
-import { validateDocumentColumns, validateColumnRange, COLUMN_BASE_FEATURES } from './document-columns.mjs';
+import { validateDocumentColumns, validateColumnRange,validateBreaks, COLUMN_BASE_FEATURES } from './document-columns.mjs';
 import { validateFrames } from './frames.mjs';
+import { validatePageStyles } from './page-styles.mjs';
+import { validateSheets } from './sheets.mjs';
 import { validateHeaderLayout } from './header-layout.mjs';
 import { validateStyleDefinitions } from './style-definitions.mjs';
 import { readFile } from 'node:fs/promises';
 import { validateFeatures } from './features.mjs';
 import { bodyParagraphs } from './body-paragraphs.mjs';
-const STRUCTURAL_FIELDS = ['footnote','namedStyle','headerSteps','documentColumns','frames','headerLayout','namedStyles','columnRange'];
+const STRUCTURAL_FIELDS = ['footnote','namedStyle','headerSteps','documentColumns','frames','headerLayout','namedStyles','columnRange','columnBreaks','pageStyles','sheets'];
 import { validateTargets, validateOperations } from './ranges.mjs';
 import { validateKeisenCanvas, validateKeisenOperations } from './keisen.mjs';
 import { validateParagraphTargets, validateParagraphOperations } from './paragraphs.mjs';
+import { LAYOUT_MODES, LAYOUT_LIMITS } from './layout-readback.mjs';
 
 /** The supported document-style inputs, in the order used in plans and reports. */
 export const STYLE_FIELDS = Object.freeze([
@@ -36,7 +39,7 @@ const ROOT_FIELDS = new Set(['schemaVersion', 'name', 'text', 'defaults', 'style
 // applied to the baseline or to any sample, so no document style setter runs.
 export const STYLE_SOURCES = new Set(['new-document']);
 const NEW_DOCUMENT_SAMPLE_FIELDS = new Set(['id', 'settings', 'operations']);
-export const SAMPLE_FIELDS = new Set(['id', 'settings', 'layoutPriority', 'features', 'operations','keisenOperations','paragraphOperations','documentColumns','headerSteps','headerPosition','headerPages','namedStyle','footnote','frames','headerLayout','namedStyles','columnRange']);
+export const SAMPLE_FIELDS = new Set(['id', 'settings', 'layoutPriority', 'features', 'operations','keisenOperations','paragraphOperations','documentColumns','headerSteps','headerPosition','headerPages','namedStyle','footnote','frames','headerLayout','namedStyles','trailingParagraphs','columnBreaks','columnRange','layoutReadback','pageStyles','sheets']);
 const LAYOUT_PRIORITIES = new Set(['preserve', 'counts', 'spacing']);
 const SWEEP_FIELDS = new Set(['field', 'values', 'includeBaseline']);
 const WINDOWS_RESERVED = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
@@ -92,12 +95,15 @@ function numericValue(value, field, path) {
   if (typeof value !== 'number' || !Number.isFinite(value)) {
     fail(path, 'must be a finite number');
   }
-  // These are planning guardrails, not a claim about Ichitaro's accepted ranges.
-  // The application adapter must still validate the value and record readback.
+  // The ranges are planning guardrails, not a claim about Ichitaro's accepted
+  // ranges; the application adapter must still validate and record readback.
+  // The steps are Ichitaro's: DocumentStyleLayout takes chars only in steps of
+  // 0.5 and refuses other fractions (39.25, 39.75, 39.9) with an invalid-argument
+  // error, with either layout priority (probed 2026-11-08).
   if (field === 'lines') {
     if (!Number.isInteger(value) || value < 1 || value > 10000) fail(path, 'must be an integer between 1 and 10000');
   } else if (field === 'chars') {
-    if (value < 1 || value > 10000) fail(path, 'must be between 1 and 10000; decimal character counts are supported');
+    if (!Number.isInteger(value * 2) || value < 1 || value > 10000) fail(path, `must be between 1 and 10000 in steps of 0.5; Ichitaro refuses other fractions of a character (got ${value})`);
   } else if (value < -10000 || value > 10000) {
     fail(path, 'must be between -10000 and 10000; the application determines its actual range');
   }
@@ -162,7 +168,8 @@ export function validateExperiment(input, options = {}) {
   }
   if(Object.hasOwn(input,'targets'))result.targets=validateTargets(input.targets,text);
   if(Object.hasOwn(input,'keisenCanvas')){if(result.targets)fail('keisenCanvas','cannot combine with text targets yet');result.keisenCanvas=validateKeisenCanvas(input.keisenCanvas,text);}
-  if(Object.hasOwn(input,'paragraphTargets')){if(result.targets||result.keisenCanvas)fail('paragraphTargets','cannot combine with character or table operations');result.paragraphTargets=validateParagraphTargets(input.paragraphTargets,text);}
+  // CR-033: text targets (range annotations) may join paragraph targets; tables may not.
+  if(Object.hasOwn(input,'paragraphTargets')){if(result.keisenCanvas)fail('paragraphTargets','cannot combine with table operations');result.paragraphTargets=validateParagraphTargets(input.paragraphTargets,text);}
   const hasSamples = Object.hasOwn(input, 'samples');
   const hasSweep = Object.hasOwn(input, 'sweep');
   if (hasSamples && hasSweep) fail('experiment', 'samples and sweep are mutually exclusive');
@@ -196,9 +203,17 @@ export function validateExperiment(input, options = {}) {
       if(Object.hasOwn(sample,'headerSteps'))normalized.headerSteps=validateHeaderSteps(sample.headerSteps,text);
       if(Object.hasOwn(sample,'documentColumns'))normalized.documentColumns=validateDocumentColumns(sample.documentColumns,text);
       if(Object.hasOwn(sample,'columnRange'))normalized.columnRange=validateColumnRange(sample.columnRange,sample.documentColumns,text);
+      if(Object.hasOwn(sample,'columnBreaks'))normalized.columnBreaks=validateBreaks(sample.columnBreaks,text,sample.columnRange); // CR-036
+      // CR-039: empty paragraphs at the end of the text, read back with their pages.
+      if(Object.hasOwn(sample,'trailingParagraphs')){if(!Number.isInteger(sample.trailingParagraphs)||sample.trailingParagraphs<1||sample.trailingParagraphs>5)fail(path+'.trailingParagraphs','must be 1..5');normalized.trailingParagraphs=sample.trailingParagraphs;}
       if(Object.hasOwn(sample,'frames'))normalized.frames=validateFrames(sample.frames,text);
       if(Object.hasOwn(sample,'namedStyles'))normalized.namedStyles=validateStyleDefinitions(sample.namedStyles,text);
       if(Object.hasOwn(sample,'headerLayout'))normalized.headerLayout=validateHeaderLayout(sample.headerLayout,text);
+      // CR-021: page styles and sheets.
+      if(Object.hasOwn(sample,'pageStyles'))normalized.pageStyles=validatePageStyles(sample.pageStyles,text);
+      if(Object.hasOwn(sample,'sheets'))normalized.sheets=validateSheets(sample.sheets);
+      // CR-019: read the laid-out position of the body and the frames after reopening.
+      if(Object.hasOwn(sample,'layoutReadback')){if(!LAYOUT_MODES.includes(sample.layoutReadback))fail(`${path}.layoutReadback`,'must be lines or characters');if(text.length>LAYOUT_LIMITS.characters)fail(`${path}.layoutReadback`,`needs a body of at most ${LAYOUT_LIMITS.characters} characters`);normalized.layoutReadback=sample.layoutReadback;}
       if(Object.hasOwn(sample,'operations'))normalized.operations=validateOperations(sample.operations,result.targets);
       if(Object.hasOwn(sample,'keisenOperations'))normalized.keisenOperations=validateKeisenOperations(sample.keisenOperations,result.keisenCanvas);
       if(Object.hasOwn(sample,'paragraphOperations')){if(!result.paragraphTargets)fail('paragraphOperations','paragraphTargets required');normalized.paragraphOperations=validateParagraphOperations(sample.paragraphOperations,result.paragraphTargets);}
@@ -278,6 +293,8 @@ export function expandExperiment(input, options = {}) {
       const expanded = expandedSample(sample.id, sample.settings, defaults);
       if (Object.hasOwn(sample, 'layoutPriority')) expanded.layoutPriority = sample.layoutPriority;
       if (Object.hasOwn(sample, 'features')) expanded.features = sample.features;
+      if (Object.hasOwn(sample, 'layoutReadback')) expanded.layoutReadback = sample.layoutReadback; // CR-019
+      if (Object.hasOwn(sample, 'trailingParagraphs')) expanded.trailingParagraphs = sample.trailingParagraphs; // CR-039
       samples.push(expanded);
     }
   }
@@ -285,16 +302,17 @@ export function expandExperiment(input, options = {}) {
     for(let i=0;i<samples.length;i++){
       const original=validated.samples?.find(s=>s.id===samples[i].id);
       if(original?.operations)samples[i].operations=original.operations;
-      if(samples[i].features?.layout?.orientation===2)fail('features.layout.orientation','range execution currently requires horizontal writing');
+      // CR-035: vertical text takes ranges too. In vertical writing the macro cursor still moves in
+      // document order (CursorRight to the next character, CursorDown to the next line, tmp/cr035-probe).
     }
   }
-  if(validated.keisenCanvas)for(const s of samples){s.keisenOperations=validated.samples?.find(o=>o.id===s.id)?.keisenOperations??[];if(s.features?.layout?.orientation===2)fail('features.layout.orientation','keisen currently requires horizontal writing');}
-  if(validated.paragraphTargets)for(const s of samples){s.paragraphOperations=validated.samples?.find(o=>o.id===s.id)?.paragraphOperations??[];if(s.features?.layout?.orientation===2)fail('features.layout.orientation','paragraph trials require horizontal writing');}
+  if(validated.keisenCanvas)for(const s of samples){s.keisenOperations=validated.samples?.find(o=>o.id===s.id)?.keisenOperations??[];} // CR-034: vertical tables too
+  if(validated.paragraphTargets)for(const s of samples){s.paragraphOperations=validated.samples?.find(o=>o.id===s.id)?.paragraphOperations??[];} // CR-035 ③: vertical too
   // Structural elements share one horizontal base (COLUMN_BASE_FEATURES) that a
   // sample may override with font, paper, column format, page number and typesetting. Combinations are allowed only when
   // listed here and verified on the real application; others stay isolated.
-  const STRUCTURAL=['footnote','namedStyle','headerSteps','documentColumns','frames','headerLayout','namedStyles'];
-  const COMBINABLE={namedStyles:[],headerLayout:[],footnote:['headerSteps'],namedStyle:[],headerSteps:['footnote','documentColumns','frames','paragraph'],documentColumns:['headerSteps','frames','paragraph'],frames:['headerSteps','documentColumns','paragraph'],paragraph:['headerSteps','documentColumns','frames']};
+  const STRUCTURAL=['footnote','namedStyle','headerSteps','documentColumns','frames','headerLayout','namedStyles','pageStyles','sheets'];
+  const COMBINABLE={pageStyles:['sheets'],sheets:['pageStyles'],namedStyles:[],headerLayout:[],footnote:['headerSteps'],namedStyle:[],headerSteps:['footnote','documentColumns','frames','paragraph'],documentColumns:['headerSteps','frames','paragraph','targets'],frames:['headerSteps','documentColumns','paragraph'],paragraph:['headerSteps','documentColumns','frames']};
   const structural=STRUCTURAL.filter(key=>validated.samples?.some(sample=>sample[key]!==undefined));
   if(structural.length){
     const present=[...structural,...(validated.paragraphTargets?['paragraph']:[]),...(validated.targets?['targets']:[]),...(validated.keisenCanvas?['keisenCanvas']:[])];
@@ -312,10 +330,12 @@ export function expandExperiment(input, options = {}) {
       const original=validated.samples.find(s=>s.id===sample.id);
       if(original?.features){
         if(structural.includes('namedStyle'))fail('namedStyle','fixed features and one style kind required');
-        if(Object.keys(original.features).some(group=>!['font','paper','columns','page','typesetting'].includes(group)))fail('features','structural trials accept font, paper, column-format, page-number and typesetting overrides only (horizontal writing)');
+        // CR-035: frames and body columns may also be vertical (layout); the other structural trials stay horizontal.
+        const groups=['font','paper','columns','page','typesetting',...(structural.every(key=>['frames','documentColumns'].includes(key))?['layout']:[])];
+        if(Object.keys(original.features).some(group=>!groups.includes(group)))fail('features','structural trials accept font, paper, column-format, page-number and typesetting overrides only (frames and body columns also the writing direction)');
       }
       const base=structuredClone(COLUMN_BASE_FEATURES);
-      sample.features={...base,...(original?.features?.paper?{paper:original.features.paper}:{}),...(original?.features?.columns?{columns:original.features.columns}:{}),...(original?.features?.page?{page:original.features.page}:{}),...(original?.features?.typesetting?{typesetting:original.features.typesetting}:{}),font:{...base.font,...original?.features?.font}};
+      sample.features={...base,...(original?.features?.paper?{paper:original.features.paper}:{}),...(original?.features?.columns?{columns:original.features.columns}:{}),...(original?.features?.page?{page:original.features.page}:{}),...(original?.features?.typesetting?{typesetting:original.features.typesetting}:{}),...(original?.features?.layout?{layout:original.features.layout}:{}),font:{...base.font,...original?.features?.font}};
       if(structural.includes('namedStyle')&&original?.layoutPriority)fail('namedStyle','fixed features and one style kind required');
       sample.layoutPriority=original?.layoutPriority??'counts';
       if(structural.includes('footnote'))sample.footnote=original?.footnote??(validated.samples.some(s=>s.footnote?.steps)?{steps:[]}:{text:null});
@@ -323,9 +343,12 @@ export function expandExperiment(input, options = {}) {
       if(structural.includes('headerSteps'))Object.assign(sample,{headerSteps:original?.headerSteps??[],headerPosition,headerPages});
       if(structural.includes('documentColumns'))sample.documentColumns=original?.documentColumns??[];
       if(original?.columnRange)sample.columnRange=original.columnRange;
+      if(original?.columnBreaks)sample.columnBreaks=original.columnBreaks;
       if(original?.frames)sample.frames=original.frames;
       if(original?.headerLayout)sample.headerLayout=original.headerLayout;
       if(original?.namedStyles)sample.namedStyles=original.namedStyles;
+      if(original?.pageStyles)sample.pageStyles=original.pageStyles;
+      if(original?.sheets)sample.sheets=original.sheets;
     }
   }
   if (bodyCheck) for (const sample of samples) {

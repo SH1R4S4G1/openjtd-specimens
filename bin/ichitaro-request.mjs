@@ -16,9 +16,10 @@
 // its existence is checked before anything is compiled. An Ichitaro already running stops the
 // first job (ERR_ICHITARO_ALREADY_RUNNING) unless --allow-running-ichitaro / ICHITARO_ALLOW_RUNNING=1.
 import * as fs from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { loadCatalog, writeCompilation } from '../src/sample-catalog.mjs';
-import { MacroAdapter } from '../src/adapters/macro.mjs';
+import { MacroAdapter, failedSheetPdfs } from '../src/adapters/macro.mjs';
 import { takeIchitaroOptions, ICHITARO_OPTIONS_USAGE } from '../src/ichitaro-options.mjs';
 import { runMacroExperiment } from '../src/macro-run.mjs';
 import { verifyRun } from '../src/evidence.mjs';
@@ -60,6 +61,8 @@ async function sampleRecord(runDir, sampleId) {
     // 2000 characters, only annotated paragraphs beyond), null without annotations.
     rangeCoverage: manifest.verification?.rangeProof?.coverage ?? null,
     proofs: Object.fromEntries(Object.entries(manifest.verification ?? {}).filter(([key]) => key.endsWith('Proof')).map(([key, proof]) => [key, { passed: proof.passed, reopened: proof.reopened }])),
+    // CR-019: the layout read after reopening (written beside the results by the caller).
+    layout: phase('reopened')?.observed?.layout ?? null,
     macro: (phase('reopened') ?? phase('before-save'))?.files.filter(file => file.kind === 'macro-source' || file.kind === 'macro-result').map(file => ({ kind: file.kind, path: path.join(runDir, 'samples', sampleId, file.path), sha256: file.sha256, bytes: file.bytes })) ?? [],
   };
 }
@@ -92,7 +95,15 @@ try {
     catch (caught) { error = caught; }
     const runDir = run?.runDir ?? error?.runDir ?? null;
     const integrity = runDir ? await verifyRun(runDir) : null;
-    const record = runDir ? await sampleRecord(runDir, job.outputSampleId) : { status: 'not-run' };
+    const { layout: layoutData = null, ...record } = runDir ? await sampleRecord(runDir, job.outputSampleId) : { status: 'not-run' };
+    // CR-019: the layout of the reopened sample, beside the results (packaged as samples/<id>/layout.json).
+    let layout = null;
+    if (layoutData) {
+      await fs.mkdir(path.join(compilation.directory, 'layout'), { recursive: true });
+      const file = path.join(compilation.directory, 'layout', `${job.sampleId}.json`), bytes = Buffer.from(JSON.stringify(layoutData, null, 1) + '\n');
+      await fs.writeFile(file, bytes, { flag: 'wx' });
+      layout = { path: file, sha256: createHash('sha256').update(bytes).digest('hex'), bytes: bytes.length, mode: layoutData.mode, paragraphs: layoutData.paragraphs.length, lines: layoutData.paragraphs.reduce((n, p) => n + p.lines.length, 0), frames: layoutData.frames.length };
+    }
     const baseline = runDir ? await sampleRecord(runDir, job.baselineSampleId) : { status: 'not-run' };
     const control = runDir && job.controlSampleId ? await sampleRecord(runDir, job.controlSampleId) : null;
     const code = reasonCode(error, record, integrity);
@@ -100,14 +111,26 @@ try {
     let pdf = null;
     if (pdfOption && record.document && (code === 'VERIFIED' || code === 'READBACK_MISMATCH')) {
       await fs.mkdir(path.join(compilation.directory, 'pdf'), { recursive: true });
-      try { pdf = await adapter.exportPdf({ jtd: record.document.path, pdf: path.join(compilation.directory, 'pdf', `${job.sampleId}.pdf`), workDir: path.join(compilation.directory, 'pdf', `${job.sampleId}.macro`) }); }
+      // CR-021: a sample with sheets also gets one PDF per sheet, as a PDF Catalog makes them.
+      const sheets = recipe.samples?.some(sample => sample.sheets) ? { existing: true, sheetPdfPrefix: path.join(compilation.directory, 'pdf', `${job.sampleId}.sheet-`) } : {};
+      try { pdf = await adapter.exportPdf({ jtd: record.document.path, pdf: path.join(compilation.directory, 'pdf', `${job.sampleId}.pdf`), workDir: path.join(compilation.directory, 'pdf', `${job.sampleId}.macro`), ...sheets }); }
       catch (pdfError) { pdf = { error: { message: pdfError.message, code: pdfError.code ?? null } }; }
+    }
+    // CR-023: Ichitaro's own exports of the sample JTD, beside the results (packaged under samples/<id>/references/).
+    let references = null;
+    if (job.references && record.document && (code === 'VERIFIED' || code === 'READBACK_MISMATCH') && !pdf?.error) {
+      await fs.mkdir(path.join(compilation.directory, 'references'), { recursive: true });
+      try { references = await adapter.exportReferences({ jtd: record.document.path, directory: path.join(compilation.directory, 'references', job.sampleId), references: job.references, workDir: path.join(compilation.directory, 'references', `${job.sampleId}.macro`), context: { catalogId: compilation.catalogId, sampleId: job.sampleId } }); }
+      catch (referenceError) { references = { error: { message: referenceError.message, code: referenceError.code ?? null }, ...(referenceError.references ? { directory: referenceError.references.directory, items: referenceError.references.items } : {}) }; }
     }
     results.push({
       sampleId: job.sampleId, recipeFile: job.recipeFile, recipeSha256: job.recipeSha256, runDir, reasonCode: code,
       ...record,
       ...(pdfOption ? { pdf } : {}),
       ...(job.requestSampleId ? { requestSampleId: job.requestSampleId, repeat: job.repeat } : {}),
+      ...(job.variant ? { variant: job.variant } : {}),
+      ...(layout ? { layout } : {}),
+      ...(job.references ? { references } : {}),
       baseline: { status: baseline.status, document: baseline.document ?? null, observed: baseline.observed ?? null },
       ...(control ? { control: { status: control.status, document: control.document ?? null, differences: control.differences ?? [] } } : {}),
       // APP-19: which save produced each artefact.
@@ -120,6 +143,7 @@ try {
     // Only a completed readback mismatch of the requested sample may continue.
     if (code !== 'VERIFIED' && code !== 'READBACK_MISMATCH') break;
     if (pdf?.error) break; // an unknown PDF export outcome must be inspected first
+    if (references?.error) break; // the same for the reference export (CR-023)
     if (code === 'READBACK_MISMATCH' && baseline.status !== 'verified') break;
   }
 } catch (error) {
@@ -127,7 +151,9 @@ try {
 }
 // With --pdf a sample without its PDF is not ok, even when it is the last one
 // (an earlier PDF failure already stops the batch and leaves the count short).
-const ok = !!compilation && results.length === compilation.sampleCount && results.every(result => result.status === 'verified' && result.verifyRun?.ok && (!pdfOption || !!result.pdf?.sha256));
+// CR-023: nor is a sample with a reference that was asked for and not saved.
+const ok = !!compilation && results.length === compilation.sampleCount && results.every(result => result.status === 'verified' && result.verifyRun?.ok && (!pdfOption || !!result.pdf?.sha256 && !failedSheetPdfs(result.pdf.sheetPdfs ?? []).length)
+  && (!('references' in result) || (!!result.references && !result.references.error && result.references.items.every(item => item.status === 'saved'))));
 const summary = {
   schemaVersion: 2, ok, catalogId: compilation?.catalogId ?? null, compileDirectory: compilation?.directory ?? null, jobCount: compilation?.sampleCount ?? 0,
   application: { version: APPLICATION_VERSION }, ichitaro: adapter ? await ichitaroBuild(adapter.exe) : null,

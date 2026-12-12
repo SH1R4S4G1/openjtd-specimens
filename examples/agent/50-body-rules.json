@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "id": "body-rules",
+  "samples": [
+    {
+      "id": "body-rule-12",
+      "title": "本文罫線の線種 12",
+      "purpose": "空の本文に横と縦の本文罫線を線種 12 で引き、罫線表の線種 12 と見比べる（CR-032 の例）",
+      "feature": "body-keisen",
+      "expected": [
+        {
+          "property": "rules[0].lineType",
+          "value": 12
+        }
+      ],
+      "document": {
+        "kind": "body-rules",
+        "rules": [
+          {
+            "from": {
+              "row": 2,
+              "column": 2
+            },
+            "to": {
+              "row": 2,
+              "column": 40
+            },
+            "lineType": 12,
+            "color": "R0G0B0"
+          },
+          {
+            "from": {
+              "row": 1,
+              "column": 20
+            },
+            "to": {
+              "row": 6,
+              "column": 20
+            },
+            "lineType": 12,
+            "color": "R0G0B0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "body-rules-mixed",
+      "title": "線種と色の違う本文罫線",
+      "purpose": "横 3 本（線種 1・3・7、黒・赤・青）と縦 1 本（線種 2）を交差させる",
+      "feature": "body-keisen",
+      "expected": [
+        {
+          "property": "rules[0].lineType",
+          "value": 1
+        }
+      ],
+      "document": {
+        "kind": "body-rules",
+        "rules": [
+          {
+            "from": {
+              "row": 2,
+              "column": 3
+            },
+            "to": {
+              "row": 2,
+              "column": 30
+            },
+            "lineType": 1,
+            "color": "R0G0B0"
+          },
+          {
+            "from": {
+              "row": 4,
+              "column": 3
+            },
+            "to": {
+              "row": 4,
+              "column": 30
+            },
+            "lineType": 3,
+            "color": "R255G0B0"
+          },
+          {
+            "from": {
+              "row": 6,
+              "column": 3
+            },
+            "to": {
+              "row": 6,
+              "column": 30
+            },
+            "lineType": 7,
+            "color": "R0G0B255"
+          },
+          {
+            "from": {
+              "row": 1,
+              "column": 16
+            },
+            "to": {
+              "row": 7,
+              "column": 16
+            },
+            "lineType": 2,
+            "color": "R0G0B0"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -355,3 +355,34 @@ test('0.17.2: each sheet is tried in its own try, so a failing middle sheet does
   const notWritten = await sheetPdfRecords({ sheets: '2', 'sheet1.kind': '1', 'sheet1.characters': '5', 'sheet1.saved': '1', 'sheet2.kind': '2', 'sheet2.characters': '0', 'sheet2.saved': '1' }, path.join(dir, 'absent.sheet-'));
   assert.deepEqual(notWritten.map(sheet => sheet.reason), ['PDF_NOT_WRITTEN', 'PDF_NOT_WRITTEN']);
 });
+
+test('CR-019: a layout readback walks the opened document after the PDF, in a try of its own, and goes beside the PDF', async t => {
+  const dir = await scratch(t), exe = path.join(dir, 'fake.exe'), jtd = path.join(dir, 'a.jtd');
+  await fs.writeFile(exe, 'fake'); await fs.writeFile(jtd, jtdBytes('a'));
+  const fake = pdfLaunch(path.join(dir, 'layout.pdf'), {});
+  const adapter = new MacroAdapter({ exe, lockPath: path.join(dir, 'runner.lock'), launch: fake.launch, timeoutMs: 1000 });
+  const value = await adapter.exportPdf({ jtd, pdf: path.join(dir, 'layout.pdf'), workDir: path.join(dir, 'layout'), existing: true, layoutReadback: 'lines' });
+  const source = fake.seen[0];
+  assert.ok(source.indexOf('%phase="layout"') > source.indexOf('"",23)'), 'the walk comes after the PDF');
+  assert.ok(/try\r\n%llayout=GetDocumentStyleLayout\(\)/.test(source)); assert.ok(source.includes('layout.error='));
+  assert.equal(value.layout.paragraphs.length, 0); assert.equal(value.layoutSummary.mode, 'lines');
+  await assert.rejects(adapter.exportPdf({ jtd, pdf: path.join(dir, 'new.pdf'), workDir: path.join(dir, 'new'), layoutReadback: 'lines' }), /existing JTD/);
+  // The PDF Catalog passes the request, the longest time, and writes layout/<id>.json with its hash.
+  const calls = [];
+  const fakeAdapter = { async waitForExit() { return 0; }, async exportPdf(args) {
+    calls.push(args); await fs.mkdir(args.workDir); await fs.writeFile(path.join(args.workDir, 'runner.txt'), 'macro'); await fs.writeFile(path.join(args.workDir, 'result.txt'), utf16('result'));
+    await fs.writeFile(args.pdf, fakePdf(1));
+    return { path: args.pdf, bytes: 1, sha256: 'x', pages: 1, jtdSha256: sha256(await fs.readFile(args.jtd)), jtdSha256AfterClose: sha256(await fs.readFile(args.jtd)), jtdUnchanged: true, durationMs: 1, sheets: 1, documentMacros: 0,
+      layout: { schemaVersion: 1, mode: 'characters', paragraphs: [{ index: 0, characters: 2, lines: [] }], characters: [], frames: [] }, layoutSummary: { mode: 'characters', paragraphs: 1, lines: 0, characters: 2, frames: 0, passed: true } }; } };
+  const inbox = path.join(dir, 'inbox'); await fs.mkdir(path.join(inbox, 'inputs'), { recursive: true });
+  const bytes = jtdBytes('b'); await fs.writeFile(path.join(inbox, 'inputs', 'b.jtd'), bytes);
+  const catalog = { schemaVersion: 1, kind: 'pdf-from-jtd', id: 'layout-r1', documents: [{ id: 'doc-b', file: 'inputs/b.jtd', sha256: sha256(bytes), layoutReadback: 'characters' }] };
+  validatePdfCatalog(catalog);
+  const summary = await runPdfCatalog(catalog, inbox, path.join(dir, 'out'), { adapter: fakeAdapter });
+  assert.deepEqual([calls[0].layoutReadback, calls[0].timeoutMs], ['characters', 300000]);
+  const record = summary.results[0];
+  assert.equal(record.outcome, 'PDF_SAVED'); assert.equal(record.layout.mode, 'characters'); assert.equal(record.layout.characters, 2);
+  const written = await fs.readFile(record.layout.path);
+  assert.equal(record.layout.sha256, sha256(written)); assert.equal(JSON.parse(written).mode, 'characters');
+  assert.equal('layoutData' in record, false);
+});
