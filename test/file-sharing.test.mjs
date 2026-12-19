@@ -51,7 +51,7 @@ async function pdfJob(t) {
   return { dir, exe, jtd, lockPath: path.join(dir, 'runner.lock'), pdf: path.join(dir, 'a.pdf'), workDir: path.join(dir, 'a.macro') };
 }
 
-test('a sharing violation on the completion marker or a result file is "not yet", not an unknown outcome (mun-147661)', async t => {
+test('a sharing violation on the completion marker or a result file is "not yet", not an unknown outcome', async t => {
   const job = await pdfJob(t);
   const counts = {};
   // Ichitaro still holds done.txt for three polls and result.txt for two reads, as on 2026-10-19.
@@ -60,7 +60,7 @@ test('a sharing violation on the completion marker or a result file is "not yet"
     if ((name === 'done.txt' && counts[name] <= 3 && await exists(file)) || (name === 'result.txt' && counts[name] <= 2)) throw busy(name === 'done.txt' ? 'EBUSY' : 'EPERM');
     return fs.readFile(file, encoding);
   };
-  const adapter = new MacroAdapter({ exe: job.exe, lockPath: job.lockPath, launch: launchWriting(job.pdf), timeoutMs: 5000, readFile, processRunning: () => false, lockContext: { catalogId: 'municipal' } });
+  const adapter = new MacroAdapter({ exe: job.exe, lockPath: job.lockPath, launch: launchWriting(job.pdf), timeoutMs: 5000, readFile, processRunning: () => false, lockContext: { catalogId: 'existing-jtd-pdf' } });
   const pdf = await adapter.exportPdf({ jtd: job.jtd, pdf: job.pdf, workDir: job.workDir });
   assert.equal(pdf.sha256, sha256(fakePdf));
   assert.equal(adapter.uncertain, false);
@@ -71,11 +71,11 @@ test('a sharing violation on the completion marker or a result file is "not yet"
 test('the two unknown outcomes keep the lock with the job, the context and the reason in it', async t => {
   // 1. No completion marker within the time limit.
   const a = await pdfJob(t);
-  const timedOut = new MacroAdapter({ exe: a.exe, lockPath: a.lockPath, launch: launchWriting(a.pdf, { never: true }), timeoutMs: 1000, processRunning: () => false, lockContext: { catalogId: 'municipal' } });
-  await assert.rejects(timedOut.exportPdf({ jtd: a.jtd, pdf: a.pdf, workDir: a.workDir, context: { documentId: 'mun-1' } }), { code: 'ERR_MACRO_TIMEOUT' });
+  const timedOut = new MacroAdapter({ exe: a.exe, lockPath: a.lockPath, launch: launchWriting(a.pdf, { never: true }), timeoutMs: 1000, processRunning: () => false, lockContext: { catalogId: 'existing-jtd-pdf' } });
+  await assert.rejects(timedOut.exportPdf({ jtd: a.jtd, pdf: a.pdf, workDir: a.workDir, context: { documentId: 'doc-1' } }), { code: 'ERR_MACRO_TIMEOUT' });
   assert.equal(timedOut.uncertain, true);
   const lock = JSON.parse(await fs.readFile(a.lockPath, 'utf8'));
-  assert.deepEqual([lock.kind, lock.pdf, lock.donePath, lock.uncertain, lock.code, lock.context], ['pdf', a.pdf, path.join(a.workDir, 'done.txt'), true, 'ERR_MACRO_TIMEOUT', { catalogId: 'municipal', documentId: 'mun-1' }]);
+  assert.deepEqual([lock.kind, lock.pdf, lock.donePath, lock.uncertain, lock.code, lock.context], ['pdf', a.pdf, path.join(a.workDir, 'done.txt'), true, 'ERR_MACRO_TIMEOUT', { catalogId: 'existing-jtd-pdf', documentId: 'doc-1' }]);
   assert.match(lock.nonce, /^[0-9a-f-]{36}$/);
   assert.match(lock.reason, /timed out/);
   // 2. The marker came, but Ichitaro is still running after exitLimitMs.
@@ -118,7 +118,7 @@ test('at start a lock is released only when the marker, the result, the process 
 });
 
 test('a 0.17.0 lock (pid, createdAt, pdf only) is checked through the job folder next to the PDF', async t => {
-  const dir = await scratch(t), pdf = path.join(dir, 'pdf', 'mun-147661.pdf'), work = path.join(dir, 'pdf', 'mun-147661.macro'), lockPath = path.join(dir, 'old.lock');
+  const dir = await scratch(t), pdf = path.join(dir, 'pdf', 'doc-a.pdf'), work = path.join(dir, 'pdf', 'doc-a.macro'), lockPath = path.join(dir, 'old.lock');
   const nonce = 'a10ad162-9ba5-4c67-b641-c91d5922bff9';
   await fs.mkdir(work, { recursive: true });
   await fs.writeFile(pdf, fakePdf);
@@ -131,7 +131,7 @@ test('a 0.17.0 lock (pid, createdAt, pdf only) is checked through the job folder
   const result = await releaseStaleLock(lockPath, { stableMs: 10, processRunning: () => false });
   assert.equal(result.released, true, JSON.stringify(result.checks));
   assert.deepEqual(await lockState(lockPath), { present: false });
-  assert.equal(state.documentId, 'mun-147661');
+  assert.equal(state.documentId, 'doc-a');
 });
 
 // In-process adapter for the runner: per document, ok, a file still held after the
@@ -159,7 +159,7 @@ async function catalogWith(dir, count) {
     await fs.writeFile(path.join(dir, 'inputs', `${i}.jtd`), bytes);
     documents.push({ id: `doc-${i}`, file: `inputs/${i}.jtd`, sha256: sha256(bytes) });
   }
-  return { schemaVersion: 1, kind: 'pdf-from-jtd', id: 'municipal', documents };
+  return { schemaVersion: 1, kind: 'pdf-from-jtd', id: 'existing-jtd-pdf', documents };
 }
 
 test('FILE_BUSY continues; ICHITARO_STILL_RUNNING stops; a resumed run carries over every outcome and runs only the rest', async t => {

@@ -202,7 +202,7 @@ test('a 250-document catalog runs one at a time, records each outcome, keeps goi
   await fs.writeFile(path.join(inbox, 'inputs', `${names[6]}.jtd`), old); documents[6].sha256 = sha256(old);
   const plan = { [`doc-${names[10]}`]: 'open', [`doc-${names[11]}`]: 'pdf', [`doc-${names[12]}`]: 'close', [`doc-${names[13]}`]: 'inspect', [`doc-${names[14]}`]: 'changed', [`doc-${names[20]}`]: 'sheets3', [`doc-${names[21]}`]: 'sheetfail', [`doc-${names[23]}`]: 'sheetmiddle', [`doc-${names[24]}`]: 'sheetempty', [`doc-${names[240]}`]: 'timeout' };
   const adapter = planAdapter(plan), windows = [];
-  const catalog = catalogOf(documents, 'municipal-r1');
+  const catalog = catalogOf(documents, 'existing-jtd-pdf-r1');
   const before = await fs.readFile(path.join(inbox, 'inputs', `${names[0]}.jtd`));
   const summary = await runPdfCatalog(catalog, inbox, path.join(dir, 'out'), { adapter, ichitaro: { exe: 'fake' }, windows: () => (windows.push(1), { windows: [{ title: '一太郎', className: '#32770', texts: [{ type: 'Text', name: '確認' }] }] }) });
   assert.equal(summary.ok, false);

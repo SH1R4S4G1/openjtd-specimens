@@ -10,6 +10,7 @@ import * as fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { verifyRun } from '../src/evidence.mjs';
+import { summaryVersionString } from '../src/summary-version.mjs';
 
 const [compileDirectory, packageDirectory, ...extra] = process.argv.slice(2);
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -80,9 +81,15 @@ try {
   } else {
     for (const result of results.results.filter(item => item.runDir)) {
       const integrity = await verifyRun(result.runDir);
-      runs.push({ sampleId: result.sampleId, runId: path.basename(result.runDir), reasonCode: result.reasonCode, verifyRun: { ok: integrity.ok, integrityOk: integrity.integrityOk, complete: integrity.complete } });
+      const run = { sampleId: result.sampleId, runId: path.basename(result.runDir), reasonCode: result.reasonCode, verifyRun: { ok: integrity.ok, integrityOk: integrity.integrityOk, complete: integrity.complete } };
+      runs.push(run);
       if (!integrity.integrityOk) throw new Error(`Run integrity failed for ${result.runDir}; nothing is exported from a damaged run.`);
-      if (result.document) await include(result.document.path, `samples/${result.sampleId}/document.jtd`, result.document, 'run manifest (verifyRun)');
+      if (result.document) {
+        await include(result.document.path, `samples/${result.sampleId}/document.jtd`, result.document, 'run manifest (verifyRun)');
+        // CR-012: the version text of the saved JTD; left out when it cannot be read.
+        const version = summaryVersionString(await fs.readFile(result.document.path));
+        if (version) run.summaryVersionString = version;
+      }
       if (result.manifest) await include(result.manifest.path, `samples/${result.sampleId}/manifest.json`, result.manifest, 'run index (verifyRun)');
       if (result.baseline?.document) await include(result.baseline.document.path, `samples/${result.sampleId}/baseline.jtd`, result.baseline.document, 'run manifest (verifyRun)');
       if (result.control?.document) await include(result.control.document.path, `samples/${result.sampleId}/control.jtd`, result.control.document, 'run manifest (verifyRun)');

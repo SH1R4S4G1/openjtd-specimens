@@ -14,7 +14,7 @@
 //   MoveFrame snaps to the grid (100, 120 → 99.37, 120.28); ResizeFrame is exact.
 // - Changing a paragraph's line spacing (ParagraphAttribute on the paragraph) moved a line
 //   frame anchored to the next paragraph onto the edited one (its offset became 2.96mm).
-// - NextParagraph counts empty paragraphs; a municipal document had no frames.
+// - NextParagraph counts empty paragraphs; an existing document tried here had no frames.
 export const EDIT_LIMITS = Object.freeze({ edits: 8, frameId: 30, paragraph: 2000, distanceMm: 200, sizeMm: [5, 280], gapMm: 20 });
 const WRAP = { widest: 1, both: 2, left: 3, right: 4, overlap: 5, none: 6 }, LAYER = { front: 1, back: 2, 'front-of-text': 5, 'behind-text': 6 };
 const H = { left: 1, center: 2, right: 3 }, V = { top: 1, center: 2, bottom: 3 };
