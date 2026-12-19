@@ -74,7 +74,10 @@ const PAGE_POSITIONS = {none:0,'bottom-left':1,'bottom-center':2,'bottom-right':
 // CR-045 (0.54.0): the western font, a font name or 10 (the Japanese font).
 const fontFeature = font => ({...(font.name ? {japaneseName:font.name} : {}),...(font.westernName !== undefined ? {westernName:font.westernName} : {}),...(font.sizePt !== undefined ? {size:font.sizePt,sizeUnit:3} : {}),
   ...(font.scaleYPercent !== undefined ? {scaleY:font.scaleYPercent} : {}),...(font.scaleXPercent !== undefined ? {scaleX:font.scaleXPercent} : {})});
-function pageFeature(pageNumber) {
+// CR-050: GetDocumentStylePage gives the page number distance in whole mm (12.49 -> 12, 12.5 -> 13), and in inch
+// (unit 2, which also turns the document margins into inch) in steps of 0.01 inch, so a decimal distance can never read back.
+function pageFeature(id, pageNumber) {
+  if (pageNumber.marginMm !== undefined) refuseRounded(id, 'document.pageNumber.marginMm', pageNumber.marginMm, 1, 'mm', 'GetDocumentStylePage gives the page number distance in whole mm');
   return {position:PAGE_POSITIONS[pageNumber.position],...(pageNumber.marginMm!==undefined?{margin:pageNumber.marginMm,marginUnit:1}:{}),
     ...(pageNumber.start!==undefined?{start:pageNumber.start}:{}),...(pageNumber.decoration!==undefined?{decoration:pageNumber.decoration}:{})};
 }
@@ -309,7 +312,7 @@ function compileSample(sample) {
     if (doc.pageBreaks && elements.length > 1) fail(sample.id,'pageBreaks (three pages) cannot combine with other elements');
     if (doc.font || doc.page || doc.columnFormat || doc.pageNumber || doc.typesetting) {
       variant.features = {};
-      if (doc.pageNumber) { used.add('document-page'); variant.features.page = pageFeature(doc.pageNumber); }
+      if (doc.pageNumber) { used.add('document-page'); variant.features.page = pageFeature(sample.id, doc.pageNumber); }
       if (doc.typesetting) { used.add('document-typesetting'); variant.features.typesetting = typesettingFeature(sample.id, doc.typesetting); }
       if (doc.columnFormat) { used.add('document-columns'); variant.features.columns = columnFeature(doc.columnFormat); }
       if (doc.font) { used.add('document-font'); variant.features.font = fontFeature(doc.font); }
@@ -716,7 +719,7 @@ function compileSample(sample) {
     }
     if (doc.pageNumber) {
       used.add('document-page');
-      variant.features.page = pageFeature(doc.pageNumber);
+      variant.features.page = pageFeature(sample.id, doc.pageNumber);
     }
     if (doc.typesetting) {
       used.add('document-typesetting');

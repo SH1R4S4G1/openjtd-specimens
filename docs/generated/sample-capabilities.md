@@ -4,7 +4,7 @@
 
 直接編集禁止。コード上の能力定義・公開バインディングと正式JSON Schemaから生成します。更新: `node scripts/generate-capabilities.mjs`。
 
-Application: <code>0.58.3</code> / Catalog schema: <code>1</code>
+Application: <code>0.59.0</code> / Catalog schema: <code>1</code>
 
 [概念・書き方・検証](../sample-request-spec.md) / [機械一覧](../../capabilities.json) / [正式Schema](../../schemas/sample-catalog.schema.json) / [内部パラメータの公開対応表](parameter-exposure.md)
 
@@ -840,7 +840,7 @@ document kind: <code>paragraphs</code> / 指定場所: <code>document.pageNumber
 
 制限:
 
-- Document-style page number settings read back by GetDocumentStylePage before save and after reopen: position (none, bottom/top left/center/right), margin mm, start number, decoration string. The printed page number text and how the decoration string is rendered have no getter and are not verified. Ichitaro default is bottom-center, 18mm, start 1, decoration "- ? -". Vertical-writing kanji numbers and distribution are not public.
+- Document-style page number settings read back by GetDocumentStylePage before save and after reopen: position (none, bottom/top left/center/right), margin in whole mm, start number, decoration string. GetDocumentStylePage gives the margin in whole mm (12.5 reads back as 13), so pageNumber.marginMm takes whole numbers only and a decimal is refused before a run (CR-050). The printed page number text and how the decoration string is rendered have no getter and are not verified. Ichitaro default is bottom-center, 18mm, start 1, decoration "- ? -". Vertical-writing kanji numbers and distribution are not public.
 
 ## document-typesetting
 

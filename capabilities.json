@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "sampleCatalogSchemaVersion": 1,
   "pdfCatalogSchemaVersion": 1,
-  "applicationVersion": "0.58.3",
+  "applicationVersion": "0.59.0",
   "capabilities": [
     {
       "id": "plain-text",
@@ -262,7 +262,7 @@
       "description": "文書スタイルのページ番号（位置・余白・開始番号・飾り）",
       "parametersSchema": "schemas/sample-catalog.schema.json#/$defs/pageNumber",
       "limitations": [
-        "Document-style page number settings read back by GetDocumentStylePage before save and after reopen: position (none, bottom/top left/center/right), margin mm, start number, decoration string. The printed page number text and how the decoration string is rendered have no getter and are not verified. Ichitaro default is bottom-center, 18mm, start 1, decoration \"- ? -\". Vertical-writing kanji numbers and distribution are not public."
+        "Document-style page number settings read back by GetDocumentStylePage before save and after reopen: position (none, bottom/top left/center/right), margin in whole mm, start number, decoration string. GetDocumentStylePage gives the margin in whole mm (12.5 reads back as 13), so pageNumber.marginMm takes whole numbers only and a decimal is refused before a run (CR-050). The printed page number text and how the decoration string is rendered have no getter and are not verified. Ichitaro default is bottom-center, 18mm, start 1, decoration \"- ? -\". Vertical-writing kanji numbers and distribution are not public."
       ]
     },
     {

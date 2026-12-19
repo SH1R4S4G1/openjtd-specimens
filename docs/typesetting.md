@@ -47,7 +47,7 @@ Sample Catalogの `text` / `paragraphs` 文書に `typesetting` を指定する�
 
 ## 既存の文書の体裁の読み戻し（CR-041、0.50.0）
 
-PDF Catalog の文書に `typesettingReadback: true` を書くと、開いた文書を保存せずに、文書スタイルの体裁（`GetDocumentStyleRoman`）・書体・余白、ページスタイルごとと各ページの頭の体裁（`GetPageStyleRoman`）・書体・余白、枠ごとの体裁（`GetFrameStyleRoman`）と書体を読みます。和欧文間スペースはこの 3 か所にあります。ページスタイルの体裁には、和文フォント半角英数字のキーがありません（文書スタイルだけ）。0.52.0 から、文書スタイルのページ番号の設定（`GetDocumentStylePage` のすべてのキー）も読みます（CR-043）。ページ番号の数字の書式（ローマ数字など）は、マクロに設定も getter もありません。
+PDF Catalog の文書に `typesettingReadback: true` を書くと、開いた文書を保存せずに、文書スタイルの体裁（`GetDocumentStyleRoman`）・書体・余白、ページスタイルごとと各ページの頭の体裁（`GetPageStyleRoman`）・書体・余白、枠ごとの体裁（`GetFrameStyleRoman`）と書体を読みます。和欧文間スペースはこの 3 か所にあります。ページスタイルの体裁には、和文フォント半角英数字のキーがありません（文書スタイルだけ）。0.52.0 から、文書スタイルのページ番号の設定（`GetDocumentStylePage` のすべてのキー）も読みます（CR-043）。ページ番号の距離（`ページマージン`）は、単位が mm なら整数で返ります（CR-050）。一太郎は中にもっと細かい値を持っていて、印刷の位置はそちらに従います（12.5 mm の文書の読み戻しは 13 でも、印刷は 12.5 mm の位置）。ページ番号の数字の書式（ローマ数字など）は、マクロに設定も getter もありません。
 
 ## 証跡
 

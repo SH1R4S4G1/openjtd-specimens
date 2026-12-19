@@ -2528,7 +2528,8 @@
         "marginMm": {
           "type": "number",
           "minimum": 0,
-          "maximum": 50
+          "maximum": 50,
+          "description": "Distance between the page number and the paper edge in whole mm. Since 0.59.0 (CR-050) a decimal is refused before a run: GetDocumentStylePage gives the distance in whole mm (12.5 reads back as 13), so it could never be verified."
         },
         "start": {
           "type": "integer",
