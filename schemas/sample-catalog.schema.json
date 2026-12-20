@@ -1521,6 +1521,36 @@
         "notes"
       ]
     },
+    "headerAndFooter": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "Since 0.61.0 (CR-053): a header and a footer together, one of each in either order, each with a left string (text) at the default 20mm margin. Both are set (the header first) and both read back by GetHeaderFooterEach before save and after reopen, with the side margins and GetHeaderFooterArrangement unchanged. The document is 3 paragraphs; it combines only with pageNumber, pageBreaks (3 pages, both checked on every page) and style. Center and right strings, side margins, marginMm, sizePt, evenPages and print are not taken.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "position": {
+            "enum": [
+              "header",
+              "footer"
+            ],
+            "description": "header (HeaderFooterEach position 1) or footer (position 2); the two items give one of each."
+          },
+          "text": {
+            "type": "string",
+            "description": "Left string: 1..24 BMP characters without whitespace (full-width spaces included), combining marks or characters of Unicode category C (control, format, private use, unassigned).",
+            "minLength": 1,
+            "maxLength": 24,
+            "pattern": "^[^\\s\\p{C}\\p{M}\\uD800-\\uDFFF\\u{10000}-\\u{10FFFF}]+$(?![\\s\\S])"
+          }
+        },
+        "required": [
+          "position",
+          "text"
+        ]
+      }
+    },
     "headerFooter": {
       "type": "object",
       "additionalProperties": false,
@@ -1642,7 +1672,14 @@
           "description": "Since 0.44.0 (CR-035): a vertical paragraphs document. It takes paragraphFormats (alignment, indent, spacing, lineSpacing), columns, frames and annotations only."
         },
         "headerFooter": {
-          "$ref": "#/$defs/headerFooter"
+          "oneOf": [
+            {
+              "$ref": "#/$defs/headerFooter"
+            },
+            {
+              "$ref": "#/$defs/headerAndFooter"
+            }
+          ]
         },
         "pageBreaks": {
           "const": true,
@@ -2560,9 +2597,13 @@
         "decoration": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 16,
-          "pattern": "^[ -~]+$(?![\\s\\S])",
-          "description": "Decoration string of 1..16 printable ASCII characters (U+0020..U+007E), stored as given; Ichitaro's default reads \"- ? -\". How Ichitaro substitutes the number into it is not verified."
+          "maxLength": 17,
+          "pattern": "^(?:[ -~]|\\u3000|[^\\s\\p{Z}\\p{C}\\p{M}\\u{10000}-\\u{10FFFF}])+$(?![\\s\\S])",
+          "description": "Decoration string of 1..17 characters, each printable ASCII (U+0020..U+007E), the full-width space U+3000 or another BMP character that is not a control, format, private-use or unassigned character, a combining mark or a space. Stored as given and read back by GetDocumentStylePage; Ichitaro's default reads \"- ? -\". Since 0.61.0 (CR-054) full-width characters and 17 characters: Ichitaro ignores a decoration of 18 or more characters without an error (full-width or ASCII alike), so the schema refuses it. In the PDFs a half-width ? was printed as the number and a full-width ？ was not; the printed text is not verified."
+        },
+        "setLast": {
+          "const": true,
+          "description": "Since 0.61.0 (CR-057): set the page number last of the document style, after the writing direction and the margins and character/line counts, the order an inch sample (marginInch) always uses. It changes only the order of the commands, not a value of the document: a sample with it differs from the same inch sample only in the unit argument, and all four margins are then asserted in whole mm and all six distance units must read mm (1), as an inch sample asserts them in inch. Text documents only, without columnFormat. With marginInch it changes nothing (the page number is already last); without setLast the order is as before."
         }
       },
       "required": [

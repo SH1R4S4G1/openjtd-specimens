@@ -28,6 +28,7 @@ publicは外部の意味ベースの指定へ対応、fixedはコンパイラが
 | document-header | sample.headerSteps | public | [headerFooter.text](../../schemas/sample-catalog.schema.json#/$defs/headerFooter) | 外部は最終文字列1個。設定・変更・解除の履歴は内部Recipeのみ |
 | document-header | sample.headerPosition | public | [headerFooter.position](../../schemas/sample-catalog.schema.json#/$defs/headerFooter) | header→1（上端）、footer→2（下端） |
 | document-header | sample.headerPages | public | [paragraphsDocument.pageBreaks](../../schemas/sample-catalog.schema.json#/$defs/paragraphsDocument) | true→3ページ（各段落を別ページ）、省略→1ページ |
+| document-header | sample.headerSecond | public | [paragraphsDocument.headerFooter](../../schemas/sample-catalog.schema.json#/$defs/paragraphsDocument) | 配列（ヘッダーとフッター）のとき、フッターの文字列を位置 2 に（CR-053）。ヘッダーは headerSteps と headerPosition 1 |
 | document-columns-body | sample.documentColumns | public | [paragraphsDocument.columns](../../schemas/sample-catalog.schema.json#/$defs/paragraphsDocument) | 外部は最終段数2または3。段数の変更・解除履歴は内部Recipeのみ |
 | document-columns-body | sample.columnRange | public | [columnRange.from, columnRange.to](../../schemas/sample-catalog.schema.json#/$defs/columnRange) | 段組を適用する段落範囲（0始まり、両端を含む）。省略時は文書全体 |
 | document-columns-body | sample.columnBreaks | public | [paragraphsDocument.breaks](../../schemas/sample-catalog.schema.json#/$defs/paragraphsDocument) | 段落の頭の改段（column→InsertColumns）・改ページ（page→InsertPage）。beforeParagraph は 0 始まりの段落（CR-036） |
@@ -308,6 +309,7 @@ publicは外部の意味ベースの指定へ対応、fixedはコンパイラが
 | document-page | distribution | public | [pageNumber.distribution](../../schemas/sample-catalog.schema.json#/$defs/pageNumber) | true→1、false→0（CR-051） |
 | document-page | kanji | public | [pageNumber.verticalKanji](../../schemas/sample-catalog.schema.json#/$defs/pageNumber) | true→1、false→0。縦組の文書だけ。位置は left-top〜right-bottom（CR-051） |
 | document-page | start | public | [pageNumber.start](../../schemas/sample-catalog.schema.json#/$defs/pageNumber) | 対応する最終属性を指定 |
+| document-page | pageNumberLast | public | [pageNumber.setLast](../../schemas/sample-catalog.schema.json#/$defs/pageNumber) | true→ページ番号を文書スタイルの最後に設定（インチの試料と同じ順番）。命令の順番だけを変える（CR-057） |
 | document-typesetting | justification | public | [typesetting.justification](../../schemas/sample-catalog.schema.json#/$defs/typesetting) | true→1（必ず行末まで揃える）、false→0。2は一太郎が拒否 |
 | document-typesetting | wordWrap | internal-only | — | ワードラップ・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較） |
 | document-typesetting | hyphenation | internal-only | — | ワードラップ・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較） |

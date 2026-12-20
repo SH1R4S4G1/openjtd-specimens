@@ -83,6 +83,9 @@ function featureSnapshot(){
 // margins too. The settings step passes margins in mm without a unit and compares their readback with
 // mm values, so the page number goes after it, last of the document style.
 const inchPageNumber=features=>features.page?.marginUnit===2;
+// CR-057: pageNumberLast puts an mm page number in the same place, last of the document style, so that
+// it differs from an inch sample only in the unit; its margins and six units are then asserted in mm (1).
+const pageSetLast=(features,pageNumberLast)=>inchPageNumber(features)||(pageNumberLast===true&&features.page!==undefined);
 // A whole mm is never an odd multiple of 0.005 inch (25.4 mm = 1 inch), so the nearest 0.01 inch is unambiguous.
 export const inchOfMm=mm=>Math.round(mm*100/25.4)/100;
 // Document-style values outside FEATURE_GROUPS read for some samples only (tmp/pn-probe probe P1), so other
@@ -91,17 +94,17 @@ export const inchOfMm=mm=>Math.round(mm*100/25.4)/100;
 // compared between before-save and reopened. CR-052: an inch page number turned six units to 2 (page number,
 // margins, page decoration, column gap, footnote, and the 区切りマージン of DocumentStyleRoman); the page
 // decoration and footnote units are read here, and all six must read 2.
-function styleExtras(features){
+function styleExtras(features,pageNumberLast=false){
   const extras=[];
   if(Object.hasOwn(features.page??{},'kanji'))extras.push({key:'footnoteVerticalMark',getter:'GetDocumentStyleFootnote',jp:'縦組脚注マーク表示'});
-  if(inchPageNumber(features))extras.push({key:'decorationMarginUnit',getter:'GetDocumentStylePageDecoration',jp:'マージン単位',expected:2},{key:'footnoteMarginUnit',getter:'GetDocumentStyleFootnote',jp:'脚注マージン単位',expected:2});
+  if(pageSetLast(features,pageNumberLast)){const unit=inchPageNumber(features)?2:1;extras.push({key:'decorationMarginUnit',getter:'GetDocumentStylePageDecoration',jp:'マージン単位',expected:unit},{key:'footnoteMarginUnit',getter:'GetDocumentStyleFootnote',jp:'脚注マージン単位',expected:unit});}
   return extras;
 }
 // CR-051/052: the values styleExtras reads must be present in both phases and equal between them, and in an
 // inch document every distance unit must read 2 (the page number's own unit is a requested feature).
-export function styleExtraDifferences(features,observed){
+export function styleExtraDifferences(features,observed,pageNumberLast=false){
   const differences=[];
-  for(const {key,expected} of styleExtras(features)){
+  for(const {key,expected} of styleExtras(features,pageNumberLast)){
     const before=observed['before-save'].style?.[key],after=observed.reopened.style?.[key];
     if(before===undefined||after===undefined)differences.push({phase:before===undefined?'before-save':'reopened',field:`style.${key}`,expected:'a reading',actual:null});
     else{
@@ -109,9 +112,9 @@ export function styleExtraDifferences(features,observed){
       if(after!==before)differences.push({phase:'reopened',field:`style.${key}`,expected:before,actual:after});
     }
   }
-  if(inchPageNumber(features))for(const [group,field] of [['columns','gapUnit'],['typesetting','separatorMarginUnit']]){
-    const actual=observed['before-save'].features?.[group]?.[field];
-    if(actual!==2)differences.push({phase:'requested',field:`features.${group}.${field}`,expected:2,actual:actual??null});
+  if(pageSetLast(features,pageNumberLast))for(const [group,field] of [['columns','gapUnit'],['typesetting','separatorMarginUnit']]){
+    const actual=observed['before-save'].features?.[group]?.[field],unit=inchPageNumber(features)?2:1;
+    if(actual!==unit)differences.push({phase:'requested',field:`features.${group}.${field}`,expected:unit,actual:actual??null});
   }
   return differences;
 }
@@ -122,7 +125,7 @@ function featureSetter(group,values){
   while(args.at(-1)==='')args.pop();
   return [`${def.setter}(${args.join(',')})`,'SetDocumentStyle()'];
 }
-function featureSetters(features){
+function featureSetters(features,pageNumberLast=false){
   const lines=[];
   // Apply paper/font first: both can affect the later layout values.
   // CR-051: Ichitaro refuses 縦書き時漢数字 in horizontal writing, so when a sample states the
@@ -131,7 +134,7 @@ function featureSetters(features){
   const order=Object.hasOwn(features.page??{},'kanji')?[...groups.filter(group=>group!=='page'),'page']:groups;
   for(const group of order){
     const values=features[group];if(!values||!Object.keys(values).length)continue;
-    if(group==='page'&&inchPageNumber(features))continue;
+    if(group==='page'&&pageSetLast(features,pageNumberLast))continue;
     lines.push(...featureSetter(group,values));
   }
   return lines;
@@ -169,7 +172,7 @@ function setters(settings,layoutPriority){
 }
 
 /** Fixed operations only; callers cannot supply macro statements or function names. */
-export function compileSample({nonce,bodyParagraphs=false,input=null,output,text,settings,layoutPriority='preserve',features={},captureFeatures=false,targets,operations=[],keisenCanvas,keisenOperations=[],paragraphTargets,paragraphOperations=[],footnote,namedStyle,headerSteps,headerPosition,headerPages,documentColumns,frames,headerLayout,namedStyles,columnRange,columnBreaks,trailingParagraphs,layoutReadback=null,images={},pageStyles,sheets,sheetFiles=[],resultPath,bodyPath,donePath}){
+export function compileSample({nonce,bodyParagraphs=false,input=null,output,text,settings,layoutPriority='preserve',features={},captureFeatures=false,targets,operations=[],keisenCanvas,keisenOperations=[],paragraphTargets,paragraphOperations=[],footnote,namedStyle,headerSteps,headerPosition,headerPages,headerSecond,documentColumns,frames,headerLayout,namedStyles,columnRange,columnBreaks,trailingParagraphs,layoutReadback=null,images={},pageStyles,sheets,pageNumberLast=false,sheetFiles=[],resultPath,bodyPath,donePath}){
   features=validateFeatures(features);
   insist(layoutReadback===null||LAYOUT_MODES.includes(layoutReadback),'Invalid layoutReadback.');captureFeatures=captureFeatures||Object.keys(features).length>0;
   insist(/^[a-f0-9-]{36}$/.test(nonce),'Invalid job nonce.');validateSettings(settings);
@@ -180,7 +183,7 @@ export function compileSample({nonce,bodyParagraphs=false,input=null,output,text
   insist(!note||(!namedStyle&&!paragraphTargets&&!targets&&!keisenCanvas&&documentColumns===undefined&&frames===undefined&&(headerPages??1)===1&&features.layout?.orientation!==2),'Footnotes combine only with a one-page header/footer (horizontal)');
   const named=namedStyle?namedStyleMacro({text,trial:namedStyle,q:macroString}):null;
   insist(!named||(!paragraphTargets&&!targets&&!keisenCanvas&&documentColumns===undefined&&headerSteps===undefined&&features.layout?.orientation!==2),'Named styles require isolated horizontal trial');
-  const header=headerSteps!==undefined?headerMacro({text,pages:headerPages,position:headerPosition,steps:headerSteps,q:macroString}):null;
+  const header=headerSteps!==undefined?headerMacro({text,pages:headerPages,position:headerPosition,steps:headerSteps,second:headerSecond,q:macroString}):null;
   insist(!header||(!targets&&!keisenCanvas&&features.layout?.orientation!==2),'Header trials cannot mix with ranges, tables or vertical writing');
   // CR-039: empty paragraphs after the body, their pages and the document end.
   const trailing=trailingParagraphs?trailingMacro({text,count:trailingParagraphs,q:macroString}):null;
@@ -224,8 +227,8 @@ export function compileSample({nonce,bodyParagraphs=false,input=null,output,text
   }
   // Built as an array literal and appended in a loop: a long range readback has too
   // many lines to pass as spread call arguments.
-  for(const line of ['%phase="features"',...featureSetters(features),'%phase="settings"',...setters(settings,layoutPriority),
-    ...(inchPageNumber(features)?['%phase="page-number-inch"',...featureSetter('page',features.page)]:[]),
+  for(const line of ['%phase="features"',...featureSetters(features,pageNumberLast),'%phase="settings"',...setters(settings,layoutPriority),
+    ...(inchPageNumber(features)?['%phase="page-number-inch"',...featureSetter('page',features.page)]:pageSetLast(features,pageNumberLast)?['%phase="page-number-last"',...featureSetter('page',features.page)]:[]),
     // The ranges run only in a document of the requested direction (CR-035: 2 for vertical text).
     ...(range?['%rangeLayout=GetDocumentStyleLayout()',`if %rangeLayout(${macroString('文字組')}) = ${features.layout?.orientation===2?2:1} then`,...range.apply,...range.snapshot('before-save'),'end if']:[]),
     ...(keisen?['%keisenLayout=GetDocumentStyleLayout()',`if %keisenLayout(${macroString('文字組')}) = ${features.layout?.orientation===2?2:1} then`,...keisen.apply,...keisen.snapshot('before-save'),'end if']:[]),
@@ -237,10 +240,10 @@ export function compileSample({nonce,bodyParagraphs=false,input=null,output,text
     ...(note?note.snapshot('before-save'):[]),...(named?named.snapshot('before-save'):[]),...(header?header.snapshot('before-save'):[]),...(columns?columns.snapshot('before-save'):[]),...(frame?frame.snapshot('before-save'):[]),...(layoutHeader?layoutHeader.snapshot('before-save'):[]),...(styles?styles.snapshot('before-save'):[]),...(pages?pages.snapshot('before-save'):[]),...(sheet?sheet.snapshot('before-save'):[]),
     ...(walk?['%phase="paragraph-walk"',...walk.snapshot('before-save')]:[]),
     ...(trailing?trailing.snapshot('before-save'):[]),
-    ...snapshot('before-save',captureFeatures,styleExtras(features)),...(sheet?sheet.beforeSave:[]),'%phase="save"',
+    ...snapshot('before-save',captureFeatures,styleExtras(features,pageNumberLast)),...(sheet?sheet.beforeSave:[]),'%phase="save"',
     `SaveDocument(${outputCode},"","",0)`,
     'set %doc=Application.ActiveDocument','%result.LinePrint("savedPath=" & %doc.FullName)',
-    '%phase="close"','%doc.Close(3)','%phase="reopen"',`OpenDocumentFile(${outputCode})`,...(sheet?sheet.afterReopen:[]),...(trailing?trailing.snapshot('reopened'):[]),...(range?range.snapshot('reopened'):[]),...(keisen?keisen.snapshot('reopened'):[]),...(paragraph?paragraph.snapshot('reopened'):[]),...(columns?columns.snapshot('reopened'):[]),...(frame?frame.snapshot('reopened'):[]),...(layoutHeader?layoutHeader.snapshot('reopened'):[]),...(styles?styles.snapshot('reopened'):[]),...(pages?pages.snapshot('reopened'):[]),...(sheet?sheet.snapshot('reopened'):[]),...(header?header.snapshot('reopened'):[]),...(named?named.snapshot('reopened'):[]),...(note?note.snapshot('reopened'):[]),...(walk?walk.snapshot('reopened'):[]),...snapshot('reopened',captureFeatures,styleExtras(features)),
+    '%phase="close"','%doc.Close(3)','%phase="reopen"',`OpenDocumentFile(${outputCode})`,...(sheet?sheet.afterReopen:[]),...(trailing?trailing.snapshot('reopened'):[]),...(range?range.snapshot('reopened'):[]),...(keisen?keisen.snapshot('reopened'):[]),...(paragraph?paragraph.snapshot('reopened'):[]),...(columns?columns.snapshot('reopened'):[]),...(frame?frame.snapshot('reopened'):[]),...(layoutHeader?layoutHeader.snapshot('reopened'):[]),...(styles?styles.snapshot('reopened'):[]),...(pages?pages.snapshot('reopened'):[]),...(sheet?sheet.snapshot('reopened'):[]),...(header?header.snapshot('reopened'):[]),...(named?named.snapshot('reopened'):[]),...(note?note.snapshot('reopened'):[]),...(walk?walk.snapshot('reopened'):[]),...snapshot('reopened',captureFeatures,styleExtras(features,pageNumberLast)),
     // CR-019: the laid-out position of every body character and of the frames, read in the reopened document.
     // CR-034: a keisen table's canvas is changed by the cell texts, so its layout is walked without the request text.
     ...(layoutReadback?keisenCanvas?layoutWalkMacro({q:macroString}):layoutMacro({text,q:macroString,frameIds:Math.max(10,(frames?.length??0)+5),groups:(operations??[]).filter(op=>op.attribute==='tateChuYoko').map(op=>targets.find(t=>t.id===op.target))}):[]),
@@ -633,7 +636,7 @@ export class MacroAdapter {
       }
     }finally{this.suspendedMs+=timer.suspendedMs;}
   }
-  async createSample({sample,styleSource=null,bodyParagraphs=false,input=null,text,settings,layoutPriority='preserve',features={},captureFeatures=false,targets,operations=[],keisenCanvas,keisenOperations=[],paragraphTargets,paragraphOperations=[],footnote,namedStyle,headerSteps,headerPosition,headerPages,documentColumns,frames,headerLayout,namedStyles,columnRange,columnBreaks,trailingParagraphs,layoutReadback=null,pageStyles,sheets,timeoutMs}){
+  async createSample({sample,styleSource=null,bodyParagraphs=false,input=null,text,settings,layoutPriority='preserve',features={},captureFeatures=false,targets,operations=[],keisenCanvas,keisenOperations=[],paragraphTargets,paragraphOperations=[],footnote,namedStyle,headerSteps,headerPosition,headerPages,headerSecond,documentColumns,frames,headerLayout,namedStyles,columnRange,columnBreaks,trailingParagraphs,layoutReadback=null,pageStyles,sheets,pageNumberLast=false,timeoutMs}){
     if(targets){targets=validateTargets(targets,text);operations=validateOperations(operations,targets);}
     if(keisenCanvas){keisenCanvas=validateKeisenCanvas(keisenCanvas,text);keisenOperations=validateKeisenOperations(keisenOperations,keisenCanvas);}
     features=validateFeatures(features);captureFeatures=captureFeatures||Object.keys(features).length>0;
@@ -657,9 +660,9 @@ export class MacroAdapter {
     // CR-021: each added sheet's text file, beside the macro (AddSheet reads it).
     const sheetFiles=[];
     if(sheets!==undefined)for(const [i,item] of validateSheets(sheets).items.entries()){const file=path.join(job,sheetFileName(i));await fs.writeFile(file,sheetText(item),{flag:'wx'});sheetFiles.push(file);}
-    const source=compileSample({nonce,bodyParagraphs,input,output,text,settings,layoutPriority,features,captureFeatures,targets,operations,keisenCanvas,keisenOperations,paragraphTargets,paragraphOperations,footnote,namedStyle,headerSteps,headerPosition,headerPages,documentColumns,frames,headerLayout,namedStyles,columnRange,columnBreaks,trailingParagraphs,layoutReadback,images,pageStyles,sheets,sheetFiles,resultPath,bodyPath,donePath});
+    const source=compileSample({nonce,bodyParagraphs,input,output,text,settings,layoutPriority,features,captureFeatures,targets,operations,keisenCanvas,keisenOperations,paragraphTargets,paragraphOperations,footnote,namedStyle,headerSteps,headerPosition,headerPages,headerSecond,documentColumns,frames,headerLayout,namedStyles,columnRange,columnBreaks,trailingParagraphs,layoutReadback,images,pageStyles,sheets,pageNumberLast,sheetFiles,resultPath,bodyPath,donePath});
     await fs.writeFile(macroPath,source,{encoding:'ascii',flag:'wx'});
-    await fs.writeFile(path.join(job,'command.json'),JSON.stringify({schemaVersion:1,command:'create-sample',nonce,styleSource,bodyParagraphs,input,output,text,settings,layoutPriority,features,captureFeatures,targets,operations,keisenCanvas,keisenOperations,paragraphTargets,paragraphOperations,footnote,namedStyle,headerSteps,headerPosition,headerPages,documentColumns,frames,headerLayout,namedStyles,columnRange,columnBreaks,trailingParagraphs,...(pageStyles!==undefined?{pageStyles}:{}),...(sheets!==undefined?{sheets}:{})},null,2),{flag:'wx'});
+    await fs.writeFile(path.join(job,'command.json'),JSON.stringify({schemaVersion:1,command:'create-sample',nonce,styleSource,bodyParagraphs,input,output,text,settings,layoutPriority,features,captureFeatures,targets,operations,keisenCanvas,keisenOperations,paragraphTargets,paragraphOperations,footnote,namedStyle,headerSteps,headerPosition,headerPages,headerSecond,documentColumns,frames,headerLayout,namedStyles,columnRange,columnBreaks,trailingParagraphs,...(pageStyles!==undefined?{pageStyles}:{}),...(sheets!==undefined?{sheets}:{})},null,2),{flag:'wx'});
     // A caller may extend the wait for long readbacks (still capped at 300s).
     const waitMs=timeoutMs===undefined?this.timeoutMs:(insist(Number.isFinite(timeoutMs)&&timeoutMs>=1000&&timeoutMs<=300000,'timeoutMs must be 1000..300000.'),timeoutMs);
     this.suspendedMs=0;const started=this.now();
@@ -689,7 +692,7 @@ export class MacroAdapter {
       if(sheets!==undefined){const v=verifySheets(parsed.meta,{trial:sheets});differences.push(...v.differences);sheetProof=v.proof;for(const phase of ['before-save','reopened'])parsed.observed[phase].sheets=v.snapshots[phase];parsed.observed.reopened.openedSheet=v.snapshots.opened;for(const k of Object.keys(parsed.meta))if(k.startsWith('sheets.'))delete parsed.meta[k];}
       if(footnote){const v=verifyFootnote(parsed.meta,{text,trial:footnote});differences.push(...v.differences);footnoteProof=v.proof;for(const phase of ['before-save','reopened'])parsed.observed[phase].footnote=v.snapshots[phase];for(const k of Object.keys(parsed.meta))if(k.startsWith('footnote.'))delete parsed.meta[k];}
       if(namedStyle){const v=verifyNamedStyle(parsed.meta,{text,trial:namedStyle});differences.push(...v.differences);namedStyleProof=v.proof;for(const phase of ['before-save','reopened'])parsed.observed[phase].namedStyle=v.snapshots[phase];for(const k of Object.keys(parsed.meta))if(k.startsWith('namedStyle.'))delete parsed.meta[k];}
-      if(headerSteps!==undefined){const h=verifyHeader(parsed.meta,{text,pages:headerPages,position:headerPosition,steps:headerSteps,body:expectedText,ignoreEmptyLines:documentColumns!==undefined,ignoreSpaces:frames!==undefined,wrappedParagraphs:!!paragraphTargets||frames!==undefined});differences.push(...h.differences);headerProof=h.proof;for(const phase of ['before-save','reopened'])parsed.observed[phase].header=h.snapshots[phase];for(const k of Object.keys(parsed.meta))if(k.startsWith('header.'))delete parsed.meta[k];}
+      if(headerSteps!==undefined){const h=verifyHeader(parsed.meta,{text,pages:headerPages,position:headerPosition,steps:headerSteps,second:headerSecond,body:expectedText,ignoreEmptyLines:documentColumns!==undefined,ignoreSpaces:frames!==undefined,wrappedParagraphs:!!paragraphTargets||frames!==undefined});differences.push(...h.differences);headerProof=h.proof;for(const phase of ['before-save','reopened'])parsed.observed[phase].header=h.snapshots[phase];for(const k of Object.keys(parsed.meta))if(k.startsWith('header.'))delete parsed.meta[k];}
       if(documentColumns!==undefined){const c=verifyColumns(parsed.meta,{text,steps:documentColumns,ignoreSpaces:frames!==undefined,range:columnRange,breaks:columnBreaks});differences.push(...c.differences);columnProof=c.proof;for(const phase of ['before-save','reopened'])parsed.observed[phase].documentColumns=c.snapshots[phase];for(const k of Object.keys(parsed.meta))if(k.startsWith('columns.'))delete parsed.meta[k];}
       if(paragraphTargets){const p=verifyParagraphReadback(parsed.meta,{text,targets:paragraphTargets,operations:paragraphOperations,ignoreSpaces:frames!==undefined});differences.push(...p.differences);paragraphProof=p.proof;for(const stage of ['before-save','reopened'])parsed.observed[stage].paragraphs=p.snapshots[stage];for(const k of Object.keys(parsed.meta))if(k.startsWith('paragraph.'))delete parsed.meta[k];}
       if(keisenCanvas){const r=verifyKeisenReadback(parsed.meta,{canvas:keisenCanvas,operations:keisenOperations});differences.push(...r.differences);keisenProof=r.proof;for(const stage of ['before-save','reopened'])parsed.observed[stage].keisen=r.snapshots[stage];for(const k of Object.keys(parsed.meta))if(k.startsWith('keisen.'))delete parsed.meta[k];}
@@ -722,7 +725,7 @@ export class MacroAdapter {
         const expected=inch&&Object.hasOwn(MARGIN,field)?inchOfMm(requested):requested;
         if(parsed.observed['before-save'].settings[field]!==expected)differences.push({phase:'requested',field,expected,actual:parsed.observed['before-save'].settings[field]});
       }
-      differences.push(...styleExtraDifferences(features,parsed.observed));
+      differences.push(...styleExtraDifferences(features,parsed.observed,pageNumberLast));
       if(layoutPriority!=='preserve'&&parsed.observed['before-save'].priority!==(layoutPriority==='counts'?1:0))differences.push({phase:'requested',field:'priority',expected:layoutPriority});
       for(const field of STYLE_FIELDS)if(parsed.observed['before-save'].settings[field]!==parsed.observed.reopened.settings[field])differences.push({phase:'reopened',field,expected:parsed.observed['before-save'].settings[field],actual:parsed.observed.reopened.settings[field]});
       for(const field of ['spacingUnit','marginUnit','orientation','priority'])if(parsed.observed['before-save'][field]!==parsed.observed.reopened[field])differences.push({phase:'reopened',field});

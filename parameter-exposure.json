@@ -154,6 +154,14 @@
       "note": "true→3ページ（各段落を別ページ）、省略→1ページ"
     },
     {
+      "capability": "document-header",
+      "parameter": "sample.headerSecond",
+      "status": "public",
+      "definition": "paragraphsDocument",
+      "field": "headerFooter",
+      "note": "配列（ヘッダーとフッター）のとき、フッターの文字列を位置 2 に（CR-053）。ヘッダーは headerSteps と headerPosition 1"
+    },
+    {
       "capability": "document-columns-body",
       "parameter": "sample.documentColumns",
       "status": "public",
@@ -2207,6 +2215,14 @@
       "definition": "pageNumber",
       "field": "start",
       "note": "対応する最終属性を指定"
+    },
+    {
+      "capability": "document-page",
+      "parameter": "pageNumberLast",
+      "status": "public",
+      "definition": "pageNumber",
+      "field": "setLast",
+      "note": "true→ページ番号を文書スタイルの最後に設定（インチの試料と同じ順番）。命令の順番だけを変える（CR-057）"
     },
     {
       "capability": "document-typesetting",

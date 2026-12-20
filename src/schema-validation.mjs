@@ -77,6 +77,13 @@ export function oneOfTypeSplit(branches, root) {
   return objects.length === 1 && enums.length && objects.length + enums.length === targets.length ? { object: objects[0], values: enums.flatMap(target => target.enum) } : undefined;
 }
 
+// CR-053: a oneOf whose branches each have their own JSON type (one header/footer object or an array of
+// two). Returns a Map from the type to its branch, or undefined for any other oneOf.
+export function oneOfJsonTypes(branches, root) {
+  const types = branches.map(branch => (branch.$ref ? refTarget(branch.$ref, root) ?? {} : branch).type);
+  return types.every(type => typeof type === 'string') && new Set(types).size === types.length ? new Map(types.map((type, i) => [type, branches[i]])) : undefined;
+}
+
 // No branch matched. With a discriminator, report the error of the branch the
 // value names, or list the supported values; a oneOf split by type reports the
 // supported strings or the object branch's error; otherwise the caller keeps the
@@ -85,6 +92,8 @@ function explainNoMatch(value, branches, root, location) {
   const split = oneOfTypeSplit(branches, root);
   if (split && typeof value === 'string') throw schemaError(location, `unknown value ${JSON.stringify(value)}; supported: ${split.values.join(', ')}`);
   if (split && value !== null && typeof value === 'object' && !Array.isArray(value)) { validateSchema(value, split.object, root, location); return; }
+  const typed = split ? undefined : oneOfJsonTypes(branches, root);
+  if (typed) { const jsonType = value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value; if (typed.has(jsonType)) { validateSchema(value, typed.get(jsonType), root, location); return; } }
   const key = oneOfDiscriminator(branches, root);
   if (!key || value === null || typeof value !== 'object' || Array.isArray(value) || !Object.hasOwn(value, key.name)) return;
   const index = key.values.findIndex(item => same(item, value[key.name]));

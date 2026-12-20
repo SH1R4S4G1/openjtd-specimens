@@ -94,6 +94,10 @@ function pageFeature(id, pageNumber, doc) {
   if (pageNumber.marginMm !== undefined && pageNumber.marginInch !== undefined) fail(id, `${where}: give marginMm or marginInch, not both`);
   if (pageNumber.marginMm !== undefined) refuseRounded(id, `${where}.marginMm`, pageNumber.marginMm, 1, 'mm', 'GetDocumentStylePage gives the page number distance in whole mm');
   if (pageNumber.marginInch !== undefined) inchDistance(id, pageNumber.marginInch, doc);
+  if (pageNumber.setLast) {
+    if (doc.kind !== 'text') fail(id, `${where}.setLast: only a text document (kind text) takes it, as for an inch distance; the order has not been checked in the other document kinds`);
+    if (doc.columnFormat) fail(id, `${where}.setLast: cannot combine with columnFormat, as for an inch distance`);
+  }
   const margin = pageNumber.marginMm !== undefined ? {margin:pageNumber.marginMm,marginUnit:1} : pageNumber.marginInch !== undefined ? {margin:pageNumber.marginInch,marginUnit:2} : {};
   return {position:(kanji ? KANJI_POSITIONS : PAGE_POSITIONS)[pageNumber.position],...margin,
     ...(pageNumber.distribution!==undefined?{distribution:Number(pageNumber.distribution)}:{}),...(pageNumber.verticalKanji!==undefined?{kanji:Number(kanji)}:{}),
@@ -380,7 +384,9 @@ function compileSample(sample) {
     // CR-037: print false (付ける off, the strings kept) uses the header layout trial, which reads 付ける back.
     // CR-042: a side margin (left-margin, right-margin) takes top, center and bottom; marginMm, sizePt and
     // full-width spaces inside a string also use the header layout trial.
-    const hf = doc.headerFooter, side = hf && ['left-margin','right-margin'].includes(hf.position);
+    // CR-053: a header and a footer together (an array of two) use the simple header trial at both positions.
+    const pair = Array.isArray(doc.headerFooter) ? doc.headerFooter : null;
+    const hf = pair ? null : doc.headerFooter, side = hf && ['left-margin','right-margin'].includes(hf.position);
     if (hf && side && (hf.text !== undefined || hf.right !== undefined)) fail(sample.id,'headerFooter in a side margin takes top, center and bottom (not text or right)');
     if (hf && !side && (hf.top !== undefined || hf.bottom !== undefined)) fail(sample.id,'headerFooter top and bottom are for left-margin or right-margin');
     const slotLayout = hf && (side || hf.center !== undefined || hf.right !== undefined || hf.evenPages !== undefined || hf.print === false || hf.marginMm !== undefined || hf.sizePt !== undefined
@@ -396,6 +402,14 @@ function compileSample(sample) {
       variant.headerLayout = {position:{header:1,footer:2,'left-margin':3,'right-margin':4}[hf.position],odd:slots(hf),...(hf.evenPages?{even:slots(hf.evenPages)}:{}),...(hf.print === false ? {enabled:0} : {}),
         ...(hf.marginMm !== undefined ? {margin:hf.marginMm} : {}),...(hf.sizePt !== undefined ? {size:hf.sizePt} : {})};
       if (Object.keys(variant.headerLayout.odd).length === 0) fail(sample.id,'headerFooter needs at least one string for odd pages');
+    } else if (pair) {
+      used.add('document-header');
+      if (pair[0].position === pair[1].position) fail(sample.id,`headerFooter: an array takes one header and one footer (got two ${pair[0].position}s)`);
+      const other = [...elements.filter(key => key !== 'headerFooter'), ...['font','page','columnFormat','typesetting','writingMode'].filter(key => doc[key] !== undefined)];
+      if (other.length) fail(sample.id,`headerFooter as an array (a header and a footer) combines only with pageNumber, pageBreaks and style (got ${other.join(', ')})`);
+      if (paragraphs.length !== 3) fail(sample.id,`headerFooter requires exactly 3 paragraphs (got ${paragraphs.length})`);
+      const text = position => pair.find(item => item.position === position).text;
+      Object.assign(variant,{headerSteps:[text('header')],headerPosition:1,headerSecond:{position:2,text:text('footer')},headerPages:doc.pageBreaks?3:1});
     } else if (doc.headerFooter) {
       used.add('document-header');
       if (paragraphs.length !== 3) fail(sample.id,`headerFooter requires exactly 3 paragraphs (got ${paragraphs.length})`);
@@ -752,6 +766,8 @@ function compileSample(sample) {
     if (doc.pageNumber) {
       used.add('document-page');
       variant.features.page = pageFeature(sample.id, doc.pageNumber, doc);
+      // CR-057: an inch distance is set last anyway, so setLast adds nothing to its Recipe.
+      if (doc.pageNumber.setLast && doc.pageNumber.marginInch === undefined) variant.pageNumberLast = true;
     }
     if (doc.typesetting) {
       used.add('document-typesetting');

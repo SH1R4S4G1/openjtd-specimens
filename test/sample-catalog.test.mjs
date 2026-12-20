@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { compileCatalog, validateCatalog, writeCompilation, loadCatalog } from '../src/sample-catalog.mjs';
 import { SAMPLE_SCHEMA } from '../src/sample-schema.mjs';
-import { assertSupportedSchema, validateSchema, oneOfDiscriminator, oneOfTypeSplit } from '../src/schema-validation.mjs';
+import { assertSupportedSchema, validateSchema, oneOfDiscriminator, oneOfTypeSplit, oneOfJsonTypes } from '../src/schema-validation.mjs';
 import { buildCapabilities } from '../src/sample-capabilities.mjs';
 import { expandExperiment } from '../src/experiment.mjs';
 import { compileSample } from '../src/adapters/macro.mjs';
@@ -304,12 +304,12 @@ test('schema errors give the value and the allowed range, and a pattern by its d
   assert.equal(validateCatalog(fixture()).ok,true);
 });
 
-test('every oneOf of the Sample Catalog schema has a discriminator (or splits by type, CR-023), so its errors keep their location',()=>{
+test('every oneOf of the Sample Catalog schema has a discriminator (or splits by type, CR-023 and CR-053), so its errors keep their location',()=>{
   const found=[];
   const walk=node=>{
     if(!node||typeof node!=='object')return;
     if(Array.isArray(node)){node.forEach(walk);return;}
-    if(node.oneOf){const key=oneOfDiscriminator(node.oneOf,SAMPLE_SCHEMA)??(oneOfTypeSplit(node.oneOf,SAMPLE_SCHEMA)&&{name:'(type)'});assert.ok(key,JSON.stringify(node).slice(0,120));found.push(key.name);}
+    if(node.oneOf){const key=oneOfDiscriminator(node.oneOf,SAMPLE_SCHEMA)??((oneOfTypeSplit(node.oneOf,SAMPLE_SCHEMA)||oneOfJsonTypes(node.oneOf,SAMPLE_SCHEMA))&&{name:'(type)'});assert.ok(key,JSON.stringify(node).slice(0,120));found.push(key.name);}
     Object.values(node).forEach(walk);
   };
   walk(SAMPLE_SCHEMA);

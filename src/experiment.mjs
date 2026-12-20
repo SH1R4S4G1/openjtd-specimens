@@ -1,7 +1,7 @@
 import { validateFootnote } from './footnotes.mjs';
 import { validateNamedStyle } from './named-styles.mjs';
 import { validateHeaderPages } from './header-pages.mjs';
-import { validateHeaderSteps, validateHeaderPosition } from './headers.mjs';
+import { validateHeaderSteps, validateHeaderPosition,validateHeaderSecond } from './headers.mjs';
 import { validateDocumentColumns, validateColumnRange,validateBreaks, COLUMN_BASE_FEATURES } from './document-columns.mjs';
 import { validateFrames } from './frames.mjs';
 import { validatePageStyles } from './page-styles.mjs';
@@ -39,7 +39,7 @@ const ROOT_FIELDS = new Set(['schemaVersion', 'name', 'text', 'defaults', 'style
 // applied to the baseline or to any sample, so no document style setter runs.
 export const STYLE_SOURCES = new Set(['new-document']);
 const NEW_DOCUMENT_SAMPLE_FIELDS = new Set(['id', 'settings', 'operations']);
-export const SAMPLE_FIELDS = new Set(['id', 'settings', 'layoutPriority', 'features', 'operations','keisenOperations','paragraphOperations','documentColumns','headerSteps','headerPosition','headerPages','namedStyle','footnote','frames','headerLayout','namedStyles','trailingParagraphs','columnBreaks','columnRange','layoutReadback','pageStyles','sheets']);
+export const SAMPLE_FIELDS = new Set(['id', 'settings', 'layoutPriority', 'features', 'operations','keisenOperations','paragraphOperations','documentColumns','headerSteps','headerPosition','headerPages','namedStyle','footnote','frames','headerLayout','namedStyles','trailingParagraphs','columnBreaks','columnRange','layoutReadback','pageStyles','sheets','pageNumberLast','headerSecond']);
 const LAYOUT_PRIORITIES = new Set(['preserve', 'counts', 'spacing']);
 const SWEEP_FIELDS = new Set(['field', 'values', 'includeBaseline']);
 const WINDOWS_RESERVED = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
@@ -200,6 +200,8 @@ export function validateExperiment(input, options = {}) {
       if(Object.hasOwn(sample,'namedStyle'))normalized.namedStyle=validateNamedStyle(sample.namedStyle,text);
       if(Object.hasOwn(sample,'headerPages')){if(!Object.hasOwn(sample,'headerSteps'))fail('headerPages','requires headerSteps');normalized.headerPages=validateHeaderPages(sample.headerPages);}
       if(Object.hasOwn(sample,'headerPosition')){if(!Object.hasOwn(sample,'headerSteps'))fail('headerPosition','requires headerSteps');normalized.headerPosition=validateHeaderPosition(sample.headerPosition);}
+      // CR-053: the other position (a header and a footer together), set once after the steps.
+      if(Object.hasOwn(sample,'headerSecond')){if(!Object.hasOwn(sample,'headerSteps'))fail('headerSecond','requires headerSteps');try{normalized.headerSecond=validateHeaderSecond(sample.headerSecond,normalized.headerPosition??1);}catch(error){fail(`${path}.headerSecond`,error.message);}}
       if(Object.hasOwn(sample,'headerSteps'))normalized.headerSteps=validateHeaderSteps(sample.headerSteps,text);
       if(Object.hasOwn(sample,'documentColumns'))normalized.documentColumns=validateDocumentColumns(sample.documentColumns,text);
       if(Object.hasOwn(sample,'columnRange'))normalized.columnRange=validateColumnRange(sample.columnRange,sample.documentColumns,text);
@@ -220,6 +222,8 @@ export function validateExperiment(input, options = {}) {
       if(Object.hasOwn(sample,'features')) {
         try {normalized.features=validateFeatures(sample.features);}catch(error){fail(`${path}.features`,error.message);}
       }
+      // CR-057: set the page number last of the document style, as an inch distance always is.
+      if(Object.hasOwn(sample,'pageNumberLast')){if(sample.pageNumberLast!==true)fail(`${path}.pageNumberLast`,'must be true');if(!normalized.features?.page)fail(`${path}.pageNumberLast`,'requires features.page');if(STRUCTURAL_FIELDS.some(key=>Object.hasOwn(sample,key)))fail(`${path}.pageNumberLast`,'is for plain document-style samples only');normalized.pageNumberLast=true;}
       if (Object.hasOwn(sample, 'layoutPriority')) {
         if (!LAYOUT_PRIORITIES.has(sample.layoutPriority)) {
           fail(`${path}.layoutPriority`, 'must be one of preserve, counts, spacing');
@@ -294,6 +298,7 @@ export function expandExperiment(input, options = {}) {
       if (Object.hasOwn(sample, 'layoutPriority')) expanded.layoutPriority = sample.layoutPriority;
       if (Object.hasOwn(sample, 'features')) expanded.features = sample.features;
       if (Object.hasOwn(sample, 'layoutReadback')) expanded.layoutReadback = sample.layoutReadback; // CR-019
+      if (Object.hasOwn(sample, 'pageNumberLast')) expanded.pageNumberLast = true; // CR-057
       if (Object.hasOwn(sample, 'trailingParagraphs')) expanded.trailingParagraphs = sample.trailingParagraphs; // CR-039
       samples.push(expanded);
     }
@@ -324,6 +329,7 @@ export function expandExperiment(input, options = {}) {
       if(validated.samples.some(s=>s.headerSteps!==undefined&&(s.headerPages??1)!==headerPages))fail('headerPages','all samples must use same page count');
       if(validated.samples.some(s=>s.headerSteps!==undefined&&(s.headerPosition??1)!==headerPosition))fail('headerPosition','all samples must use the same position');
       if(headerPages===3&&present.length>1)fail('headerPages','three-page header trials cannot combine with other elements');
+      if(validated.samples.some(s=>s.headerSecond!==undefined)&&present.length>1)fail('headerSecond','a header and a footer together cannot combine with other elements');
     }
     const styleKind=first('namedStyle')?.kind;
     for(const sample of samples){
@@ -340,7 +346,7 @@ export function expandExperiment(input, options = {}) {
       sample.layoutPriority=original?.layoutPriority??'counts';
       if(structural.includes('footnote'))sample.footnote=original?.footnote??(validated.samples.some(s=>s.footnote?.steps)?{steps:[]}:{text:null});
       if(structural.includes('namedStyle')){if(original?.namedStyle&&original.namedStyle.kind!==styleKind)fail('namedStyle','fixed features and one style kind required');sample.namedStyle=original?.namedStyle??{kind:styleKind,steps:[]};}
-      if(structural.includes('headerSteps'))Object.assign(sample,{headerSteps:original?.headerSteps??[],headerPosition,headerPages});
+      if(structural.includes('headerSteps'))Object.assign(sample,{headerSteps:original?.headerSteps??[],headerPosition,headerPages,...(original?.headerSecond?{headerSecond:original.headerSecond}:{})});
       if(structural.includes('documentColumns'))sample.documentColumns=original?.documentColumns??[];
       if(original?.columnRange)sample.columnRange=original.columnRange;
       if(original?.columnBreaks)sample.columnBreaks=original.columnBreaks;
