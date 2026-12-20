@@ -22,7 +22,10 @@ export async function runMacroExperiment(recipe,{outputRoot='runs',adapter=new M
       // settings (including font and margins) can cause coupled layout changes.
       const explicit=recipe.samples?.find(item=>item.id===spec.id)?.settings??{};
       // A styleSource recipe has no defaults, so its baseline requests nothing.
-      const fields=spec.id==='baseline'?STYLE_FIELDS.filter(k=>Object.hasOwn(spec.settings,k)):STYLE_FIELDS.filter(k=>spec.changedFields.includes(k)||Object.hasOwn(explicit,k));
+      // CR-052: an inch page number distance turns the margins into inch, so every margin is asserted
+      // (compared in inch) even when the sample keeps the baseline's.
+      const inchMargins=spec.features?.page?.marginUnit===2;
+      const fields=spec.id==='baseline'?STYLE_FIELDS.filter(k=>Object.hasOwn(spec.settings,k)):STYLE_FIELDS.filter(k=>spec.changedFields.includes(k)||Object.hasOwn(explicit,k)||(inchMargins&&k.startsWith('margin')&&Object.hasOwn(spec.settings,k)));
       const settings=Object.fromEntries(fields.map(k=>[k,spec.settings[k]]));
       // Range readback walks every character once per stage (about 4.5ms per character on
       // 2026-10-14 hardware); allow 10ms per character and stage, never below the 120s default.

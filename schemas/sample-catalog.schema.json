@@ -2522,14 +2522,35 @@
             "bottom-right",
             "top-left",
             "top-center",
-            "top-right"
-          ]
+            "top-right",
+            "left-top",
+            "left-middle",
+            "left-bottom",
+            "right-top",
+            "right-middle",
+            "right-bottom"
+          ],
+          "description": "Without verticalKanji: none and the six top and bottom positions (codes 0-6). Since 0.60.0 (CR-051), with verticalKanji true: none and the six left and right positions left-top, left-middle, left-bottom, right-top, right-middle, right-bottom (the same codes 1-6, which mean these positions when 縦書き時漢数字 is on). A position of the other set is refused before a run."
+        },
+        "verticalKanji": {
+          "type": "boolean",
+          "description": "Since 0.60.0 (CR-051): 縦書き時漢数字. true (1) prints the number in kanji, digit by digit (12 as 一二); it needs writingMode vertical, as Ichitaro refuses it in horizontal writing, and a left or right position. false passes 0. Either value sets the writing mode before the page number and is read back; omitted, the argument is not passed, as before."
+        },
+        "distribution": {
+          "type": "boolean",
+          "description": "Since 0.60.0 (CR-051): ページ振り分け. true (1) mirrors the position left and right on even pages; false passes 0. Read back before save and after reopen; omitted, the argument is not passed."
         },
         "marginMm": {
           "type": "number",
           "minimum": 0,
           "maximum": 50,
-          "description": "Distance between the page number and the paper edge in whole mm. Since 0.59.0 (CR-050) a decimal is refused before a run: GetDocumentStylePage gives the distance in whole mm (12.5 reads back as 13), so it could never be verified."
+          "description": "Distance between the page number and the paper edge in whole mm. Since 0.59.0 (CR-050) a decimal is refused before a run: GetDocumentStylePage gives the distance in whole mm (12.5 reads back as 13), so it could never be verified. Not with marginInch."
+        },
+        "marginInch": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1.96,
+          "description": "Since 0.60.0 (CR-052): the distance in inch (ページマージン単位 2), in steps of 0.01 inch, which read back as given; other values are refused before a run. The unit is one setting for six document-style distances, so the document margins and the other distances then read back in inch too: the page number is set last, after the margins, all four margins are compared in inch (whole mm to the nearest 0.01 inch) and all six units must read 2. A text document (kind text) only, without columnFormat and with whole-mm margins. Not with marginMm."
         },
         "start": {
           "type": "integer",

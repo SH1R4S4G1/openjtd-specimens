@@ -37,8 +37,9 @@ const readJson = async file => JSON.parse(await fs.readFile(file, 'utf8'));
 // per-character arrays that the manifest keeps as evidence.
 function documentState(observed) {
   if (!observed) return null;
-  const { settings, spacingUnit, marginUnit, orientation, priority, features } = observed;
-  return { settings, spacingUnit, marginUnit, orientation, priority, features };
+  const { settings, spacingUnit, marginUnit, orientation, priority, features, style } = observed;
+  // style: document-style values read for some samples only (CR-051 縦組脚注マーク表示, CR-052 units).
+  return { settings, spacingUnit, marginUnit, orientation, priority, features, ...(style ? { style } : {}) };
 }
 
 async function sampleRecord(runDir, sampleId) {

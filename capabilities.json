@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "sampleCatalogSchemaVersion": 1,
   "pdfCatalogSchemaVersion": 1,
-  "applicationVersion": "0.59.0",
+  "applicationVersion": "0.60.0",
   "capabilities": [
     {
       "id": "plain-text",
@@ -259,10 +259,10 @@
       "id": "document-page",
       "status": "implemented",
       "requestSupported": true,
-      "description": "文書スタイルのページ番号（位置・余白・開始番号・飾り）",
+      "description": "文書スタイルのページ番号（位置・余白・開始番号・飾り・振り分け・縦書き時漢数字）",
       "parametersSchema": "schemas/sample-catalog.schema.json#/$defs/pageNumber",
       "limitations": [
-        "Document-style page number settings read back by GetDocumentStylePage before save and after reopen: position (none, bottom/top left/center/right), margin in whole mm, start number, decoration string. GetDocumentStylePage gives the margin in whole mm (12.5 reads back as 13), so pageNumber.marginMm takes whole numbers only and a decimal is refused before a run (CR-050). The printed page number text and how the decoration string is rendered have no getter and are not verified. Ichitaro default is bottom-center, 18mm, start 1, decoration \"- ? -\". Vertical-writing kanji numbers and distribution are not public."
+        "Document-style page number settings read back by GetDocumentStylePage before save and after reopen: position (none, bottom/top left/center/right), margin in whole mm, start number, decoration string. GetDocumentStylePage gives the margin in whole mm (12.5 reads back as 13), so pageNumber.marginMm takes whole numbers only and a decimal is refused before a run (CR-050). The printed page number text and how the decoration string is rendered have no getter and are not verified. Ichitaro default is bottom-center, 18mm, start 1, decoration \"- ? -\". Since 0.60.0 (CR-051): verticalKanji (縦書き時漢数字, needs writingMode vertical; Ichitaro refuses it in horizontal writing) with the left and right positions left-top, left-middle, left-bottom, right-top, right-middle, right-bottom (the codes 1-6 mean these with kanji on), and distribution (ページ振り分け, accepted with every position; at the centre positions it does not change the print); both are read back. A top or bottom position with verticalKanji true, a left or right position without it, and verticalKanji true in horizontal writing are refused before a run, as a refused call makes the same Ichitaro unreliable. A sample that states verticalKanji sets the writing mode before the page number and also reads 縦組脚注マーク表示 of GetDocumentStyleFootnote, which turned from 0 to 1 with kanji on. Observed in PDFs, not verified: kanji numbers print digit by digit (12 as 一二, 105 as 一〇五), and the decoration string is stored but not printed with kanji. Since 0.60.0 (CR-052): marginInch, the distance in inch in steps of 0.01 (0 to 1.96; other values would not read back as given and are refused). The unit is one setting for six document-style distances (page number, margins, page decoration, column gap, footnote, and the 区切りマージン of DocumentStyleRoman), so the page number is set last, all four margins are compared in inch (whole mm to the nearest 0.01 inch, matched by Ichitaro for 0 to 100 mm) and all six units must read 2. Text documents only, without columnFormat and with whole-mm margins."
       ]
     },
     {

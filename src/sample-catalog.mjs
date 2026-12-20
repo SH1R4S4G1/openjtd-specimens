@@ -70,16 +70,48 @@ function columnFeature(format) {
 }
 
 const PAGE_POSITIONS = {none:0,'bottom-left':1,'bottom-center':2,'bottom-right':3,'top-left':4,'top-center':5,'top-right':6};
+// CR-051: with 縦書き時漢数字 on, the same codes 1-6 mean the left and right positions (help t26m8o11, and the PDFs of
+// tmp/pn-probe probe K).
+const KANJI_POSITIONS = {none:0,'left-top':1,'left-middle':2,'left-bottom':3,'right-top':4,'right-middle':5,'right-bottom':6};
 // The document font (DocumentStyleFont). CR-044 (0.53.0): the vertical and horizontal scale (縦拡大率, 横拡大率, %).
 // CR-045 (0.54.0): the western font, a font name or 10 (the Japanese font).
 const fontFeature = font => ({...(font.name ? {japaneseName:font.name} : {}),...(font.westernName !== undefined ? {westernName:font.westernName} : {}),...(font.sizePt !== undefined ? {size:font.sizePt,sizeUnit:3} : {}),
   ...(font.scaleYPercent !== undefined ? {scaleY:font.scaleYPercent} : {}),...(font.scaleXPercent !== undefined ? {scaleX:font.scaleXPercent} : {})});
 // CR-050: GetDocumentStylePage gives the page number distance in whole mm (12.49 -> 12, 12.5 -> 13), and in inch
 // (unit 2, which also turns the document margins into inch) in steps of 0.01 inch, so a decimal distance can never read back.
-function pageFeature(id, pageNumber) {
-  if (pageNumber.marginMm !== undefined) refuseRounded(id, 'document.pageNumber.marginMm', pageNumber.marginMm, 1, 'mm', 'GetDocumentStylePage gives the page number distance in whole mm');
-  return {position:PAGE_POSITIONS[pageNumber.position],...(pageNumber.marginMm!==undefined?{margin:pageNumber.marginMm,marginUnit:1}:{}),
+// CR-051: 縦書き時漢数字 (verticalKanji) is refused by Ichitaro in horizontal writing and the position codes change their
+// meaning with it, so each set of position names goes with its own state of the switch; a sample that states the switch
+// sets the writing mode before the page number (src/adapters/macro.mjs). A refused call makes the same Ichitaro unreliable
+// for the next ones, so every combination Ichitaro refuses is refused here first.
+// CR-052: marginInch, in steps of 0.01 inch. Ichitaro keeps the distance in 0.01 mm, cut down (tmp/pn-probe, the page
+// number record of the JTD: 0.005 inch is kept as 0.12 mm, 0.125 inch as 3.17 mm), and reads it back in inch to the nearest
+// 0.01, so a multiple of 0.01 inch reads back as given and nothing else does.
+function pageFeature(id, pageNumber, doc) {
+  const where = 'document.pageNumber', kanji = pageNumber.verticalKanji === true, vertical = doc.writingMode === 'vertical';
+  if (kanji && !vertical) fail(id, `${where}.verticalKanji: true needs writingMode vertical (Ichitaro refuses 縦書き時漢数字 in horizontal writing)`);
+  if (kanji && !Object.hasOwn(KANJI_POSITIONS, pageNumber.position)) fail(id, `${where}.position: ${pageNumber.position} is a top or bottom position; with verticalKanji true give none, left-top, left-middle, left-bottom, right-top, right-middle or right-bottom`);
+  if (!kanji && !Object.hasOwn(PAGE_POSITIONS, pageNumber.position)) fail(id, `${where}.position: ${pageNumber.position} needs verticalKanji true (without it the codes 1-6 mean the top and bottom positions)`);
+  if (pageNumber.marginMm !== undefined && pageNumber.marginInch !== undefined) fail(id, `${where}: give marginMm or marginInch, not both`);
+  if (pageNumber.marginMm !== undefined) refuseRounded(id, `${where}.marginMm`, pageNumber.marginMm, 1, 'mm', 'GetDocumentStylePage gives the page number distance in whole mm');
+  if (pageNumber.marginInch !== undefined) inchDistance(id, pageNumber.marginInch, doc);
+  const margin = pageNumber.marginMm !== undefined ? {margin:pageNumber.marginMm,marginUnit:1} : pageNumber.marginInch !== undefined ? {margin:pageNumber.marginInch,marginUnit:2} : {};
+  return {position:(kanji ? KANJI_POSITIONS : PAGE_POSITIONS)[pageNumber.position],...margin,
+    ...(pageNumber.distribution!==undefined?{distribution:Number(pageNumber.distribution)}:{}),...(pageNumber.verticalKanji!==undefined?{kanji:Number(kanji)}:{}),
     ...(pageNumber.start!==undefined?{start:pageNumber.start}:{}),...(pageNumber.decoration!==undefined?{decoration:pageNumber.decoration}:{})};
+}
+// CR-052: the page number unit is one setting for six document-style distances (page number, margins, page decoration,
+// column gap, footnote, and the 区切りマージン of DocumentStyleRoman), so an inch page number turns them all into inch. The margins are compared in inch; a document
+// whose other distances are set in mm, or whose readback has not been checked in inch, is refused.
+function inchDistance(id, value, doc) {
+  const where = 'document.pageNumber.marginInch', hundredths = value * 100;
+  if (Math.abs(hundredths - Math.round(hundredths)) > 1e-9) {
+    const read = Math.round(Math.floor(value * 2540 + 1e-9) / 25.4) / 100;
+    fail(id, `${where}: ${value} inch would read back as ${read} (GetDocumentStylePage gives inch in steps of 0.01); give steps of 0.01`);
+  }
+  if (doc.kind !== 'text') fail(id, `${where}: only a text document (kind text) takes an inch distance; the unit turns every document-style distance into inch, and the readback of the other document kinds has not been checked in inch`);
+  if (doc.columnFormat) fail(id, `${where}: cannot combine with columnFormat (its column gap is set in mm, and the unit is one setting for both)`);
+  for (const key of ['marginTop','marginBottom','marginLeft','marginRight']) if (doc.style?.[key] !== undefined && !Number.isInteger(doc.style[key]))
+    fail(id, `${where}: document.style.${key} ${doc.style[key]} mm cannot be compared in inch; give whole mm with an inch page number distance`);
 }
 // APP-11. Dependencies observed on Ichitaro 2026: kinsoku off forces the
 // three dependent switches off; hanging on and bracketOverlap off are rejected
@@ -312,7 +344,7 @@ function compileSample(sample) {
     if (doc.pageBreaks && elements.length > 1) fail(sample.id,'pageBreaks (three pages) cannot combine with other elements');
     if (doc.font || doc.page || doc.columnFormat || doc.pageNumber || doc.typesetting) {
       variant.features = {};
-      if (doc.pageNumber) { used.add('document-page'); variant.features.page = pageFeature(sample.id, doc.pageNumber); }
+      if (doc.pageNumber) { used.add('document-page'); variant.features.page = pageFeature(sample.id, doc.pageNumber, doc); }
       if (doc.typesetting) { used.add('document-typesetting'); variant.features.typesetting = typesettingFeature(sample.id, doc.typesetting); }
       if (doc.columnFormat) { used.add('document-columns'); variant.features.columns = columnFeature(doc.columnFormat); }
       if (doc.font) { used.add('document-font'); variant.features.font = fontFeature(doc.font); }
@@ -719,7 +751,7 @@ function compileSample(sample) {
     }
     if (doc.pageNumber) {
       used.add('document-page');
-      variant.features.page = pageFeature(sample.id, doc.pageNumber);
+      variant.features.page = pageFeature(sample.id, doc.pageNumber, doc);
     }
     if (doc.typesetting) {
       used.add('document-typesetting');

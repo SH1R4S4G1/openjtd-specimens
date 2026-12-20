@@ -2157,21 +2157,24 @@
       "status": "public",
       "definition": "pageNumber",
       "field": "position",
-      "note": "none→0、bottom-left→1、bottom-center→2、bottom-right→3、top-left→4、top-center→5、top-right→6"
+      "note": "none→0、bottom-left→1、bottom-center→2、bottom-right→3、top-left→4、top-center→5、top-right→6。verticalKanji のとき left-top→1、left-middle→2、left-bottom→3、right-top→4、right-middle→5、right-bottom→6"
     },
     {
       "capability": "document-page",
       "parameter": "margin",
       "status": "public",
       "definition": "pageNumber",
-      "field": "marginMm",
-      "note": "対応する最終属性を指定"
+      "field": [
+        "marginMm",
+        "marginInch"
+      ],
+      "note": "marginMm は整数の mm、marginInch は 0.01 インチの倍数（CR-052）"
     },
     {
       "capability": "document-page",
       "parameter": "marginUnit",
       "status": "fixed",
-      "note": "mm（1）に固定"
+      "note": "mm（1）。marginInch のときインチ（2）。単位は文書スタイルの6つの距離で共通"
     },
     {
       "capability": "document-page",
@@ -2179,19 +2182,23 @@
       "status": "public",
       "definition": "pageNumber",
       "field": "decoration",
-      "note": "保存される文字列。印字結果は未検証"
+      "note": "保存される文字列。印字結果は未検証（縦書き時漢数字では印刷されない）"
     },
     {
       "capability": "document-page",
       "parameter": "distribution",
-      "status": "internal-only",
-      "note": "ページ振り分けは未公開"
+      "status": "public",
+      "definition": "pageNumber",
+      "field": "distribution",
+      "note": "true→1、false→0（CR-051）"
     },
     {
       "capability": "document-page",
       "parameter": "kanji",
-      "status": "internal-only",
-      "note": "縦書き時の漢数字は未公開"
+      "status": "public",
+      "definition": "pageNumber",
+      "field": "verticalKanji",
+      "note": "true→1、false→0。縦組の文書だけ。位置は left-top〜right-bottom（CR-051）"
     },
     {
       "capability": "document-page",
