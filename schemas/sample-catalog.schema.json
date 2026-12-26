@@ -2604,6 +2604,13 @@
         "setLast": {
           "const": true,
           "description": "Since 0.61.0 (CR-057): set the page number last of the document style, after the writing direction and the margins and character/line counts, the order an inch sample (marginInch) always uses. It changes only the order of the commands, not a value of the document: a sample with it differs from the same inch sample only in the unit argument, and all four margins are then asserted in whole mm and all six distance units must read mm (1), as an inch sample asserts them in inch. Text documents only, without columnFormat. With marginInch it changes nothing (the page number is already last); without setLast the order is as before."
+        },
+        "unitOnly": {
+          "enum": [
+            "inch",
+            "inch-by-margins"
+          ],
+          "description": "Since 0.62.0 (CR-058): turn the distance unit to inch without giving a distance. inch uses the page number command (DocumentStylePage(,,2)), inch-by-margins the margin command (DocumentStyleMargin(,,,,2)); each runs last of the document style, after the margins, and the page number itself is set in its usual place. The unit is one setting for six document-style distances, so both ways gave the same saved document styles and differ only in the command. The page number distance must read as the baseline document's mm distance converted to inch (18 mm as 0.71), the four margins as their mm values converted to inch (to the nearest 0.01) and all six units as 2, before save and after reopen. The mm margins of document.style may be given with it: they are set and checked in mm first and then compared in inch, so they must be whole mm. A text document (kind text) only, without columnFormat. Not with marginMm, marginInch or setLast."
         }
       },
       "required": [

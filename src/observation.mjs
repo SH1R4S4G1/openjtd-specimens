@@ -110,7 +110,7 @@ function proposals(metadata,samples,associations,reference){
     // Repeat the actual compared condition, including its table and cell edits.
     // Empty operations would silently replace a table control with a blank page.
     const source=id=>(recipe.samples??[]).find(s=>s.id===id);
-    const copy=s=>Object.fromEntries(['settings','features','layoutPriority','keisenOperations','paragraphOperations','documentColumns','headerSteps','headerPosition','headerPages','headerSecond','namedStyle','footnote'].filter(k=>s[k]!==undefined&&!((s.footnote!==undefined||s.namedStyle!==undefined||s.documentColumns!==undefined||s.headerSteps!==undefined)&&['features','layoutPriority'].includes(k))).map(k=>[k,structuredClone(s[k])]));
+    const copy=s=>Object.fromEntries(['settings','features','layoutPriority','pageNumberLast','pageNumberUnitOnly','keisenOperations','paragraphOperations','documentColumns','headerSteps','headerPosition','headerPages','headerSecond','namedStyle','footnote'].filter(k=>s[k]!==undefined&&!((s.footnote!==undefined||s.namedStyle!==undefined||s.documentColumns!==undefined||s.headerSteps!==undefined)&&['features','layoutPriority'].includes(k))).map(k=>[k,structuredClone(s[k])]));
     const base=source(reference.id);if(!base)return {recipe:null,reasons:['Reference recipe unavailable.']};
     const proposed=[1,2].map(n=>({id:`control-${n}`,...copy(base)}));
     const reasons=[{sampleIds:['control-1','control-2'],sourceSample:reference.id,reason:'Repeat the actual reference settings and ruled-line operations, including table/cell or paragraph scope.'}];

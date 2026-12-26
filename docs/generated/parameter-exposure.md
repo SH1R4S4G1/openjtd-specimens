@@ -304,12 +304,13 @@ publicは外部の意味ベースの指定へ対応、fixedはコンパイラが
 | document-layout | orientation | public | [textDocument.writingMode](../../schemas/sample-catalog.schema.json#/$defs/textDocument) | horizontal→1、vertical→2。0.42.0 から縦書きでも複数段落と範囲注釈（CR-035、2000 字まで）、0.43.0 から罫線表も縦書きに（CR-034、keisen-table の writingMode） |
 | document-page | position | public | [pageNumber.position](../../schemas/sample-catalog.schema.json#/$defs/pageNumber) | none→0、bottom-left→1、bottom-center→2、bottom-right→3、top-left→4、top-center→5、top-right→6。verticalKanji のとき left-top→1、left-middle→2、left-bottom→3、right-top→4、right-middle→5、right-bottom→6 |
 | document-page | margin | public | [pageNumber.marginMm, pageNumber.marginInch](../../schemas/sample-catalog.schema.json#/$defs/pageNumber) | marginMm は整数の mm、marginInch は 0.01 インチの倍数（CR-052） |
-| document-page | marginUnit | fixed | — | mm（1）。marginInch のときインチ（2）。単位は文書スタイルの6つの距離で共通 |
+| document-page | marginUnit | fixed | — | mm（1）。marginInch と unitOnly のときインチ（2）。単位は文書スタイルの6つの距離で共通 |
 | document-page | decoration | public | [pageNumber.decoration](../../schemas/sample-catalog.schema.json#/$defs/pageNumber) | 保存される文字列。印字結果は未検証（縦書き時漢数字では印刷されない） |
 | document-page | distribution | public | [pageNumber.distribution](../../schemas/sample-catalog.schema.json#/$defs/pageNumber) | true→1、false→0（CR-051） |
 | document-page | kanji | public | [pageNumber.verticalKanji](../../schemas/sample-catalog.schema.json#/$defs/pageNumber) | true→1、false→0。縦組の文書だけ。位置は left-top〜right-bottom（CR-051） |
 | document-page | start | public | [pageNumber.start](../../schemas/sample-catalog.schema.json#/$defs/pageNumber) | 対応する最終属性を指定 |
 | document-page | pageNumberLast | public | [pageNumber.setLast](../../schemas/sample-catalog.schema.json#/$defs/pageNumber) | true→ページ番号を文書スタイルの最後に設定（インチの試料と同じ順番）。命令の順番だけを変える（CR-057） |
+| document-page | pageNumberUnitOnly | public | [pageNumber.unitOnly](../../schemas/sample-catalog.schema.json#/$defs/pageNumber) | 距離を渡さずに単位だけをインチにする。inch→DocumentStylePage(,,2)、inch-by-margins→DocumentStyleMargin(,,,,2)。文書スタイルの最後（CR-058） |
 | document-typesetting | justification | public | [typesetting.justification](../../schemas/sample-catalog.schema.json#/$defs/typesetting) | true→1（必ず行末まで揃える）、false→0。2は一太郎が拒否 |
 | document-typesetting | wordWrap | internal-only | — | ワードラップ・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較） |
 | document-typesetting | hyphenation | internal-only | — | ワードラップ・ベース位置等の体裁は未公開（全項目を保存前後で記録・比較） |

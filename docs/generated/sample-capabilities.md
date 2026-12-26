@@ -4,7 +4,7 @@
 
 直接編集禁止。コード上の能力定義・公開バインディングと正式JSON Schemaから生成します。更新: `node scripts/generate-capabilities.mjs`。
 
-Application: <code>0.61.0</code> / Catalog schema: <code>1</code>
+Application: <code>0.62.0</code> / Catalog schema: <code>1</code>
 
 [概念・書き方・検証](../sample-request-spec.md) / [機械一覧](../../capabilities.json) / [正式Schema](../../schemas/sample-catalog.schema.json) / [内部パラメータの公開対応表](parameter-exposure.md)
 
@@ -35,7 +35,7 @@ statusは内部の実装状態、requestSupportedは外部要求APIへの公開�
 | <code>document-columns-body</code> | 文書全体の横書き2段・3段組 | implemented | true | <code>paragraphs</code> |
 | <code>paragraph-attribute</code> | 段落の文字揃え・字下げ・段落間・改行幅・ベース位置 | implemented | true | <code>paragraphs</code> |
 | <code>document-columns</code> | 文書スタイルの段組書式（共通段間・段間罫線・2段組／3段組の段間と字数） | implemented | true | <code>text</code>, <code>paragraphs</code> |
-| <code>document-page</code> | 文書スタイルのページ番号（位置・余白・開始番号・飾り・振り分け・縦書き時漢数字） | implemented | true | <code>text</code>, <code>paragraphs</code> |
+| <code>document-page</code> | 文書スタイルのページ番号（位置・余白・開始番号・飾り・振り分け・縦書き時漢数字・距離の単位） | implemented | true | <code>text</code>, <code>paragraphs</code> |
 | <code>document-typesetting</code> | 文書スタイルの禁則・ジャスティフィケーション・ぶら下げ・追い込み・括弧類の重なり・和欧文間スペース | implemented | true | <code>text</code>, <code>paragraphs</code> |
 | <code>document-paper</code> | 単票の用紙サイズ（A3/A4/A5/B4/B5）と向き | implemented | true | <code>text</code>, <code>paragraphs</code> |
 | <code>document-style-source</code> | 一太郎の新規文書の文書スタイルをそのまま使う（設定しない） | implemented | true | <code>text</code> |
@@ -240,6 +240,7 @@ document kind: <code>text</code> / 指定場所: <code>document</code>
 | <code>pageNumber.start</code> | integer | 任意（親指定時） | — | <code>minimum=-9</code><br><code>maximum=10000</code> | — |
 | <code>pageNumber.decoration</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=17</code><br><code>pattern="^(?:[ -~]&#124;\\u3000&#124;[^\\s\\p{Z}\\p{C}\\p{M}\\u{10000}-\\u{10FFFF}])+$(?![\\s\\S])"</code> | — |
 | <code>pageNumber.setLast</code> | boolean | 任意（親指定時） | <code>true</code> | — | — |
+| <code>pageNumber.unitOnly</code> | string | 任意（親指定時） | <code>"inch"</code>, <code>"inch-by-margins"</code> | — | — |
 | <code>typesetting</code> | object | 任意（親指定時） | — | <code>minProperties=1</code><br><code>additionalProperties=false</code> | — |
 | <code>typesetting.justification</code> | boolean | 任意（親指定時） | — | — | — |
 | <code>typesetting.kinsoku</code> | boolean | 任意（親指定時） | — | — | — |
@@ -824,7 +825,7 @@ document kind: <code>paragraphs</code> / 指定場所: <code>document.columnForm
 
 ## document-page
 
-文書スタイルのページ番号（位置・余白・開始番号・飾り・振り分け・縦書き時漢数字）
+文書スタイルのページ番号（位置・余白・開始番号・飾り・振り分け・縦書き時漢数字・距離の単位）
 
 status: <code>implemented</code> / requestSupported: <code>true</code>
 
@@ -845,10 +846,12 @@ document kind: <code>paragraphs</code> / 指定場所: <code>document.pageNumber
 | <code>start</code> | integer | 任意（親指定時） | — | <code>minimum=-9</code><br><code>maximum=10000</code> | — |
 | <code>decoration</code> | string | 任意（親指定時） | — | <code>minLength=1</code><br><code>maxLength=17</code><br><code>pattern="^(?:[ -~]&#124;\\u3000&#124;[^\\s\\p{Z}\\p{C}\\p{M}\\u{10000}-\\u{10FFFF}])+$(?![\\s\\S])"</code> | — |
 | <code>setLast</code> | boolean | 任意（親指定時） | <code>true</code> | — | — |
+| <code>unitOnly</code> | string | 任意（親指定時） | <code>"inch"</code>, <code>"inch-by-margins"</code> | — | — |
 
 制限:
 
 - Document-style page number settings read back by GetDocumentStylePage before save and after reopen: position (none, bottom/top left/center/right), margin in whole mm, start number, decoration string. GetDocumentStylePage gives the margin in whole mm (12.5 reads back as 13), so pageNumber.marginMm takes whole numbers only and a decimal is refused before a run (CR-050). The printed page number text and how the decoration string is rendered have no getter and are not verified. Ichitaro default is bottom-center, 18mm, start 1, decoration "- ? -". Since 0.60.0 (CR-051): verticalKanji (縦書き時漢数字, needs writingMode vertical; Ichitaro refuses it in horizontal writing) with the left and right positions left-top, left-middle, left-bottom, right-top, right-middle, right-bottom (the codes 1-6 mean these with kanji on), and distribution (ページ振り分け, accepted with every position; at the centre positions it does not change the print); both are read back. A top or bottom position with verticalKanji true, a left or right position without it, and verticalKanji true in horizontal writing are refused before a run, as a refused call makes the same Ichitaro unreliable. A sample that states verticalKanji sets the writing mode before the page number and also reads 縦組脚注マーク表示 of GetDocumentStyleFootnote, which turned from 0 to 1 with kanji on. Observed in PDFs, not verified: kanji numbers print digit by digit (12 as 一二, 105 as 一〇五), and the decoration string is stored but not printed with kanji. Since 0.60.0 (CR-052): marginInch, the distance in inch in steps of 0.01 (0 to 1.96; other values would not read back as given and are refused). The unit is one setting for six document-style distances (page number, margins, page decoration, column gap, footnote, and the 区切りマージン of DocumentStyleRoman), so the page number is set last, all four margins are compared in inch (whole mm to the nearest 0.01 inch, matched by Ichitaro for 0 to 100 mm) and all six units must read 2. Text documents only, without columnFormat and with whole-mm margins. Since 0.61.0 (CR-054): the decoration may hold full-width characters (BMP, no control, format, private-use, unassigned, combining or space characters other than U+3000), up to 17 characters; GetDocumentStylePage returns them as given. Ichitaro ignores a decoration of 18 or more characters without an error, full-width or ASCII alike, so it is refused before a run. Observed in PDFs, not verified: a half-width ? was printed as the number and a full-width ？ was printed as it is.
+- Since 0.62.0 (CR-058): unitOnly turns the distance unit to inch without giving a distance, last of the document style: inch by the page number command, inch-by-margins by the margin command. Both saved the same document styles; it says how the unit was turned, not a different final state. The page number distance must read as the baseline distance in inch (18 mm as 0.71), the four margins as their mm values in inch, and all six units 2, before save and after reopen. Not with marginMm, marginInch or setLast; text documents only, without columnFormat and with whole-mm margins (given in mm by document.style, set and checked in mm before the unit is turned). Turning the unit back to mm is not offered: the result is the same document as one without unitOnly.
 
 ## document-typesetting
 

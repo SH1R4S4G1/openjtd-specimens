@@ -39,7 +39,8 @@ const ROOT_FIELDS = new Set(['schemaVersion', 'name', 'text', 'defaults', 'style
 // applied to the baseline or to any sample, so no document style setter runs.
 export const STYLE_SOURCES = new Set(['new-document']);
 const NEW_DOCUMENT_SAMPLE_FIELDS = new Set(['id', 'settings', 'operations']);
-export const SAMPLE_FIELDS = new Set(['id', 'settings', 'layoutPriority', 'features', 'operations','keisenOperations','paragraphOperations','documentColumns','headerSteps','headerPosition','headerPages','namedStyle','footnote','frames','headerLayout','namedStyles','trailingParagraphs','columnBreaks','columnRange','layoutReadback','pageStyles','sheets','pageNumberLast','headerSecond']);
+export const SAMPLE_FIELDS = new Set(['id', 'settings', 'layoutPriority', 'features', 'operations','keisenOperations','paragraphOperations','documentColumns','headerSteps','headerPosition','headerPages','namedStyle','footnote','frames','headerLayout','namedStyles','trailingParagraphs','columnBreaks','columnRange','layoutReadback','pageStyles','sheets','pageNumberLast','pageNumberUnitOnly','headerSecond']);
+export const UNIT_ONLY_VALUES = Object.freeze(['inch', 'inch-by-margins']); // CR-058
 const LAYOUT_PRIORITIES = new Set(['preserve', 'counts', 'spacing']);
 const SWEEP_FIELDS = new Set(['field', 'values', 'includeBaseline']);
 const WINDOWS_RESERVED = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
@@ -224,6 +225,14 @@ export function validateExperiment(input, options = {}) {
       }
       // CR-057: set the page number last of the document style, as an inch distance always is.
       if(Object.hasOwn(sample,'pageNumberLast')){if(sample.pageNumberLast!==true)fail(`${path}.pageNumberLast`,'must be true');if(!normalized.features?.page)fail(`${path}.pageNumberLast`,'requires features.page');if(STRUCTURAL_FIELDS.some(key=>Object.hasOwn(sample,key)))fail(`${path}.pageNumberLast`,'is for plain document-style samples only');normalized.pageNumberLast=true;}
+      // CR-058: turn the one distance unit to inch by a command that gives no distance (two ways, src/adapters/macro.mjs).
+      if(Object.hasOwn(sample,'pageNumberUnitOnly')){
+        if(!UNIT_ONLY_VALUES.includes(sample.pageNumberUnitOnly))fail(`${path}.pageNumberUnitOnly`,'must be one of '+UNIT_ONLY_VALUES.join(', '));
+        if(!normalized.features?.page)fail(`${path}.pageNumberUnitOnly`,'requires features.page');
+        if(['margin','marginUnit'].some(key=>Object.hasOwn(normalized.features.page,key))||Object.hasOwn(sample,'pageNumberLast'))fail(`${path}.pageNumberUnitOnly`,'cannot combine with features.page.margin, features.page.marginUnit or pageNumberLast');
+        if(STRUCTURAL_FIELDS.some(key=>Object.hasOwn(sample,key)))fail(`${path}.pageNumberUnitOnly`,'is for plain document-style samples only');
+        normalized.pageNumberUnitOnly=sample.pageNumberUnitOnly;
+      }
       if (Object.hasOwn(sample, 'layoutPriority')) {
         if (!LAYOUT_PRIORITIES.has(sample.layoutPriority)) {
           fail(`${path}.layoutPriority`, 'must be one of preserve, counts, spacing');
@@ -299,6 +308,7 @@ export function expandExperiment(input, options = {}) {
       if (Object.hasOwn(sample, 'features')) expanded.features = sample.features;
       if (Object.hasOwn(sample, 'layoutReadback')) expanded.layoutReadback = sample.layoutReadback; // CR-019
       if (Object.hasOwn(sample, 'pageNumberLast')) expanded.pageNumberLast = true; // CR-057
+      if (Object.hasOwn(sample, 'pageNumberUnitOnly')) expanded.pageNumberUnitOnly = sample.pageNumberUnitOnly; // CR-058
       if (Object.hasOwn(sample, 'trailingParagraphs')) expanded.trailingParagraphs = sample.trailingParagraphs; // CR-039
       samples.push(expanded);
     }

@@ -2182,7 +2182,7 @@
       "capability": "document-page",
       "parameter": "marginUnit",
       "status": "fixed",
-      "note": "mm（1）。marginInch のときインチ（2）。単位は文書スタイルの6つの距離で共通"
+      "note": "mm（1）。marginInch と unitOnly のときインチ（2）。単位は文書スタイルの6つの距離で共通"
     },
     {
       "capability": "document-page",
@@ -2223,6 +2223,14 @@
       "definition": "pageNumber",
       "field": "setLast",
       "note": "true→ページ番号を文書スタイルの最後に設定（インチの試料と同じ順番）。命令の順番だけを変える（CR-057）"
+    },
+    {
+      "capability": "document-page",
+      "parameter": "pageNumberUnitOnly",
+      "status": "public",
+      "definition": "pageNumber",
+      "field": "unitOnly",
+      "note": "距離を渡さずに単位だけをインチにする。inch→DocumentStylePage(,,2)、inch-by-margins→DocumentStyleMargin(,,,,2)。文書スタイルの最後（CR-058）"
     },
     {
       "capability": "document-typesetting",

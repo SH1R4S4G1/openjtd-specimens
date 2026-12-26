@@ -91,6 +91,10 @@ function pageFeature(id, pageNumber, doc) {
   if (kanji && !vertical) fail(id, `${where}.verticalKanji: true needs writingMode vertical (Ichitaro refuses 縦書き時漢数字 in horizontal writing)`);
   if (kanji && !Object.hasOwn(KANJI_POSITIONS, pageNumber.position)) fail(id, `${where}.position: ${pageNumber.position} is a top or bottom position; with verticalKanji true give none, left-top, left-middle, left-bottom, right-top, right-middle or right-bottom`);
   if (!kanji && !Object.hasOwn(PAGE_POSITIONS, pageNumber.position)) fail(id, `${where}.position: ${pageNumber.position} needs verticalKanji true (without it the codes 1-6 mean the top and bottom positions)`);
+  if (pageNumber.unitOnly !== undefined) {
+    for (const key of ['marginMm','marginInch','setLast']) if (pageNumber[key] !== undefined) fail(id, `${where}.unitOnly: cannot combine with ${key} (it turns the unit alone and keeps the distance, last of the document style)`);
+    inchUnit(id, `${where}.unitOnly`, doc, 'unitOnly');
+  }
   if (pageNumber.marginMm !== undefined && pageNumber.marginInch !== undefined) fail(id, `${where}: give marginMm or marginInch, not both`);
   if (pageNumber.marginMm !== undefined) refuseRounded(id, `${where}.marginMm`, pageNumber.marginMm, 1, 'mm', 'GetDocumentStylePage gives the page number distance in whole mm');
   if (pageNumber.marginInch !== undefined) inchDistance(id, pageNumber.marginInch, doc);
@@ -112,10 +116,15 @@ function inchDistance(id, value, doc) {
     const read = Math.round(Math.floor(value * 2540 + 1e-9) / 25.4) / 100;
     fail(id, `${where}: ${value} inch would read back as ${read} (GetDocumentStylePage gives inch in steps of 0.01); give steps of 0.01`);
   }
-  if (doc.kind !== 'text') fail(id, `${where}: only a text document (kind text) takes an inch distance; the unit turns every document-style distance into inch, and the readback of the other document kinds has not been checked in inch`);
+  inchUnit(id, where, doc, 'an inch distance', 'an inch page number distance');
+}
+// CR-058: what an inch unit needs of the document, whether it comes with a distance (marginInch) or alone (unitOnly).
+// The mm margins of document.style are set and checked in mm first and compared in inch after the unit is turned.
+function inchUnit(id, where, doc, what, withWhat = what) {
+  if (doc.kind !== 'text') fail(id, `${where}: only a text document (kind text) takes ${what}; the unit turns every document-style distance into inch, and the readback of the other document kinds has not been checked in inch`);
   if (doc.columnFormat) fail(id, `${where}: cannot combine with columnFormat (its column gap is set in mm, and the unit is one setting for both)`);
   for (const key of ['marginTop','marginBottom','marginLeft','marginRight']) if (doc.style?.[key] !== undefined && !Number.isInteger(doc.style[key]))
-    fail(id, `${where}: document.style.${key} ${doc.style[key]} mm cannot be compared in inch; give whole mm with an inch page number distance`);
+    fail(id, `${where}: document.style.${key} ${doc.style[key]} mm cannot be compared in inch; give whole mm with ${withWhat}`);
 }
 // APP-11. Dependencies observed on Ichitaro 2026: kinsoku off forces the
 // three dependent switches off; hanging on and bracketOverlap off are rejected
@@ -768,6 +777,8 @@ function compileSample(sample) {
       variant.features.page = pageFeature(sample.id, doc.pageNumber, doc);
       // CR-057: an inch distance is set last anyway, so setLast adds nothing to its Recipe.
       if (doc.pageNumber.setLast && doc.pageNumber.marginInch === undefined) variant.pageNumberLast = true;
+      // CR-058: the distance unit alone to inch, by the page number command or by the margin command.
+      if (doc.pageNumber.unitOnly !== undefined) variant.pageNumberUnitOnly = doc.pageNumber.unitOnly;
     }
     if (doc.typesetting) {
       used.add('document-typesetting');
